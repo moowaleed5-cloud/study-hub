@@ -41,7 +41,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
-export default function ReaderView({ subject }: { subject: Subject }) {
+export default function SummaryView({ subject }: { subject: Subject }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });

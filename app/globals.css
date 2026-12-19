@@ -1,37 +1,36 @@
 /* ============================================================
-   مكتبة المذاكرة — نظام تصميم على أساس Apple HIG
-   الأسماء الدلالية (label, bg-grouped, separator...) زي ما هي،
-   والقيم مبنية على tokens.md من apple-design-skill.
+   مكتبة المذاكرة — واجهة غامقة، على أساس Apple HIG
+   الأسماء الدلالية زي ما هي (label, surface, separator)، والقيم
+   مبنية على tokens.md من apple-design-skill مع تعديل الوضع الغامق.
    ============================================================ */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --bg: #ffffff;
-  --bg-grouped: #f2f2f7;
-  --bg-cell: #ffffff;
+  --bg: #0a0a0c;
+  --surface: #16161b;
+  --surface-2: #1d1d23;
+  --surface-3: #26262d;
 
-  --label: #000000;
-  --label-2: rgba(60, 60, 67, 0.73);
-  --placeholder: rgba(60, 60, 67, 0.76);
-  --separator: rgba(60, 60, 67, 0.29);
-  --fill-2: rgba(120, 120, 128, 0.12);
-  --fill-3: rgba(120, 120, 128, 0.2);
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.64);
+  --label-3: rgba(235, 235, 245, 0.42);
+  --separator: rgba(255, 255, 255, 0.12);
+  --fill: rgba(120, 120, 128, 0.32);
 
-  --accent: #007aff;
-  --accent-fill: #0071ec;
-  --accent-text: #0062ce;
-  --green: #1f7a35;
-  --green-fill: rgba(52, 199, 89, 0.14);
-  --green-badge-text: #ffffff;
-  --red: #d70015;
-  --red-fill: rgba(255, 59, 48, 0.12);
-  --red-badge-text: #ffffff;
-  --orange: #9c3d00;
+  --accent: #0a84ff;
+  --accent-fill: #0974df;
+  --accent-text: #3f9eff;
+  --green: #30d158;
+  --green-fill: rgba(48, 209, 88, 0.18);
+  --green-badge-text: #00240c;
+  --red: #ff6961;
+  --red-fill: rgba(255, 69, 58, 0.18);
+  --red-badge-text: #2a0000;
 
   --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
 
   --space-1: 4px;
@@ -45,52 +44,20 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: ui-serif, "New York", Georgia, serif;
 
-  --text-large-title: 2.125rem; /* 34pt */
-  --text-title-1: 1.75rem;      /* 28pt */
-  --text-title-2: 1.375rem;     /* 22pt */
-  --text-title-3: 1.25rem;      /* 20pt */
-  --text-headline: 1.0625rem;   /* 17pt semibold */
-  --text-body: 1.0625rem;       /* 17pt */
-  --text-callout: 1rem;         /* 16pt */
-  --text-subhead: 0.9375rem;    /* 15pt */
-  --text-footnote: 0.8125rem;   /* 13pt */
-  --text-caption: 0.75rem;      /* 12pt */
+  --text-large-title: 2.125rem;
+  --text-title-1: 1.75rem;
+  --text-title-2: 1.375rem;
+  --text-title-3: 1.25rem;
+  --text-headline: 1.0625rem;
+  --text-body: 1.0625rem;
+  --text-callout: 1rem;
+  --text-subhead: 0.9375rem;
+  --text-footnote: 0.8125rem;
+  --text-caption: 0.75rem;
 
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --dur: 0.35s;
   --dur-fast: 0.15s;
-
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
-  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.06), 0 16px 40px rgba(0, 0, 0, 0.08);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --bg-grouped: #000000;
-    --bg-cell: #1c1c1e;
-
-    --label: #ffffff;
-    --label-2: rgba(235, 235, 245, 0.6);
-    --placeholder: rgba(235, 235, 245, 0.6);
-    --separator: rgba(84, 84, 88, 0.6);
-    --fill-2: rgba(120, 120, 128, 0.24);
-    --fill-3: rgba(120, 120, 128, 0.36);
-
-    --accent: #0a84ff;
-    --accent-fill: #0974df;
-    --accent-text: #3f9eff;
-    --green: #30d158;
-    --green-fill: rgba(48, 209, 88, 0.18);
-    --green-badge-text: #00240c;
-    --red: #ff6961;
-    --red-fill: rgba(255, 69, 58, 0.18);
-    --red-badge-text: #2a0000;
-    --orange: #ff9f0a;
-
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-lift: 0 2px 10px rgba(0, 0, 0, 0.6);
-  }
 }
 
 *,
@@ -115,7 +82,10 @@ body {
   font-family: var(--font);
   font-size: var(--text-body);
   line-height: 1.5;
-  background: var(--bg-grouped);
+  background-color: var(--bg);
+  background-image: radial-gradient(1100px 520px at 50% -12%, rgba(110, 80, 220, 0.22), transparent 68%),
+    radial-gradient(700px 380px at 90% -8%, rgba(10, 132, 255, 0.12), transparent 70%);
+  background-repeat: no-repeat;
   color: var(--label);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -140,6 +110,18 @@ button {
   border-radius: var(--radius-sm);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- الشريط العلوي ---------- */
 
 .nav {
@@ -147,14 +129,14 @@ button {
   top: 0;
   z-index: 20;
   padding-top: env(safe-area-inset-top);
-  background: color-mix(in srgb, var(--bg-grouped) 82%, transparent);
+  background: rgba(10, 10, 12, 0.72);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--separator);
 }
 
 .nav-in {
-  max-width: 1000px;
+  max-width: 1060px;
   margin: 0 auto;
   height: 52px;
   padding: 0 var(--space-5);
@@ -178,122 +160,111 @@ button {
 /* ---------- إطار الصفحة ---------- */
 
 .wrap {
-  max-width: 1000px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-5) var(--space-8);
+  padding: var(--space-6) var(--space-5) 64px;
 }
 
-.large-title {
+.wrap-home {
+  text-align: center;
+  padding-top: var(--space-8);
+}
+
+.home-title {
+  margin: 0 auto;
+  max-width: 640px;
   font-size: var(--text-large-title);
-  line-height: 1.15;
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin: 0 0 var(--space-2);
+  letter-spacing: -0.025em;
 }
 
-.lead {
-  margin: 0;
+.home-sub {
+  margin: var(--space-3) auto 0;
+  max-width: 520px;
   color: var(--label-2);
-  font-size: var(--text-callout);
+  font-size: var(--text-subhead);
+  line-height: 1.6;
 }
 
-.section-title {
-  font-size: var(--text-title-3);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin: var(--space-6) 0 var(--space-3);
-}
+/* ---------- رف الكتب ---------- */
 
-/* ---------- شبكة المواد ---------- */
-
-.grid {
+.shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-6);
+  grid-template-columns: repeat(auto-fill, minmax(148px, 190px));
+  gap: 22px;
+  justify-content: center;
+  margin-top: var(--space-8);
 }
 
-.card {
+.shelf-item {
+  display: flex;
+}
+
+.book {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  height: 100%;
-  padding: var(--space-5);
-  background: var(--bg-cell);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
-  min-height: 168px;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lift);
-}
-
-.card:active {
-  transform: scale(0.985);
-}
-
-.card-top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.card-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-md);
-  display: grid;
-  place-items: center;
-  font-size: 1.375rem;
-  flex: none;
-}
-
-.card-title {
-  font-size: var(--text-headline);
-  font-weight: 600;
-  margin: 0;
-  letter-spacing: -0.01em;
-}
-
-.card-sub {
-  margin: 2px 0 0;
-  font-size: var(--text-footnote);
-  color: var(--label-2);
-}
-
-.card-summary {
-  margin: 0;
-  font-size: var(--text-subhead);
-  line-height: 1.45;
-  color: var(--label-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 18px 16px 14px;
+  border-radius: 8px;
   overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: box-shadow var(--dur-fast) var(--ease);
 }
 
-.card-foot {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+.book:hover {
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
-.chip {
-  font-size: var(--text-caption);
-  color: var(--label-2);
-  background: var(--fill-2);
-  border-radius: var(--radius-pill);
-  padding: 4px 10px;
-  white-space: nowrap;
+/* كعب الكتاب على اليمين (بداية السطر في العربي)، وحرف الصفحات على الشمال */
+.book-spine {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 14px;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
+  pointer-events: none;
 }
 
-.chip-sample {
-  color: var(--orange);
-  background: var(--fill-2);
+.book::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+}
+
+.book-title {
+  position: relative;
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: start;
+}
+
+.book-art {
+  position: relative;
+  width: 100%;
+  height: auto;
+  margin: auto 0;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.book-foot {
+  position: relative;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.6875rem;
+  text-align: start;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- صفحة المادة ---------- */
@@ -316,10 +287,10 @@ button {
   display: flex;
   gap: var(--space-4);
   align-items: flex-start;
-  margin-bottom: var(--space-5);
+  margin: var(--space-2) 0 var(--space-5);
 }
 
-.subject-icon {
+.subject-swatch {
   width: 56px;
   height: 56px;
   border-radius: var(--radius-md);
@@ -327,6 +298,7 @@ button {
   place-items: center;
   font-size: 1.75rem;
   flex: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .subject-title {
@@ -341,7 +313,7 @@ button {
   margin: var(--space-2) 0 0;
   color: var(--label-2);
   font-size: var(--text-subhead);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 /* ---------- السيجمنت ---------- */
@@ -350,10 +322,10 @@ button {
   display: flex;
   gap: 2px;
   padding: 2px;
-  background: var(--fill-2);
+  background: rgba(120, 120, 128, 0.24);
   border-radius: var(--radius-sm);
-  margin: var(--space-5) 0 var(--space-5);
-  max-width: 320px;
+  margin: var(--space-4) 0 var(--space-5);
+  max-width: 360px;
 }
 
 .segment button {
@@ -366,7 +338,7 @@ button {
   font-size: var(--text-subhead);
   font-weight: 500;
   color: var(--label-2);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -378,32 +350,166 @@ button {
 .segment-pill {
   position: absolute;
   inset: 0;
-  background: var(--bg-cell);
+  background: var(--surface-3);
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   z-index: -1;
 }
 
-/* ---------- القراءة ---------- */
+/* ---------- قارئ الـ PDF ---------- */
+
+.pdf-shell {
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.pdf-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 320px;
+  padding: var(--space-4);
+  background: #0f0f13;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  overflow: auto;
+}
+
+.pdf-page {
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  max-width: 100%;
+}
+
+.pdf-skeleton {
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1 / 1.414;
+  border-radius: 3px;
+  background: linear-gradient(100deg, #17171c 30%, #212127 50%, #17171c 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-skeleton {
+    animation: none;
+  }
+}
+
+.pdf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: 6px 8px;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.pdf-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* أزرار التكبير تتقرا من الشمال لليمين زي أي أداة أرقام */
+.pdf-group-zoom {
+  direction: ltr;
+}
+
+.pdf-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--label);
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.pdf-btn:active {
+  transform: scale(0.94);
+}
+
+.pdf-btn:disabled {
+  opacity: 0.35;
+}
+
+.pdf-counter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--label-2);
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-input {
+  width: 56px;
+  height: 36px;
+  text-align: center;
+  background: var(--surface-3);
+  border: 0;
+  border-radius: 8px;
+  color: var(--label);
+  font: inherit;
+  font-size: var(--text-subhead);
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.pdf-input::-webkit-outer-spin-button,
+.pdf-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pdf-total {
+  min-width: 44px;
+}
+
+.pdf-zoom {
+  min-width: 48px;
+  text-align: center;
+  color: var(--label-2);
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- الملخص ---------- */
 
 .reader {
   position: relative;
+  max-width: 720px;
+  margin-inline: auto;
 }
 
 .progress-track {
-  position: sticky;
-  top: 52px;
   height: 3px;
-  background: var(--fill-2);
+  background: var(--fill);
   border-radius: 2px;
   overflow: hidden;
   margin-bottom: var(--space-4);
-  z-index: 5;
 }
 
 .progress-bar {
   height: 100%;
-  background: var(--accent-fill);
+  background: var(--accent);
   transform-origin: right center;
 }
 
@@ -427,19 +533,17 @@ button {
   align-items: center;
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--bg-cell);
+  background: var(--surface);
   color: var(--label-2);
   font-size: var(--text-footnote);
-  box-shadow: var(--shadow-card);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 .article {
-  margin-inline: auto;
-  background: var(--bg-cell);
+  background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   padding: var(--space-6);
-  max-width: 720px;
 }
 
 .chapter + .chapter {
@@ -467,6 +571,7 @@ button {
   margin: 0 0 var(--space-4);
   font-size: var(--text-body);
   line-height: 1.75;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .article ul {
@@ -477,14 +582,15 @@ button {
 .article li {
   margin-bottom: var(--space-2);
   line-height: 1.7;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .note {
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--fill-2);
-  border-inline-start: 3px solid var(--accent-fill);
+  background: rgba(10, 132, 255, 0.14);
+  border-inline-start: 3px solid var(--accent);
   font-size: var(--text-subhead);
   line-height: 1.65;
 }
@@ -502,12 +608,12 @@ button {
 /* ---------- الاختبار ---------- */
 
 .quiz-card {
-  margin-inline: auto;
-  background: var(--bg-cell);
+  background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   padding: var(--space-6);
   max-width: 720px;
+  margin-inline: auto;
 }
 
 .quiz-meta {
@@ -518,12 +624,7 @@ button {
   margin-bottom: var(--space-4);
 }
 
-.quiz-count {
-  font-size: var(--text-footnote);
-  color: var(--label-2);
-  font-variant-numeric: tabular-nums;
-}
-
+.quiz-count,
 .quiz-score {
   font-size: var(--text-footnote);
   color: var(--label-2);
@@ -552,7 +653,7 @@ button {
   min-height: 52px;
   padding: var(--space-3) var(--space-4);
   text-align: start;
-  background: var(--bg-grouped);
+  background: var(--surface-2);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-size: var(--text-body);
@@ -571,7 +672,7 @@ button {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--fill-3);
+  background: var(--fill);
   font-size: var(--text-footnote);
   font-weight: 600;
   color: var(--label-2);
@@ -601,13 +702,15 @@ button {
   margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--fill-2);
+  background: var(--surface-2);
   font-size: var(--text-subhead);
   line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .explain strong {
   font-weight: 600;
+  color: var(--label);
 }
 
 .quiz-actions {
@@ -636,16 +739,16 @@ button {
 
 .btn-primary {
   background: var(--accent-fill);
-  color: #fff;
+  color: #ffffff;
 }
 
 .btn-secondary {
-  background: var(--fill-2);
+  background: var(--surface-3);
   color: var(--label);
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
 }
 
@@ -680,12 +783,12 @@ button {
 /* ---------- حالات فاضية ---------- */
 
 .empty {
-  margin-inline: auto;
-  background: var(--bg-cell);
+  background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   padding: var(--space-6);
   max-width: 720px;
+  margin-inline: auto;
 }
 
 .empty h3 {
@@ -704,19 +807,36 @@ button {
 .empty code {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 0.9em;
-  background: var(--fill-2);
+  background: var(--surface-2);
   padding: 1px 6px;
   border-radius: 6px;
+  color: var(--label);
 }
 
 /* ---------- شاشات أوسع ---------- */
 
 @media (min-width: 900px) {
   .wrap {
-    padding: var(--space-8) var(--space-6) 64px;
+    padding: var(--space-8) var(--space-6) 80px;
+  }
+  .wrap-home {
+    padding-top: 56px;
   }
   .article,
   .quiz-card {
-    padding: 40px;
+    padding: 36px;
+  }
+  .shelf {
+    gap: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .shelf {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 14px;
+  }
+  .book-title {
+    font-size: 1rem;
   }
 }

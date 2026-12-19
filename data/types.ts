@@ -21,16 +21,22 @@ export type Question = {
   explain: string;
 };
 
+/** رسمة الخط الرفيع على غلاف المادة */
+export type ArtKind = "chart" | "curve" | "route" | "layers" | "grid";
+
 export type Subject = {
   slug: string;
   title: string;
   subtitle: string;
   icon: string;
-  /** لون الكارت، hex */
-  tint: string;
+  /** لون الغلاف، hex — النص الأبيض عليه لازم يعدّي 4.5:1 */
+  cover: string;
+  art: ArtKind;
   summary: string;
   /** true معناها محتوى تجريبي مكانه، مش مادة حقيقية */
   sample?: boolean;
+  /** مسار ملف الـ PDF جوه public، مثال: /pdfs/sample.pdf */
+  pdf: string;
   chapters: Chapter[];
   quiz: Question[];
 };

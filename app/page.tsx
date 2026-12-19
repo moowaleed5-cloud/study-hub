@@ -1,14 +1,14 @@
 import { subjects } from "@/data/subjects";
-import SubjectGrid from "@/components/SubjectGrid";
+import BookGrid from "@/components/BookGrid";
 
 export default function Home() {
   return (
-    <main className="wrap">
-      <h1 className="large-title">موادك الدراسية</h1>
-      <p className="lead">
-        {subjects.length} {subjects.length === 1 ? "مادة" : "مواد"}. اختار مادة، اقرا المحتوى، وخلّص بالاختبار.
+    <main className="wrap wrap-home">
+      <h1 className="home-title">تبدأ بمذاكرة إيه النهارده؟</h1>
+      <p className="home-sub">
+        {subjects.length} {subjects.length === 1 ? "مادة" : "مواد"} على الرف. دوس على الغلاف، اقرا الملف، وجرب الاختبار.
       </p>
-      <SubjectGrid subjects={subjects} />
+      <BookGrid subjects={subjects} />
     </main>
   );
 }
