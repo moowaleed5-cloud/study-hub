@@ -59,8 +59,7 @@ export const subjects: Subject[] = [
         { label: "النموذج الثاني", pages: "ص 3-5" },
         { label: "النموذج الثالث", pages: "ص 6-8" },
         { label: "النموذج الرابع", pages: "ص 9-11" },
-        { label: "النموذج الخامس", pages: "ص 12-15" },
-        { label: "إجابات بخط الإيد", pages: "ص 16" }
+        { label: "النموذج الخامس", pages: "ص 12-15" }
       ],
     },
   ]
@@ -108,7 +107,8 @@ export const subjects: Subject[] = [
       toc: [
         { label: "صح وغلط 1-45", pages: "ص 1-2" },
         { label: "أسئلة مقالية وتعريفات", pages: "ص 3-6" },
-        { label: "صح وغلط ومقالي", pages: "ص 7" }
+        { label: "صح وغلط ومقالي", pages: "ص 7" },
+        { label: "إجابات بخط اليد — السؤال الرابع والخامس", pages: "ص 8" }
       ],
     },
   ]
