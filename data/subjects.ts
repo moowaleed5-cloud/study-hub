@@ -25,7 +25,7 @@ export const subjects: Subject[] = [
     examDate: "2026-12-27",
     book: [{ label: "الكتاب", pdf: "/pdfs/ethics.pdf" }],
     sheets: [],
-    questions: [],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/ethics.pdf" }],
   },
   {
     slug: "accounting",
