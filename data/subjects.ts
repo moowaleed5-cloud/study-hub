@@ -38,7 +38,7 @@ export const subjects: Subject[] = [
     examDate: "2026-12-29",
     book: [{ label: "الكتاب", pdf: "/pdfs/accounting.pdf" }],
     sheets: [],
-    questions: [],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/accounting.pdf" }],
   },
   {
     slug: "investment",
@@ -51,7 +51,7 @@ export const subjects: Subject[] = [
     examDate: "2026-12-31",
     book: [{ label: "الكتاب", pdf: "/pdfs/investment.pdf" }],
     sheets: [],
-    questions: [],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/investment.pdf" }],
   },
   {
     slug: "macro",
@@ -64,7 +64,7 @@ export const subjects: Subject[] = [
     examDate: "2027-01-03",
     book: [{ label: "الكتاب", pdf: "/pdfs/macro.pdf" }],
     sheets: [],
-    questions: [],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/macro.pdf" }],
   },
   {
     slug: "insurance",
@@ -77,6 +77,6 @@ export const subjects: Subject[] = [
     examDate: "2027-01-05",
     book: [{ label: "الكتاب", pdf: "/pdfs/insurance.pdf" }],
     sheets: [],
-    questions: [],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/insurance.pdf" }],
   },
 ];
