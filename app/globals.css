@@ -902,6 +902,8 @@ button {
   }
   .shelf {
     gap: 26px;
+    /* الخمس مواد في صف واحد على الشاشات الكبيرة */
+    grid-template-columns: repeat(5, minmax(0, 176px));
   }
 }
 
