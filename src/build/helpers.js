@@ -1,0 +1,167 @@
+/*NB:RES*/
+const NB_RES={
+  acc:{book:"pdfs/accounting.pdf",bookPages:140,scans:"pdfs/questions/المحاسبة المتوسطة ١.pdf",scanPages:15,sheets:14,questions:[]},
+  eth:{book:"pdfs/ethics.pdf",bookPages:115,scans:"pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf",scanPages:16,sheets:16,questions:[]},
+  mac:{book:"pdfs/macro.pdf",bookPages:175,scans:"pdfs/questions/مبادئ الاقتصاد الكلي.pdf",scanPages:8,sheets:9,questions:[]},
+  inv:{book:"pdfs/investment.pdf",bookPages:146,scans:"pdfs/questions/مبدأ الاستثمار.pdf",scanPages:10,sheets:13,questions:[]},
+  ins:{book:"pdfs/insurance.pdf",bookPages:119,scans:"pdfs/questions/التأمين وإدارة المخاطر.pdf",scanPages:10,sheets:9,questions:[]}
+};
+/*NB:/RES*/
+
+function nbIc(kind){
+  const d={
+    book:"M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 19.5z",
+    scan:"M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2M8 10h8M8 14h5",
+    q:"M9.1 9a3 3 0 1 1 5.8 1c0 2-3 3-3 3M12 17h.01",
+    doc:"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4",
+    exam:"M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+  }[kind];
+  return i.jsx("svg",{width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true",children:i.jsx("path",{d:d})});
+}
+
+function nbMatCard(L,nav,key,title,sub){
+  return i.jsxs("button",{
+    type:"button",
+    className:"nb-mat",
+    "data-testid":"mat-"+key,
+    onClick:function(){nav({key:key==="questions"?"questions":key==="sheets"?"sheets":key==="exams"?"exams":"pdf",id:L.id,doc:key})},
+    children:[
+      i.jsx("span",{className:"nb-mat-ic",children:nbIc(key==="book"?"book":key==="scans"?"scan":key==="sheets"?"doc":key==="exams"?"exam":"q")}),
+      i.jsxs("span",{className:"nb-mat-t",children:[
+        i.jsx("b",{children:title}),
+        i.jsx("small",{children:sub})
+      ]})
+    ]
+  },key);
+}
+
+function nbMat(L,nav){
+  const r=NB_RES[L.id]||{};
+  const qn=(r.questions||[]).length;
+  return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
+    nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
+    nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
+    nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" شيت مكتوب"):"لسه فاضية"),
+    nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"),
+    nbMatCard(L,nav,"exams","الاختبارات والمراجعة","بطاقات · اختبار · دفتر أخطاء")
+  ]});
+}
+
+function nbBack(nav,id,label){
+  return i.jsxs("button",{className:"button button-soft",onClick:function(){nav({key:"subject",id:id})},children:[
+    i.jsx(Ja,{size:16}),
+    " ",
+    label
+  ]});
+}
+
+function nbDocHead(L,title,sub){
+  return i.jsxs("div",{className:"page-head",style:{marginTop:20},children:[
+    i.jsx("span",{className:"subject-icon",children:Fu(L,24)}),
+    i.jsx("p",{className:"eyebrow",style:{marginTop:12},children:L.name}),
+    i.jsx("h1",{children:title}),
+    i.jsx("p",{children:sub})
+  ]});
+}
+
+function NbPdfViewer(props){
+  const host=_l.useRef(null);
+  const [st,setSt]=_l.useState({status:"loading",pages:0,page:1,err:""});
+  _l.useEffect(function(){
+    let dead=false, doc=null, io=null, onScroll=null;
+    const hostEl=host.current;
+    (async function(){
+      try{
+        const pdfjs=await import("./vendor/pdf.min.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc="./vendor/pdf.worker.min.mjs";
+        doc=await pdfjs.getDocument({url:encodeURI(props.src),isEvalSupported:false}).promise;
+        if(dead||!hostEl)return;
+        const n=doc.numPages;
+        const width=Math.max(280,hostEl.clientWidth-2);
+        const dpr=Math.min(window.devicePixelRatio||1,2);
+        hostEl.innerHTML="";
+        const boxes=[];
+        for(let p=1;p<=n;p++){
+          const box=document.createElement("div");
+          box.className="nb-pdf-page";
+          box.dataset.page=String(p);
+          box.style.minHeight=Math.round(width*1.3)+"px";
+          hostEl.appendChild(box); boxes.push(box);
+        }
+        const draw=async function(box){
+          if(box.dataset.done)return;
+          box.dataset.done="1";
+          const num=Number(box.dataset.page);
+          try{
+            const pg=await doc.getPage(num);
+            const v1=pg.getViewport({scale:1});
+            const vp=pg.getViewport({scale:(width/v1.width)*dpr});
+            const cv=document.createElement("canvas");
+            cv.width=Math.floor(vp.width); cv.height=Math.floor(vp.height);
+            cv.style.width="100%"; cv.style.display="block";
+            box.style.minHeight="0";
+            box.appendChild(cv);
+            await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+          }catch(e){ box.textContent="تعذر عرض الصفحة"; }
+        };
+        io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)draw(e.target)})},{root:hostEl,rootMargin:"1200px 0px"});
+        boxes.forEach(function(b){io.observe(b)});
+        onScroll=function(){
+          const hr=hostEl.getBoundingClientRect();
+          const line=hr.top+hr.height*0.35;
+          let cur=1;
+          for(let k=0;k<boxes.length;k++){ if(boxes[k].getBoundingClientRect().top<=line) cur=k+1; }
+          setSt(function(s){ return s.page===cur&&s.status==="ready" ? s : {status:"ready",pages:n,page:cur,err:""}; });
+        };
+        hostEl.addEventListener("scroll",onScroll,{passive:true});
+        setSt({status:"ready",pages:n,page:1,err:""});
+      }catch(e){ if(!dead) setSt({status:"error",pages:0,page:1,err:String((e&&e.message)||e)}); }
+    })();
+    return function(){ dead=true; if(io)io.disconnect(); if(onScroll&&hostEl)hostEl.removeEventListener("scroll",onScroll); };
+  },[props.src]);
+  const badge=st.status==="ready"?i.jsx("div",{className:"nb-pdf-badge",children:ul(st.page)+" / "+ul(st.pages)}):null;
+  const msg=st.status==="loading"?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
+    :st.status==="error"?i.jsx("div",{className:"nb-pdf-msg",children:"تعذر عرض الملف هنا. استخدم زر «افتح الملف في المتصفح»."}):null;
+  return i.jsxs("div",{className:"nb-pdf-wrap",children:[
+    i.jsx("div",{className:"nb-pdf-stage",ref:host}),
+    badge,
+    msg
+  ]});
+}
+
+function nbPdf(x,L,nav){
+  const r=NB_RES[x.id]||{};
+  const scans=x.doc==="scans";
+  const src=scans?r.scans:r.book;
+  const title=scans?"الشيتات الأصلية":"الكتاب";
+  const pages=scans?r.scanPages:r.bookPages;
+  const sub=pages?(ul(pages)+" صفحة · الملف كامل، يتحرك بالتمرير"):"الملف كامل";
+  return i.jsxs("section",{children:[
+    nbBack(nav,x.id," المادة"),
+    nbDocHead(L,title,sub),
+    i.jsxs("div",{className:"nb-pdf-bar",children:[
+      i.jsx("a",{className:"button",href:src,target:"_blank",rel:"noopener",children:"افتح الملف في المتصفح"}),
+      i.jsx("a",{className:"button button-soft",href:src,download:true,children:"تنزيل"})
+    ]}),
+    i.jsx(NbPdfViewer,{src:src})
+  ]});
+}
+
+function nbQ(x,L,nav){
+  const r=NB_RES[x.id]||{};
+  const qs=r.questions||[];
+  const head=nbDocHead(L,"الأسئلة المتوقعة",qs.length?(ul(qs.length)+" سؤال"):"مساحة الأسئلة المتوقعة جاهزة للمادة.");
+  const body=qs.length
+    ? i.jsx("div",{className:"lecture-list",children:qs.map(function(q,k){
+        return i.jsx("div",{className:"panel",children:i.jsxs("div",{children:[
+          i.jsx("b",{children:q.title||("سؤال "+ul(k+1))}),
+          i.jsx("div",{dangerouslySetInnerHTML:{__html:q.html||""}})
+        ]})},k);
+      })})
+    : i.jsx(Qe,{title:"لسه فاضية",text:"لما تبعت الأسئلة المتوقعة للمادة هتظهر هنا، بنفس ترتيبها.",icon:Fu(L,26)});
+  return i.jsxs("section",{children:[
+    nbBack(nav,x.id," المادة"),
+    head,
+    body
+  ]});
+}
