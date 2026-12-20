@@ -25,7 +25,7 @@ export const subjects: Subject[] = [
     examDate: "2026-12-27",
     book: [{ label: "الكتاب", pdf: "/pdfs/ethics.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/ethics.pdf" }],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D9%88%D8%A7%D9%84%D8%AD%D9%88%D9%83%D9%85%D8%A9.pdf" }],
   },
   {
     slug: "accounting",
@@ -38,7 +38,7 @@ export const subjects: Subject[] = [
     examDate: "2026-12-29",
     book: [{ label: "الكتاب", pdf: "/pdfs/accounting.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/accounting.pdf" }],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20%D9%A1.pdf" }],
   },
   {
     slug: "investment",
@@ -51,7 +51,7 @@ export const subjects: Subject[] = [
     examDate: "2026-12-31",
     book: [{ label: "الكتاب", pdf: "/pdfs/investment.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/investment.pdf" }],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D9%85%D8%A8%D8%AF%D8%A3%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1.pdf" }],
   },
   {
     slug: "macro",
@@ -64,7 +64,7 @@ export const subjects: Subject[] = [
     examDate: "2027-01-03",
     book: [{ label: "الكتاب", pdf: "/pdfs/macro.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/macro.pdf" }],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D9%85%D8%A8%D8%A7%D8%AF%D8%A6%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%20%D8%A7%D9%84%D9%83%D9%84%D9%8A.pdf" }],
   },
   {
     slug: "insurance",
@@ -77,6 +77,6 @@ export const subjects: Subject[] = [
     examDate: "2027-01-05",
     book: [{ label: "الكتاب", pdf: "/pdfs/insurance.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/insurance.pdf" }],
+    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%20%D9%88%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D8%B7%D8%B1.pdf" }],
   },
 ];
