@@ -1,21 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Subject } from "@/data/types";
 import SegmentedControl from "./SegmentedControl";
-import SummaryView from "./SummaryView";
-import QuizView from "./QuizView";
-import PdfReader from "./PdfReader";
+import FileSection from "./FileSection";
 
-type Tab = "pdf" | "summary" | "quiz";
+type Tab = "book" | "sheets" | "questions";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 
+/** باقي كام يوم على الامتحان، بيتحسب في المتصفح بعد ما الصفحة تفتح */
+function useDaysLeft(examDate: string) {
+  const [days, setDays] = useState<number | null>(null);
+
+  useEffect(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const [year, month, day] = examDate.split("-").map(Number);
+    const exam = new Date(year, month - 1, day).getTime();
+    setDays(Math.round((exam - start) / 86400000));
+  }, [examDate]);
+
+  return days;
+}
+
 export default function SubjectScreen({ subject }: { subject: Subject }) {
-  const [tab, setTab] = useState<Tab>("pdf");
+  const [tab, setTab] = useState<Tab>("book");
   const reduce = useReducedMotion();
+  const days = useDaysLeft(subject.examDate);
+
+  const countdown =
+    days === null
+      ? null
+      : days > 1
+        ? `باقي ${days.toLocaleString("ar-EG")} يوم`
+        : days === 1
+          ? "باقي يوم واحد"
+          : days === 0
+            ? "الامتحان النهارده"
+            : null;
 
   return (
     <main className="wrap">
@@ -32,15 +57,19 @@ export default function SubjectScreen({ subject }: { subject: Subject }) {
         </span>
         <div>
           <h1 className="subject-title">{subject.title}</h1>
-          <p className="subject-summary">{subject.summary}</p>
+          <p className="exam">
+            <span className="exam-label">الامتحان</span>
+            <span className="exam-when">{subject.exam}</span>
+            {countdown ? <span className="exam-days">{countdown}</span> : null}
+          </p>
         </div>
       </div>
 
       <SegmentedControl
         items={[
-          { value: "pdf", label: "القراءة" },
-          { value: "summary", label: "الملخص" },
-          { value: "quiz", label: "الاختبار" },
+          { value: "book", label: "الكتاب" },
+          { value: "sheets", label: "الشيتات" },
+          { value: "questions", label: "الأسئلة المتوقعة في الميد تيرم" },
         ]}
         value={tab}
         onChange={setTab}
@@ -55,9 +84,30 @@ export default function SubjectScreen({ subject }: { subject: Subject }) {
           transition={{ duration: reduce ? 0 : 0.25, ease: EASE }}
           role="tabpanel"
         >
-          {tab === "pdf" ? <PdfReader src={subject.pdf} title={subject.title} /> : null}
-          {tab === "summary" ? <SummaryView subject={subject} /> : null}
-          {tab === "quiz" ? <QuizView subject={subject} /> : null}
+          {tab === "book" ? (
+            <FileSection
+              files={subject.book}
+              title="الكتاب"
+              empty="لسه مفيش كتاب وصل للمادة دي."
+              subjectTitle={subject.title}
+            />
+          ) : null}
+          {tab === "sheets" ? (
+            <FileSection
+              files={subject.sheets}
+              title="الشيتات"
+              empty="لسه مفيش شيتات وصلت للمادة دي. أول ما تبعتهم، هيتحطوا هنا زي الكتاب."
+              subjectTitle={subject.title}
+            />
+          ) : null}
+          {tab === "questions" ? (
+            <FileSection
+              files={subject.questions}
+              title="الأسئلة المتوقعة في الميد تيرم"
+              empty="لسه مفيش أسئلة متوقعة وصلت للمادة دي. أول ما تبعتهم، هيتحطوا هنا زي الكتاب."
+              subjectTitle={subject.title}
+            />
+          ) : null}
         </motion.div>
       </AnimatePresence>
     </main>

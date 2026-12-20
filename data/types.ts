@@ -1,24 +1,11 @@
 // أشكال البيانات اللي التطبيق بيقرا منها. عدّل في data/subjects.ts بس.
-export type Block =
-  | { type: "h"; text: string }
-  | { type: "p"; text: string }
-  | { type: "list"; items: string[] }
-  | { type: "note"; text: string }
-  | { type: "quote"; text: string };
 
-export type Chapter = {
-  id: string;
-  title: string;
-  blocks: Block[];
-};
-
-export type Question = {
-  id: string;
-  prompt: string;
-  options: string[];
-  /** ترتيب الاختيار الصح، من صفر */
-  answer: number;
-  explain: string;
+/** ملف واحد جوه قسم من أقسام المادة (كتاب، شيت، أسئلة متوقعة) */
+export type SubjectFile = {
+  /** الاسم اللي بيظهر على الزرار لو القسم فيه أكتر من ملف */
+  label: string;
+  /** مسار ملف الـ PDF جوه public، مثال: /pdfs/ethics.pdf */
+  pdf: string;
 };
 
 /** رسمة الخط الرفيع على غلاف المادة */
@@ -32,11 +19,14 @@ export type Subject = {
   /** لون الغلاف، hex — النص الأبيض عليه لازم يعدّي 4.5:1 */
   cover: string;
   art: ArtKind;
-  summary: string;
-  /** true معناها محتوى تجريبي مكانه، مش مادة حقيقية */
-  sample?: boolean;
-  /** مسار ملف الـ PDF جوه public، مثال: /pdfs/sample.pdf */
-  pdf: string;
-  chapters: Chapter[];
-  quiz: Question[];
+  /** يوم وساعة الامتحان زي ما هو مكتوب */
+  exam: string;
+  /** تاريخ الامتحان ISO (سنة-شهر-يوم) علشان يحسب باقي كام يوم */
+  examDate: string;
+  /** الكتاب — ملفات المادة الأصلية زي ما هي */
+  book: SubjectFile[];
+  /** الشيتات */
+  sheets: SubjectFile[];
+  /** الأسئلة المتوقعة في الميد تيرم */
+  questions: SubjectFile[];
 };

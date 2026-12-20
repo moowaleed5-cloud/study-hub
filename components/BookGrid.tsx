@@ -26,14 +26,12 @@ export default function BookGrid({ subjects }: { subjects: Subject[] }) {
             href={`/subject/${s.slug}/`}
             className="book"
             style={{ background: s.cover }}
-            aria-label={`${s.title} — ${s.chapters.length} فصول، ${s.quiz.length} أسئلة`}
+            aria-label={`${s.title} — الامتحان ${s.exam}`}
           >
             <span className="book-spine" aria-hidden="true" />
             <h2 className="book-title">{s.title}</h2>
             <Art kind={s.art} />
-            <span className="book-foot">
-              {s.sample ? "تجريبي" : "قراءة واختبار"} · {s.chapters.length} فصول
-            </span>
+            <span className="book-foot">{s.exam}</span>
           </Link>
         </motion.div>
       ))}

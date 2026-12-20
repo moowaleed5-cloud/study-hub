@@ -1,5 +1,5 @@
 // service worker: بيخلي التطبيق يفتح من غير نت، وبيجيب آخر نسخة وانت متصل
-const CACHE = "study-hub-v3";
+const CACHE = "study-hub-v4";
 const BASE = new URL("./", self.location).pathname;
 
 self.addEventListener("install", (event) => {

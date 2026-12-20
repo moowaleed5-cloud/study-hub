@@ -7,7 +7,7 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   title: "مكتبة المذاكرة",
-  description: "مواد دراسية: محتوى منسّق للقراءة، واختبار على كل مادة",
+  description: "مواد دراسية: الكتاب والشيتات والأسئلة المتوقعة، صفحة صفحة",
   manifest: `${base}/manifest.webmanifest`,
   icons: { icon: `${base}/icon-192.png`, apple: `${base}/icon-192.png` },
   appleWebApp: { capable: true, title: "المذاكرة", statusBarStyle: "default" },
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="nav-title">
               مكتبة المذاكرة
             </Link>
-            <span className="nav-sub">قراءة واختبار</span>
+            <span className="nav-sub">كتب وشيتات وأسئلة</span>
           </div>
         </header>
         {children}

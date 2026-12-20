@@ -6,7 +6,7 @@ export default function Home() {
     <main className="wrap wrap-home">
       <h1 className="home-title">تبدأ بمذاكرة إيه النهارده؟</h1>
       <p className="home-sub">
-        {subjects.length} {subjects.length === 1 ? "مادة" : "مواد"} على الرف. دوس على الغلاف، اقرا الملف، وجرب الاختبار.
+        {subjects.length.toLocaleString("ar-EG")} مواد على الرف. دوس على الغلاف، واقرا الكتاب والشيتات والأسئلة المتوقعة.
       </p>
       <BookGrid subjects={subjects} />
     </main>
