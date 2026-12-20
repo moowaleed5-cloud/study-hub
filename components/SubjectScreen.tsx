@@ -34,13 +34,17 @@ export default function SubjectScreen({ subject }: { subject: Subject }) {
   const countdown =
     days === null
       ? null
-      : days > 1
+      : days > 10
         ? `باقي ${days.toLocaleString("ar-EG")} يوم`
-        : days === 1
-          ? "باقي يوم واحد"
-          : days === 0
-            ? "الامتحان النهارده"
-            : null;
+        : days >= 3
+          ? `باقي ${days.toLocaleString("ar-EG")} أيام`
+          : days === 2
+            ? "باقي يومين"
+            : days === 1
+              ? "باقي يوم"
+              : days === 0
+                ? "الامتحان النهارده"
+                : null;
 
   return (
     <main className="wrap">
