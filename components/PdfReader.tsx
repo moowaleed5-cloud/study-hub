@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Props = { src: string; title: string };
 
@@ -23,20 +23,20 @@ export default function PdfReader({ src, title }: Props) {
   const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
   const url = `${base}${src}`;
 
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const docRef = useRef<PdfDoc | null>(null);
-  const libraryRef = useRef<unknown>(null);
+  const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
+  const renderedRef = useRef<Set<number>>(new Set());
+  const visibleRef = useRef<Set<number>>(new Set());
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [rendering, setRendering] = useState(false);
   const [pages, setPages] = useState(0);
-  const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [width, setWidth] = useState(0);
+  const [current, setCurrent] = useState(1);
 
   useEffect(() => {
-    const element = wrapRef.current;
+    const element = stageRef.current;
     if (!element) return;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -50,9 +50,11 @@ export default function PdfReader({ src, title }: Props) {
   useEffect(() => {
     let cancelled = false;
     setStatus("loading");
-    setPage(1);
     setPages(0);
+    setCurrent(1);
     docRef.current = null;
+    renderedRef.current.clear();
+    visibleRef.current.clear();
 
     (async () => {
       try {
@@ -65,7 +67,6 @@ export default function PdfReader({ src, title }: Props) {
         const bytes = new Uint8Array(await response.arrayBuffer());
         const document = (await library.loadDocument(bytes)) as unknown as PdfDoc;
         if (cancelled) return;
-        libraryRef.current = library;
         docRef.current = document;
         setPages(document.getPageCount());
         setStatus("ready");
@@ -79,53 +80,102 @@ export default function PdfReader({ src, title }: Props) {
     };
   }, [url, base]);
 
-  useEffect(() => {
-    if (status !== "ready") return;
-    const document = docRef.current;
-    const canvas = canvasRef.current;
-    if (!document || !canvas) return;
-
-    let cancelled = false;
-    setRendering(true);
-
-    (async () => {
+  const drawPage = useCallback(
+    async (index: number) => {
+      const document = docRef.current;
+      const canvas = canvasRefs.current[index];
+      if (!document || !canvas) return;
+      if (renderedRef.current.has(index)) return;
+      renderedRef.current.add(index);
       try {
-        const pdfPage = document.getPage(page - 1);
+        const pdfPage = document.getPage(index);
         const { originalWidth } = pdfPage.getOriginalSize();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const available = width > 0 ? width : 640;
         const scale = (available / originalWidth) * zoom * dpr;
         const output = await pdfPage.render({ scale, colorSpace: "RGBA" });
         pdfPage.close?.();
-        if (cancelled) return;
-
         canvas.width = output.width;
         canvas.height = output.height;
         canvas.style.width = `${Math.round(output.width / dpr)}px`;
         canvas.style.height = `${Math.round(output.height / dpr)}px`;
-
         const context = canvas.getContext("2d");
         if (!context) return;
         const image = context.createImageData(output.width, output.height);
         image.data.set(output.data);
         context.putImageData(image, 0, 0);
-        setRendering(false);
+        canvas.dataset.ready = "1";
       } catch {
-        if (!cancelled) {
-          setRendering(false);
-          setStatus("error");
-        }
+        renderedRef.current.delete(index);
       }
-    })();
+    },
+    [width, zoom],
+  );
 
-    return () => {
-      cancelled = true;
+  useEffect(() => {
+    if (status !== "ready") return;
+    renderedRef.current.clear();
+    canvasRefs.current.forEach((canvas) => {
+      if (!canvas) return;
+      delete canvas.dataset.ready;
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas.style.width = "0px";
+      canvas.style.height = "0px";
+    });
+    Array.from(visibleRef.current).forEach((index) => {
+      void drawPage(index);
+    });
+  }, [status, zoom, width, drawPage]);
+
+  useEffect(() => {
+    if (status !== "ready" || pages === 0) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const index = Number((entry.target as HTMLElement).dataset.index);
+          if (Number.isNaN(index)) return;
+          if (entry.isIntersecting) {
+            visibleRef.current.add(index);
+            void drawPage(index);
+          } else {
+            visibleRef.current.delete(index);
+          }
+        });
+      },
+      { root: stage, rootMargin: "700px 0px" },
+    );
+    stage.querySelectorAll<HTMLElement>("[data-index]").forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [status, pages, drawPage]);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onScroll = () => {
+      const nodes = Array.from(stage.querySelectorAll<HTMLElement>("[data-index]"));
+      const top = stage.scrollTop + 48;
+      let pageNo = 1;
+      for (const node of nodes) {
+        if (node.offsetTop <= top) pageNo = Number(node.dataset.index) + 1;
+      }
+      setCurrent(pageNo);
     };
-  }, [status, page, zoom, width]);
+    onScroll();
+    stage.addEventListener("scroll", onScroll, { passive: true });
+    return () => stage.removeEventListener("scroll", onScroll);
+  }, [status, pages]);
 
-  const go = (next: number) => {
-    if (pages === 0) return;
-    setPage(Math.min(Math.max(next, 1), pages));
+  const goTo = (target: number) => {
+    const stage = stageRef.current;
+    if (!stage || pages === 0) return;
+    const pageNo = Math.min(Math.max(target, 1), pages);
+    const node = stage.querySelector<HTMLElement>(`[data-index="${pageNo - 1}"]`);
+    if (node) stage.scrollTo({ top: node.offsetTop - 8, behavior: "smooth" });
+    setCurrent(pageNo);
   };
 
   if (status === "error") {
@@ -141,25 +191,51 @@ export default function PdfReader({ src, title }: Props) {
 
   return (
     <div className="pdf-shell">
-      <div className="pdf-stage" ref={wrapRef}>
+      <div className="pdf-stage" ref={stageRef}>
         {status === "loading" ? <div className="pdf-skeleton" aria-label="بيحمّل الملف" /> : null}
-        <canvas
-          ref={canvasRef}
-          className="pdf-page"
-          style={{ display: status === "ready" ? "block" : "none", opacity: rendering ? 0.72 : 1 }}
-          aria-label={`${title} — صفحة ${page} من ${pages || "؟"}`}
-          role="img"
-        />
+        {status === "ready"
+          ? Array.from({ length: pages }).map((_, index) => (
+              <div
+                key={index}
+                className="pdf-sheet"
+                data-index={index}
+                aria-label={`${title} — صفحة ${index + 1} من ${pages}`}
+              >
+                <canvas
+                  className="pdf-page"
+                  role="img"
+                  ref={(element) => {
+                    canvasRefs.current[index] = element;
+                  }}
+                />
+                <span className="pdf-page-n" aria-hidden="true">
+                  {index + 1}
+                </span>
+              </div>
+            ))
+          : null}
       </div>
 
       <div className="pdf-bar" role="group" aria-label="التحكم في الصفحات">
         <div className="pdf-group">
-          <button type="button" className="pdf-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة السابقة">
+          <button
+            type="button"
+            className="pdf-btn"
+            onClick={() => goTo(current - 1)}
+            disabled={current <= 1}
+            aria-label="الصفحة السابقة"
+          >
             <svg width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true">
               <path d="M2 1l6 7-6 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <button type="button" className="pdf-btn" onClick={() => go(page + 1)} disabled={page >= pages} aria-label="الصفحة اللي بعدها">
+          <button
+            type="button"
+            className="pdf-btn"
+            onClick={() => goTo(current + 1)}
+            disabled={current >= pages}
+            aria-label="الصفحة اللي بعدها"
+          >
             <svg width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true">
               <path d="M8 1L2 8l6 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -177,10 +253,10 @@ export default function PdfReader({ src, title }: Props) {
             inputMode="numeric"
             min={1}
             max={pages || 1}
-            value={page}
+            value={current}
             onChange={(event) => {
               const next = Number(event.target.value);
-              if (Number.isFinite(next)) go(next);
+              if (Number.isFinite(next)) goTo(next);
             }}
           />
           <span className="pdf-total">/ {pages || "—"}</span>

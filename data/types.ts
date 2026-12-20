@@ -27,8 +27,8 @@ export type Subject = {
   examDate: string;
   /** الكتاب — ملفات المادة الأصلية زي ما هي */
   book: SubjectFile[];
-  /** الشيتات */
-  sheets: SubjectFile[];
-  /** الأسئلة المتوقعة في الميد تيرم */
-  questions: SubjectFile[];
+  /** الشيتات المصورة — صوره اللي هو مصورها */
+  scanned: SubjectFile[];
+  /** الشيتات المعاد كتابتها — نفس المحتوى مكتوب تاني */
+  retyped: SubjectFile[];
 };

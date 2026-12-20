@@ -4,9 +4,9 @@ import type { Subject } from "./types";
  * كل مادة هنا بتبقى غلاف كتاب في الصفحة الرئيسية، وعدد الأغلفة = طول المصفوفة.
  *
  * صفحة المادة فيها تلات أقسام، وكل قسم فيه ملفات المادة زي ما هي:
- *   book      = الكتاب
- *   sheets    = الشيتات
- *   questions = الأسئلة المتوقعة في الميد تيرم
+ *   book    = الكتاب
+ *   scanned = الشيتات المصورة
+ *   retyped = الشيتات المعاد كتابتها
  *
  * ملفات الـ PDF بتتحط في public/pdfs، والمسار هنا بيبدأ بـ /pdfs.
  * مفيش محتوى مكتوب بإيدنا: أي ملف بيوصل بيتحط زي ما هو.
@@ -24,10 +24,9 @@ export const subjects: Subject[] = [
     exam: "الأحد ٢٧ ديسمبر · ١٠–١٢",
     examDate: "2026-12-27",
     book: [{ label: "الكتاب", pdf: "/pdfs/ethics.pdf" }],
-    sheets: [],
-    questions: [
+    scanned: [
     {
-      label: "الأسئلة المتوقعة",
+      label: "الشيتات المصورة",
       pdf: "/pdfs/questions/%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D9%88%D8%A7%D9%84%D8%AD%D9%88%D9%83%D9%85%D8%A9.pdf",
       toc: [
         { label: "النموذج الأول — صواب وغلط ومقالي", pages: "ص 1-2" },
@@ -37,7 +36,13 @@ export const subjects: Subject[] = [
         { label: "شيتات اختيار من متعدد عامة", pages: "ص 13-16" }
       ],
     },
-  ]
+  ],
+  retyped: [
+    {
+      label: "الشيتات المعاد كتابتها",
+      pdf: "/pdfs/retyped/%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D9%88%D8%A7%D9%84%D8%AD%D9%88%D9%83%D9%85%D8%A9.pdf",
+    },
+  ],
   },
   {
     slug: "accounting",
@@ -49,10 +54,9 @@ export const subjects: Subject[] = [
     exam: "الثلاثاء ٢٩ ديسمبر · ١٠–١٢",
     examDate: "2026-12-29",
     book: [{ label: "الكتاب", pdf: "/pdfs/accounting.pdf" }],
-    sheets: [],
-    questions: [
+    scanned: [
     {
-      label: "الأسئلة المتوقعة",
+      label: "الشيتات المصورة",
       pdf: "/pdfs/questions/%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20%D9%A1.pdf",
       toc: [
         { label: "النموذج الأول", pages: "ص 1-2" },
@@ -62,7 +66,13 @@ export const subjects: Subject[] = [
         { label: "النموذج الخامس", pages: "ص 12-15" }
       ],
     },
-  ]
+  ],
+  retyped: [
+    {
+      label: "الشيتات المعاد كتابتها",
+      pdf: "/pdfs/retyped/%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20%D9%A1.pdf",
+    },
+  ],
   },
   {
     slug: "investment",
@@ -74,10 +84,9 @@ export const subjects: Subject[] = [
     exam: "الخميس ٣١ ديسمبر · ١٠–١٢",
     examDate: "2026-12-31",
     book: [{ label: "الكتاب", pdf: "/pdfs/investment.pdf" }],
-    sheets: [],
-    questions: [
+    scanned: [
     {
-      label: "الأسئلة المتوقعة",
+      label: "الشيتات المصورة",
       pdf: "/pdfs/questions/%D9%85%D8%A8%D8%AF%D8%A3%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1.pdf",
       toc: [
         { label: "بنك أسئلة مادة مبادئ الاستثمار وإجاباته", pages: "ص 1-2" },
@@ -87,7 +96,13 @@ export const subjects: Subject[] = [
         { label: "إجابات بخط الإيد", pages: "ص 8-10" }
       ],
     },
-  ]
+  ],
+  retyped: [
+    {
+      label: "الشيتات المعاد كتابتها",
+      pdf: "/pdfs/retyped/%D9%85%D8%A8%D8%AF%D8%A3%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1.pdf",
+    },
+  ],
   },
   {
     slug: "macro",
@@ -99,10 +114,9 @@ export const subjects: Subject[] = [
     exam: "الأحد ٣ يناير · ١٠–١٢",
     examDate: "2027-01-03",
     book: [{ label: "الكتاب", pdf: "/pdfs/macro.pdf" }],
-    sheets: [],
-    questions: [
+    scanned: [
     {
-      label: "الأسئلة المتوقعة",
+      label: "الشيتات المصورة",
       pdf: "/pdfs/questions/%D9%85%D8%A8%D8%A7%D8%AF%D8%A6%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%20%D8%A7%D9%84%D9%83%D9%84%D9%8A.pdf",
       toc: [
         { label: "صح وغلط 1-45", pages: "ص 1-2" },
@@ -111,7 +125,13 @@ export const subjects: Subject[] = [
         { label: "إجابات بخط اليد — السؤال الرابع والخامس", pages: "ص 8" }
       ],
     },
-  ]
+  ],
+  retyped: [
+    {
+      label: "الشيتات المعاد كتابتها",
+      pdf: "/pdfs/retyped/%D9%85%D8%A8%D8%A7%D8%AF%D8%A6%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%20%D8%A7%D9%84%D9%83%D9%84%D9%8A.pdf",
+    },
+  ],
   },
   {
     slug: "insurance",
@@ -123,10 +143,9 @@ export const subjects: Subject[] = [
     exam: "الثلاثاء ٥ يناير · ١٠–١٢",
     examDate: "2027-01-05",
     book: [{ label: "الكتاب", pdf: "/pdfs/insurance.pdf" }],
-    sheets: [],
-    questions: [
+    scanned: [
     {
-      label: "الأسئلة المتوقعة",
+      label: "الشيتات المصورة",
       pdf: "/pdfs/questions/%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%20%D9%88%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D8%B7%D8%B1.pdf",
       toc: [
         { label: "شيت مادة التأمين — صح وغلط 1-60", pages: "ص 1-2" },
@@ -135,6 +154,12 @@ export const subjects: Subject[] = [
         { label: "جدول حسابي بخط الإيد", pages: "ص 10" }
       ],
     },
-  ]
+  ],
+  retyped: [
+    {
+      label: "الشيتات المعاد كتابتها",
+      pdf: "/pdfs/retyped/%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%20%D9%88%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D8%B7%D8%B1.pdf",
+    },
+  ],
   },
 ];

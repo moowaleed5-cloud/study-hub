@@ -7,7 +7,7 @@ import type { Subject } from "@/data/types";
 import SegmentedControl from "./SegmentedControl";
 import FileSection from "./FileSection";
 
-type Tab = "book" | "sheets" | "questions";
+type Tab = "book" | "scanned" | "retyped";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 
@@ -72,8 +72,8 @@ export default function SubjectScreen({ subject }: { subject: Subject }) {
       <SegmentedControl
         items={[
           { value: "book", label: "الكتاب" },
-          { value: "sheets", label: "الشيتات" },
-          { value: "questions", label: "الأسئلة المتوقعة في الميد تيرم" },
+          { value: "scanned", label: "الشيتات المصورة" },
+          { value: "retyped", label: "الشيتات المعاد كتابتها" },
         ]}
         value={tab}
         onChange={setTab}
@@ -96,19 +96,19 @@ export default function SubjectScreen({ subject }: { subject: Subject }) {
               subjectTitle={subject.title}
             />
           ) : null}
-          {tab === "sheets" ? (
+          {tab === "scanned" ? (
             <FileSection
-              files={subject.sheets}
-              title="الشيتات"
-              empty="لسه مفيش شيتات وصلت للمادة دي. أول ما تبعتهم، هيتحطوا هنا زي الكتاب."
+              files={subject.scanned}
+              title="الشيتات المصورة"
+              empty="لسه مفيش شيتات مصورة وصلت للمادة دي."
               subjectTitle={subject.title}
             />
           ) : null}
-          {tab === "questions" ? (
+          {tab === "retyped" ? (
             <FileSection
-              files={subject.questions}
-              title="الأسئلة المتوقعة في الميد تيرم"
-              empty="لسه مفيش أسئلة متوقعة وصلت للمادة دي. أول ما تبعتهم، هيتحطوا هنا زي الكتاب."
+              files={subject.retyped}
+              title="الشيتات المعاد كتابتها"
+              empty="لسه مفيش نسخة معاد كتابتها للمادة دي."
               subjectTitle={subject.title}
             />
           ) : null}
