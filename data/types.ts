@@ -6,6 +6,8 @@ export type SubjectFile = {
   label: string;
   /** مسار ملف الـ PDF جوه public، مثال: /pdfs/ethics.pdf */
   pdf: string;
+  /** ترتيب اللي جوه الملف، بالظبط زي ما هو مرتب في الـ PDF */
+  toc?: { label: string; pages: string }[];
 };
 
 /** رسمة الخط الرفيع على غلاف المادة */

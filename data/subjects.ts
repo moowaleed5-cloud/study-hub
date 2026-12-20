@@ -25,7 +25,19 @@ export const subjects: Subject[] = [
     examDate: "2026-12-27",
     book: [{ label: "الكتاب", pdf: "/pdfs/ethics.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D9%88%D8%A7%D9%84%D8%AD%D9%88%D9%83%D9%85%D8%A9.pdf" }],
+    questions: [
+    {
+      label: "الأسئلة المتوقعة",
+      pdf: "/pdfs/questions/%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D9%88%D8%A7%D9%84%D8%AD%D9%88%D9%83%D9%85%D8%A9.pdf",
+      toc: [
+        { label: "النموذج الأول — صواب وغلط ومقالي", pages: "ص 1-2" },
+        { label: "النموذج الثاني — صواب وغلط ومقالي", pages: "ص 3-4" },
+        { label: "النموذج الثالث — صواب وغلط واختياري ومقالي", pages: "ص 5-8" },
+        { label: "النموذج الرابع — صواب وغلط واختياري ومقالي", pages: "ص 9-12" },
+        { label: "شيتات اختيار من متعدد عامة", pages: "ص 13-16" }
+      ],
+    },
+  ]
   },
   {
     slug: "accounting",
@@ -38,7 +50,20 @@ export const subjects: Subject[] = [
     examDate: "2026-12-29",
     book: [{ label: "الكتاب", pdf: "/pdfs/accounting.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20%D9%A1.pdf" }],
+    questions: [
+    {
+      label: "الأسئلة المتوقعة",
+      pdf: "/pdfs/questions/%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20%D9%A1.pdf",
+      toc: [
+        { label: "النموذج الأول", pages: "ص 1-2" },
+        { label: "النموذج الثاني", pages: "ص 3-5" },
+        { label: "النموذج الثالث", pages: "ص 6-8" },
+        { label: "النموذج الرابع", pages: "ص 9-11" },
+        { label: "النموذج الخامس", pages: "ص 12-15" },
+        { label: "إجابات بخط الإيد", pages: "ص 16" }
+      ],
+    },
+  ]
   },
   {
     slug: "investment",
@@ -51,7 +76,19 @@ export const subjects: Subject[] = [
     examDate: "2026-12-31",
     book: [{ label: "الكتاب", pdf: "/pdfs/investment.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D9%85%D8%A8%D8%AF%D8%A3%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1.pdf" }],
+    questions: [
+    {
+      label: "الأسئلة المتوقعة",
+      pdf: "/pdfs/questions/%D9%85%D8%A8%D8%AF%D8%A3%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1.pdf",
+      toc: [
+        { label: "بنك أسئلة مادة مبادئ الاستثمار وإجاباته", pages: "ص 1-2" },
+        { label: "السؤال الأول والثاني — صواب وغلط ومقالي", pages: "ص 3-4" },
+        { label: "السؤال الثالث — صواب وغلط", pages: "ص 5-6" },
+        { label: "صواب وغلط وجدول", pages: "ص 7" },
+        { label: "إجابات بخط الإيد", pages: "ص 8-10" }
+      ],
+    },
+  ]
   },
   {
     slug: "macro",
@@ -64,7 +101,17 @@ export const subjects: Subject[] = [
     examDate: "2027-01-03",
     book: [{ label: "الكتاب", pdf: "/pdfs/macro.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D9%85%D8%A8%D8%A7%D8%AF%D8%A6%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%20%D8%A7%D9%84%D9%83%D9%84%D9%8A.pdf" }],
+    questions: [
+    {
+      label: "الأسئلة المتوقعة",
+      pdf: "/pdfs/questions/%D9%85%D8%A8%D8%A7%D8%AF%D8%A6%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%20%D8%A7%D9%84%D9%83%D9%84%D9%8A.pdf",
+      toc: [
+        { label: "صح وغلط 1-45", pages: "ص 1-2" },
+        { label: "أسئلة مقالية وتعريفات", pages: "ص 3-6" },
+        { label: "صح وغلط ومقالي", pages: "ص 7" }
+      ],
+    },
+  ]
   },
   {
     slug: "insurance",
@@ -77,6 +124,17 @@ export const subjects: Subject[] = [
     examDate: "2027-01-05",
     book: [{ label: "الكتاب", pdf: "/pdfs/insurance.pdf" }],
     sheets: [],
-    questions: [{ label: "الأسئلة المتوقعة", pdf: "/pdfs/questions/%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%20%D9%88%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D8%B7%D8%B1.pdf" }],
+    questions: [
+    {
+      label: "الأسئلة المتوقعة",
+      pdf: "/pdfs/questions/%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%20%D9%88%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D8%B7%D8%B1.pdf",
+      toc: [
+        { label: "شيت مادة التأمين — صح وغلط 1-60", pages: "ص 1-2" },
+        { label: "التطبيقات", pages: "ص 3-8" },
+        { label: "صح وغلط ومسألة تعويض", pages: "ص 9" },
+        { label: "جدول حسابي بخط الإيد", pages: "ص 10" }
+      ],
+    },
+  ]
   },
 ];

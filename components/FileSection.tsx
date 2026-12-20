@@ -47,6 +47,18 @@ export default function FileSection({ files, title, empty, subjectTitle }: Props
         </div>
       ) : null}
 
+      {file.toc && file.toc.length > 0 ? (
+        <ol className="toc" aria-label="محتوى الملف بالترتيب">
+          {file.toc.map((row, i) => (
+            <li key={row.label}>
+              <span className="toc-n" aria-hidden="true">{i + 1}</span>
+              <span className="toc-label">{row.label}</span>
+              <span className="toc-pages">{row.pages}</span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
       <PdfReader key={file.pdf} src={file.pdf} title={`${subjectTitle} — ${file.label}`} />
     </div>
   );
