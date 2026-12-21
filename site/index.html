@@ -675,11 +675,11 @@ function BackupPage({onBack}){
 }
 /*NB:RES*/
 const NB_RES={
-  acc:{book:"pdfs/accounting.pdf",bookPages:140,scans:"pdfs/questions/المحاسبة المتوسطة ١.pdf",scanPages:15,sheets:4,questions:[]},
-  eth:{book:"pdfs/ethics.pdf",bookPages:115,scans:"pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf",scanPages:16,sheets:3,questions:[]},
-  mac:{book:"pdfs/macro.pdf",bookPages:175,scans:"pdfs/questions/مبادئ الاقتصاد الكلي.pdf",scanPages:8,sheets:2,questions:[]},
-  inv:{book:"pdfs/investment.pdf",bookPages:146,scans:"pdfs/questions/مبدأ الاستثمار.pdf",scanPages:10,sheets:2,questions:[]},
-  ins:{book:"pdfs/insurance.pdf",bookPages:119,scans:"pdfs/questions/التأمين وإدارة المخاطر.pdf",scanPages:10,sheets:2,questions:[]}
+  acc:{book:"pdfs/accounting.pdf",bookPages:140,lectures:"pdfs/lectures/02-intermediate-accounting-1.pdf",lecturePages:9,scans:"pdfs/questions/المحاسبة المتوسطة ١.pdf",scanPages:15,sheets:4,questions:[]},
+  eth:{book:"pdfs/ethics.pdf",bookPages:115,lectures:"pdfs/lectures/01-business-ethics-governance.pdf",lecturePages:13,scans:"pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf",scanPages:16,sheets:3,questions:[]},
+  mac:{book:"pdfs/macro.pdf",bookPages:175,lectures:"pdfs/lectures/04-principles-macroeconomics.pdf",lecturePages:7,scans:"pdfs/questions/مبادئ الاقتصاد الكلي.pdf",scanPages:8,sheets:2,questions:[]},
+  inv:{book:"pdfs/investment.pdf",bookPages:146,lectures:"pdfs/lectures/03-investment-principles.pdf",lecturePages:6,scans:"pdfs/questions/مبدأ الاستثمار.pdf",scanPages:10,sheets:2,questions:[]},
+  ins:{book:"pdfs/insurance.pdf",bookPages:119,lectures:"pdfs/lectures/05-insurance-risk-management.pdf",lecturePages:4,scans:"pdfs/questions/التأمين وإدارة المخاطر.pdf",scanPages:10,sheets:2,questions:[]}
 };
 /*NB:/RES*/
 
@@ -701,7 +701,7 @@ function nbMatCard(L,nav,key,title,sub){
     "data-testid":"mat-"+key,
     onClick:function(){nav({key:key==="questions"?"questions":key==="sheets"?"sheets":key==="exams"?"exams":"pdf",id:L.id,doc:key})},
     children:[
-      i.jsx("span",{className:"nb-mat-ic",children:nbIc(key==="book"?"book":key==="scans"?"scan":key==="sheets"?"doc":key==="exams"?"exam":"q")}),
+      i.jsx("span",{className:"nb-mat-ic",children:nbIc(key==="book"||key==="lectures"?"book":key==="scans"?"scan":key==="sheets"?"doc":key==="exams"?"exam":"q")}),
       i.jsxs("span",{className:"nb-mat-t",children:[
         i.jsx("b",{children:title}),
         i.jsx("small",{children:sub})
@@ -715,6 +715,7 @@ function nbMat(L,nav){
   const qn=(r.questions||[]).length;
   return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
     nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
+    nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
     nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"),
@@ -807,9 +808,10 @@ function NbPdfViewer(props){
 function nbPdf(x,L,nav){
   const r=NB_RES[x.id]||{};
   const scans=x.doc==="scans";
-  const src=scans?r.scans:r.book;
-  const title=scans?"الشيتات الأصلية":"الكتاب";
-  const pages=scans?r.scanPages:r.bookPages;
+  const lectures=x.doc==="lectures";
+  const src=lectures?r.lectures:scans?r.scans:r.book;
+  const title=lectures?"المحاضرات":scans?"الشيتات الأصلية":"الكتاب";
+  const pages=lectures?r.lecturePages:scans?r.scanPages:r.bookPages;
   const sub=pages?(ul(pages)+" صفحة · الملف كامل، يتحرك بالتمرير"):"الملف كامل";
   return i.jsxs("section",{children:[
     nbBack(nav,x.id," المادة"),
