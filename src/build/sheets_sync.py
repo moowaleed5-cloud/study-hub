@@ -1,4 +1,4 @@
-"""Compare the 61 sheet bodies inside a built index.html against the typed-sheet JSONs."""
+"""Compare extracted page bodies in a built index.html against the grouped page JSONs."""
 import json, re, sys, glob, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -40,7 +40,8 @@ def json_sheets():
     for sid, path in NB_FILES.items():
         d = json.load(open(path, encoding="utf-8"))
         for n, sh in enumerate(d["sheets"], 1):
-            out["%s-%d" % (sid, n)] = {"subject": sid, "n": n, "title": sh["title"], "content": normalize(sh["title"], sh["html"])}
+            page_id = sh.get("id", "%s-%d" % (sid, n))
+            out[page_id] = {"subject": sid, "n": n, "title": sh["title"], "content": normalize(sh["title"], sh["html"])}
     return out
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 /*NB:RES*/
 const NB_RES={
-  acc:{book:"pdfs/accounting.pdf",bookPages:140,scans:"pdfs/questions/المحاسبة المتوسطة ١.pdf",scanPages:15,sheets:14,questions:[]},
-  eth:{book:"pdfs/ethics.pdf",bookPages:115,scans:"pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf",scanPages:16,sheets:16,questions:[]},
-  mac:{book:"pdfs/macro.pdf",bookPages:175,scans:"pdfs/questions/مبادئ الاقتصاد الكلي.pdf",scanPages:8,sheets:9,questions:[]},
-  inv:{book:"pdfs/investment.pdf",bookPages:146,scans:"pdfs/questions/مبدأ الاستثمار.pdf",scanPages:10,sheets:13,questions:[]},
-  ins:{book:"pdfs/insurance.pdf",bookPages:119,scans:"pdfs/questions/التأمين وإدارة المخاطر.pdf",scanPages:10,sheets:9,questions:[]}
+  acc:{book:"pdfs/accounting.pdf",bookPages:140,scans:"pdfs/questions/المحاسبة المتوسطة ١.pdf",scanPages:15,sheets:4,questions:[]},
+  eth:{book:"pdfs/ethics.pdf",bookPages:115,scans:"pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf",scanPages:16,sheets:3,questions:[]},
+  mac:{book:"pdfs/macro.pdf",bookPages:175,scans:"pdfs/questions/مبادئ الاقتصاد الكلي.pdf",scanPages:8,sheets:2,questions:[]},
+  inv:{book:"pdfs/investment.pdf",bookPages:146,scans:"pdfs/questions/مبدأ الاستثمار.pdf",scanPages:10,sheets:2,questions:[]},
+  ins:{book:"pdfs/insurance.pdf",bookPages:119,scans:"pdfs/questions/التأمين وإدارة المخاطر.pdf",scanPages:10,sheets:2,questions:[]}
 };
 /*NB:/RES*/
 
@@ -41,7 +41,7 @@ function nbMat(L,nav){
   return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
     nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
-    nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" شيت مكتوب"):"لسه فاضية"),
+    nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"),
     nbMatCard(L,nav,"exams","الاختبارات والمراجعة","بطاقات · اختبار · دفتر أخطاء")
   ]});

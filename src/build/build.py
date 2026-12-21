@@ -46,7 +46,7 @@ def js_str(v):
     return json.dumps(v, ensure_ascii=False)
 parts = []
 counts = {}
-for sid in ["acc", "eth", "mac", "inv", "ins"]:
+for sid in ['acc', 'eth', 'inv', 'mac', 'ins']:
     d = json.load(open(NB_FILES[sid], encoding="utf-8"))
     counts[sid] = len(d["sheets"])
     for n, sh in enumerate(d["sheets"], 1):
@@ -60,8 +60,9 @@ for sid in ["acc", "eth", "mac", "inv", "ins"]:
                 html = html[:m.start()] + html[m.end():]
         # the app's reader labels any .note with a "ملاحظة" prefix glued to the text
         html = html.replace('class="note"', 'class="sheet-note"')
-        parts.append('{id:"%s-%d",subject:"%s",n:%d,title:%s,content:%s}' % (
-            sid, n, sid, n, js_str(title), js_str(html)))
+        sheet_id = sh.get("id", "%s-%d" % (sid, n))
+        parts.append('{id:%s,subject:"%s",n:%d,title:%s,content:%s}' % (
+            js_str(sheet_id), sid, n, js_str(title), js_str(html)))
 lect = "/*NB:LECTURES*/[" + ",".join(parts) + "]/*NB:/LECTURES*/"
 la = s.find("/*NB:LECTURES*/"); lb = s.find("/*NB:/LECTURES*/") + len("/*NB:/LECTURES*/")
 assert la != -1 and lb > la
@@ -86,7 +87,7 @@ sheets_screen = (
     'x.key==="sheets"&&L&&(()=>{const d=rl.filter(q=>q.subject===L.id);'
     'return i.jsxs("section",{"data-testid":"screen-extracted",children:['
     'nbBack(xl,L.id," المادة"),'
-    'nbDocHead(L,"الشيتات المستخرجة",d.length?(ul(d.length)+" شيت مكتوب \u00b7 نص كامل بتمرير مستمر"):"لسه مفيش شيتات مستخرجة للمادة"),'
+    'nbDocHead(L,"الشيتات المستخرجة",d.length?(ul(d.length)+" صفحة مستخرجة · نص كامل بتمرير مستمر"):"لسه مفيش شيتات مستخرجة للمادة"),'
     'd.length?i.jsx("div",{className:"lecture-list","data-testid":"list-extracted",children:d.map(Fa)}):'
     'i.jsx(Qe,{title:"لسه فاضية",text:"لما تتضاف شيتات مستخرجة للمادة هتظهر هنا.",icon:Fu(L,26)})'
     ']})})(),'
@@ -94,7 +95,7 @@ sheets_screen = (
 s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),' + sheets_screen)
 
 # sheet counts used by the card must match the lectures actually injected
-RES_SHEETS = {"acc": 14, "eth": 16, "mac": 9, "inv": 13, "ins": 9}
+RES_SHEETS = {'acc': 4, 'eth': 3, 'inv': 2, 'mac': 2, 'ins': 2}
 for k, v in counts.items():
     assert RES_SHEETS[k] == v, (k, v)
 

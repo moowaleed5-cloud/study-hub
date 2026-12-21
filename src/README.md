@@ -2,14 +2,15 @@
 
 Everything the deployed site is built from.
 
-- `app/nibras.html` — the app shell Moo built (the AI-assistant comment at the top is stripped by the build).
-- `sheets/<subject>.json` — the typed sheets, one entry per sheet, in order: `{subject, sheets:[{title, html}]}`. This is the authoring source for the 61 sheet bodies; corrections belong here.
-- `build/build.py` — writes `site/index.html` from the two above plus `helpers.js` and `extra.css`.
-- `build/helpers.js`, `build/extra.css` — the injected screens and styles.
-- `build/sheets_sync.py` — compares the sheet bodies in a built `index.html` against `sheets/*.json` (0 differing means the JSONs reproduce that build).
+- `app/nibras.html` is the app shell. The build strips its embedded guide comment before output.
+- `sheets/<subject>.json` holds the grouped extracted pages for each subject. Each entry has a stable `id`, `title`, and `html` body. The question text, answer marks, source labels, and tables live in these files.
+- The five files hold 13 pages containing 465 question and exercise items, grouped by type rather than by paper. The page title records the type and item count.
+- `build/build.py` writes `site/index.html` from the app shell, grouped page JSONs, `helpers.js`, and `extra.css`.
+- `build/helpers.js` holds the subject resources and generated screens. `build/extra.css` holds the injected styles.
+- `build/sheets_sync.py` compares the built page bodies against the JSON source. A result of 0 differing pages means the JSONs reproduce that build.
 
 Rebuild:
 
     python3 src/build/build.py
 
-The build makes two edits to each sheet body on the way in: it drops a leading `<h2>` that repeats the lecture title, and renames `class="note"` to `class="sheet-note"` so the app's own «ملاحظة» prefix is not added. `sheets_sync.py` applies the same two edits before comparing, so the JSONs stay in their original shape.
+The build drops a leading `<h2>` when it repeats a page title and renames `class="note"` to `class="sheet-note"` before injecting page HTML. The sync check applies the same normalization.
