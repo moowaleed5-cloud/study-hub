@@ -72,3 +72,18 @@ html.dark .sheet .answer{background:#16262b;border-inline-start-color:#4fb3c7}
 .sheet .answer p{margin:0;font-size:14px;line-height:1.9;color:#22434d;font-weight:400}
 html.dark .sheet .answer p{color:#cfe2e8}
 .sheet .tf-why{margin:8px 0 0;font-size:12.5px;line-height:1.7;opacity:.8}
+
+/* Practical MCQ source panel stays in the current question flow. */
+.qz-type small{line-height:1.6}
+.qz-source-wrap{margin:0 0 14px}
+.qz-source-toggle{display:flex;justify-content:center;width:100%;min-height:44px;font-weight:700}
+.qz-source-panel{max-height:44vh;overflow:auto;overscroll-behavior:contain;margin:10px 0 16px;padding:14px 16px;border-inline-start:4px solid hsl(var(--primary));line-height:1.8}
+.qz-source-related{margin:0 0 12px;padding:11px 13px;border-radius:12px;background:hsl(var(--secondary));border:1px solid hsl(var(--border))}
+.qz-source-related .eyebrow{margin:0 0 5px}
+.qz-source-related-text{margin:0;font-weight:600}
+.qz-source-content{overflow-wrap:anywhere;font-size:14.5px;line-height:1.85}
+.qz-source-content p{margin:8px 0}
+.qz-source-content ul,.qz-source-content ol{padding-inline-start:1.4em}
+.qz-source-content table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+.qz-source-content th,.qz-source-content td{border:1px solid hsl(var(--border));padding:6px 8px;text-align:start;vertical-align:top}
+@media(max-width:620px){.qz-source-panel{max-height:40dvh;padding:11px 12px}.qz-source-content{font-size:13.5px}}

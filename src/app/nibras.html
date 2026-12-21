@@ -110,9 +110,10 @@ const qzShuf=a=>{const b=[...a];for(let k=b.length-1;k>0;k--){const j=Math.floor
 const qzTxt=e=>(e&&e.textContent||"").replace(/\s+/g," ").trim();
 const qzClean=t=>t.replace(/^[\u0660-\u0669\d]+\s*[\)\.\-–]\s*/,"").replace(/[:：]\s*$/,"").trim();
 const QZ_TYPES=[
-{id:"mcq",name:"اختياري",desc:"سؤال بعدة اختيارات وإجابة واحدة صحيحة",badge:"أ  ب  ج"},
+{id:"mcq",name:"اختياري نظري",desc:"أسئلة الاختيار النظرية من الشيتات",badge:"أ  ب  ج"},
+{id:"practical",name:"اختياري عملي",desc:"أسئلة الاختيار العملية من الشيتات",badge:"∑  أ  ب"},
 {id:"tf",name:"صح وخطأ",desc:"عبارات تحكم عليها بصح أو خطأ",badge:"✓  ✗"},
-{id:"mixed",name:"متنوع",desc:"صح وخطأ واختياري من الشيتات",badge:"✦"}];
+{id:"mixed",name:"متنوع",desc:"صح وغلط واختياري نظري وعملي",badge:"✦"}];
 const QZ_MIXABLE=QZ_TYPES.filter(t=>t.id!=="mixed");
 const QZ_SOURCES=[
 {id:"all",name:"كل المحتوى",desc:"التعريفات والشرح والنقاط وعبارات صح وخطأ"},
@@ -176,21 +177,69 @@ function qzExtract(lec){
 const DEVICE_PROGRESS_KEYS=new Set(["lec-done","lec-days","lec-srs","lec-miss","lec-lqmiss","lec-quiz"]);
 const NBS={c:{},save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},async init(){const ls={},remove=[];try{for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(!k||k.slice(0,4)!=="lec-")continue;if(DEVICE_PROGRESS_KEYS.has(k)){remove.push(k);continue}try{ls[k]=JSON.parse(localStorage.getItem(k))}catch{}}remove.forEach(k=>localStorage.removeItem(k))}catch{}this.c=ls}};
 const HLC={yellow:"#ffe69d",green:"#b7efc5",pink:"#c4e4fb",blue:"#b9d8fb"},HLN={yellow:"أصفر",green:"أخضر",pink:"وردي",blue:"أزرق"};
+function qzSafeHtml(node,{hideAnswers=false}={}){
+  const copy=node.cloneNode(true);
+  if(hideAnswers)copy.querySelectorAll(".answer").forEach(e=>e.remove());
+  copy.querySelectorAll(".correct").forEach(e=>e.classList.remove("correct"));
+  copy.querySelectorAll("script,iframe,object,embed,style,link,meta").forEach(e=>e.remove());
+  [copy,...copy.querySelectorAll("*")].forEach(e=>[...e.attributes].forEach(a=>{
+    const name=a.name.toLowerCase();
+    if(name.startsWith("on")||!["class","dir","lang","colspan","rowspan","scope","start"].includes(name))e.removeAttribute(a.name);
+  }));
+  return copy;
+}
+function qzMCQMeta(lecture){
+  const doc=new DOMParser().parseFromString(`<body>${lecture.content}</body>` ,"text/html");
+  const root=doc.body.querySelector("[data-mcq-total]");
+  if(root)return{total:Number(root.getAttribute("data-mcq-total"))||0,practical:Number(root.getAttribute("data-mcq-practical"))||0};
+  const total=[...doc.body.querySelectorAll("ol.mcq")].reduce((n,ol)=>n+[...ol.children].filter(e=>e.tagName==="LI").length,0);
+  return{total,practical:0};
+}
+function qzExerciseIndex(lectures){
+  const index=new Map();
+  lectures.forEach(l=>{
+    const doc=new DOMParser().parseFromString(`<body>${l.content}</body>`,"text/html");
+    doc.body.querySelectorAll('[data-kind="exercise"][id]').forEach(node=>{
+      const clone=node.cloneNode(true),prompt=qzTxt(node.querySelector(".question")||node),sparseHeader=!prompt.replace(/[٠-٩0-9\s]/g,"");
+      const hidden=[...clone.querySelectorAll(".answer"),...(sparseHeader?[...clone.querySelectorAll(".terms")]:[])];
+      const solutions=hidden.map(e=>qzSafeHtml(e).outerHTML);
+      hidden.forEach(e=>e.remove());
+      if(sparseHeader)clone.querySelectorAll(".question").forEach(e=>e.remove());
+      const safe=qzSafeHtml(clone),n=node.id.match(/-(\d+)$/)?.[1]||"";
+      index.set(node.id,{id:node.id,title:n?`تمرين ${ul(Number(n))}`:l.title,html:safe.outerHTML,solutions});
+    });
+  });
+  return index;
+}
 let QZ_TREE=null;
 function qzTree(){
   if(QZ_TREE)return QZ_TREE;
-  QZ_TREE=Ye.map(s=>({...s,lectures:rl.filter(l=>l.subject===s.id).map(l=>{
-    const r=qzExtract(l),qs=lqExtract(l),sid=`${l.id}@sheet-questions`,st={id:sid,title:"أسئلة الشيت",lectureId:l.id,n:qs.length};
-    const fromSheets=qs.map(q=>({key:`sheet:${q.key}`,q:q.statement||q.prompt,a:q.answer,kind:q.type==="tf"?"صح وخطأ":"اختياري",core:true,lectureId:l.id,lectureTitle:l.title,sectionId:sid,sectionTitle:st.title,native:q.type==="tf"?{statement:q.statement,truth:q.answer==="صح",note:q.explain||""}:null,sourceQuestion:q}));
-    return{...l,sections:[...r.sections,...(qs.length?[st]:[])],facts:[...r.facts,...fromSheets]};
-  })}));
+  QZ_TREE=Ye.map(s=>{
+    const sourceLectures=rl.filter(l=>l.subject===s.id),exerciseIndex=qzExerciseIndex(sourceLectures);
+    const lectures=sourceLectures.map(l=>{
+      const r=qzExtract(l),meta=qzMCQMeta(l),qs=lqExtract(l).map(q=>({...q,sourceExercise:q.sourceExerciseId?exerciseIndex.get(q.sourceExerciseId)||null:null})),sid=`${l.id}@sheet-questions`,st={id:sid,title:"أسئلة الشيت",lectureId:l.id,n:qs.length};
+      const fromSheets=qs.map(q=>({key:`sheet:${q.key}`,q:q.statement||q.prompt,a:q.answer,kind:q.type==="tf"?"صح وخطأ":q.mcqType==="practical"?"اختياري عملي":"اختياري نظري",core:true,lectureId:l.id,lectureTitle:l.title,sectionId:sid,sectionTitle:st.title,native:q.type==="tf"?{statement:q.statement,truth:q.answer==="صح",note:q.explain||""}:null,sourceQuestion:q}));
+      return{...l,mcqTotal:meta.total,mcqPractical:meta.practical,parsedQuestions:qs,sections:[...r.sections,...(qs.length?[st]:[])],facts:[...r.facts,...fromSheets]};
+    });
+    const questions=lectures.flatMap(l=>l.parsedQuestions),mcqReady=questions.filter(q=>q.type==="mcq").length,mcqPracticalReady=questions.filter(q=>q.type==="mcq"&&q.mcqType==="practical").length,tfReady=questions.filter(q=>q.type==="tf").length;
+    const mcqTotal=lectures.reduce((n,l)=>n+l.mcqTotal,0),mcqPractical=lectures.reduce((n,l)=>n+l.mcqPractical,0);
+    return{...s,mcqTotal,mcqPractical,mcqTheoretical:Math.max(0,mcqTotal-mcqPractical),mcqReady,mcqPracticalReady,mcqTheoreticalReady:mcqReady-mcqPracticalReady,tfReady,lectures};
+  });
   return QZ_TREE;
 }
 const qzPromptFor=f=>{
   const m={"تعريف":`ما تعريف «${f.q}»؟`,"مهم":`ما العناصر المهمة المرتبطة بـ «${f.q}»؟`,"شرح":`ما الوصف الصحيح لـ «${f.q}»؟`,"نقطة":`ما المقصود بـ «${f.q}»؟`,"تظليل":`أكمل العبارة المظللة من «${f.q}»`};
   return m[f.kind]||`ما المقصود بـ «${f.q}»؟`;
 };
-const qzApp=(f,t)=>f.sourceQuestion?f.sourceQuestion.type===t:t==="tf"||!f.native;
+const qzApp=(f,t)=>{
+  const q=f.sourceQuestion;
+  if(q){
+    if(q.type==="tf")return t==="tf";
+    if(q.type==="mcq")return t===(q.mcqType==="practical"?"practical":"mcq");
+    return false;
+  }
+  return t==="tf"&&!!f.native;
+};
 function qzQuestion(f,t,pool,lib){
   const ctx=f.kind==="تظليل"?`${f.lectureTitle} · تظليل`:`${f.lectureTitle} · ${f.sectionTitle}`;
   const base={key:f.key,core:!!f.core,lectureId:f.lectureId,context:ctx,kind:f.kind};
@@ -242,7 +291,7 @@ function QuizHub({subjectId,onBack}){
   const cur=fullTree.find(s=>s.id===subj);
   const tree=[cur];
   const allFacts=cur.lectures.flatMap(l=>l.facts);
-  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});return{type:"mixed",mix:["mcq","tf"],source:"all",count:10,all:false,order:"random",feedback:"instant",timer:0,...c,type:"mixed",mix:["mcq","tf"],source:c.source==="mistakes"?"all":c.source||"all"}});
+  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});return{type:"mixed",mix:["mcq","practical","tf"],source:"all",count:10,all:false,order:"random",feedback:"instant",timer:0,...c,type:"mixed",mix:["mcq","practical","tf"],source:c.source==="mistakes"?"all":c.source||"all"}});
   const [sel,setSel]=_l.useState(()=>new Set(secIds(cur)));
   const openFor=s=>s.lectures.length<=3?new Set(s.lectures.map(l=>l.id)):new Set();
   const [open,setOpen]=_l.useState(()=>openFor(cur));
@@ -255,6 +304,8 @@ function QuizHub({subjectId,onBack}){
   const hlFacts=[...selLecs].flatMap(id=>{const l=rl.find(x=>x.id===id);return(hl[id]||[]).map((a,k)=>({key:`${id}#hl-${k}`,q:l?l.title:"محاضرة",a,kind:"تظليل",lectureId:id,lectureTitle:l?l.title:"",sectionId:`${id}@hl`,sectionTitle:"تظليل"}))});
   const pools={all:selFacts,core:selFacts.filter(f=>f.core),highlights:hlFacts};
   const pool=pools[cfg.source]||[];
+  const countForType=t=>pool.filter(f=>qzApp(f,t)).length;
+  const typeCountText=t=>t.id==="mcq"?`${ul(cur.mcqTheoretical)} نظري · ${ul(cur.mcqTheoreticalReady)} بإجابة معروفة`:t.id==="practical"?`${ul(cur.mcqPractical)} عملي · ${ul(cur.mcqPracticalReady)} بإجابة معروفة`:t.id==="tf"?`${ul(countForType("tf"))} جاهز للتصحيح`:`${ul(cur.mcqTotal)} اختياري، منها ${ul(cur.mcqPractical)} عملي`;
   const T=cfg.type==="mixed"?(cfg.mix.length?cfg.mix:["mcq"]):[cfg.type];
   const max=T.reduce((n,t)=>n+pool.filter(f=>qzApp(f,t)).length,0);
   const minCount=Math.min(max,Math.max(1,T.filter(t=>pool.some(f=>qzApp(f,t))).length));
@@ -285,7 +336,7 @@ function QuizHub({subjectId,onBack}){
         const ids=secIds(s),on=s.id===subj,count=s.lectures.reduce((n,l)=>n+l.facts.length,0),empty=count===0;
         return qh("button",{key:s.id,type:"button",role:"radio",disabled:empty,"aria-checked":on,className:`subject-select${on?" selected":""}`,onClick:()=>pickSubject(s.id),style:{"--subject-color":s.color,"--subject-bg":s.bg}},
           qh("span",{className:"subject-select-icon"},Fu(s,17)),qh("span",null,s.name),
-          qh("small",null,empty?"لا توجد أسئلة جاهزة":`${ul(count)} سؤال جاهز`));
+          qh("small",null,empty?"لا توجد أسئلة جاهزة":s.mcqTotal?`${ul(s.mcqTotal)} اختياري · ${ul(s.mcqPractical)} عملي · ${ul(s.mcqReady)} بإجابة معروفة`:`${ul(count)} سؤال جاهز · لا توجد أسئلة اختيارية`));
       }))),
     step(2,"المحاضرات والأقسام",`حدّد محاضرات أو أقسامًا من «${cur.name}».`,
       qh(_l.Fragment,null,
@@ -308,7 +359,7 @@ function QuizHub({subjectId,onBack}){
     step(3,"نوع الاختبار","اختر طريقة الأسئلة.",
       qh(_l.Fragment,null,
         qh("div",{className:"qz-types",role:"radiogroup"},QZ_TYPES.map(t=>qh("button",{key:t.id,type:"button",role:"radio","aria-checked":cfg.type===t.id,className:`qz-type${cfg.type===t.id?" on":""}`,onClick:()=>set({type:t.id})},
-          qh("span",{className:"qz-badge"},t.badge),qh("b",null,t.name),qh("small",null,t.desc)))),
+          qh("span",{className:"qz-badge"},t.badge),qh("b",null,t.name),qh("small",null,`${t.desc} · ${typeCountText(t)}`)))),
         cfg.type==="mixed"&&qh("div",{className:"qz-mix"},qh("p",{className:"setup-note",style:{margin:"0 0 9px"}},"الأنواع المشمولة في الاختبار المتنوع:"),
           qh("div",{className:"kind-filter"},QZ_MIXABLE.map(t=>qh("label",{key:t.id,className:"check-pill"},
             qh("input",{type:"checkbox",checked:cfg.mix.includes(t.id),onChange:()=>{const m=cfg.mix.includes(t.id)?cfg.mix.filter(x=>x!==t.id):[...cfg.mix,t.id];set({mix:m})}}),qh("span",null,t.name))))))),
@@ -340,6 +391,7 @@ function QuizRun({run,onDone,onExit}){
   const instant=true;
   const fresh={sel:null,text:"",revealed:false,flipped:false,timedOut:false};
   const [idx,setIdx]=_l.useState(0);
+  const [sourceOpen,setSourceOpen]=_l.useState(false);
   const [cur,setCur]=_l.useState(fresh);
   const [left,setLeft]=_l.useState(cfg.timer||0);
   const [,force]=_l.useState(0);
@@ -351,6 +403,7 @@ function QuizRun({run,onDone,onExit}){
     ans.current[idx]={correct,given,timedOut:!!to};
   };
   const go=()=>{
+    setSourceOpen(false);
     if(idx+1>=qs.length)onDone(ans.current.slice(0,qs.length));
     else{setIdx(idx+1);setCur(fresh);setLeft(cfg.timer||0)}
   };
@@ -379,6 +432,15 @@ function QuizRun({run,onDone,onExit}){
   const grade=(g,given)=>{commit(g,given);go()};
   const last=idx+1===qs.length;
   const done=ans.current[idx];
+  const hasSource=q.type==="mcq"&&q.mcqType==="practical";
+  const sourceLabel=q.sourceExercise?"عرض المسألة الأصلية ومتطلبات السؤال":"عرض السؤال العملي كاملًا";
+  const sourcePanel=hasSource&&qh("div",{className:"qz-source-wrap"},
+    qh("button",{type:"button",className:"button button-soft qz-source-toggle","data-testid":"button-practical-source","aria-expanded":sourceOpen,"aria-controls":"practical-source-panel",onClick:()=>setSourceOpen(v=>!v)},sourceOpen?"إخفاء السؤال الأصلي":sourceLabel),
+    sourceOpen&&qh("section",{id:"practical-source-panel",className:"panel qz-source-panel","data-testid":"practical-source-panel"},
+      q.sourceExercise&&qh("div",{className:"qz-source-related"},qh("p",{className:"eyebrow"},"سؤال الاختيار المرتبط"),qh("p",{className:"qz-source-related-text"},q.prompt)),
+      q.sourceExercise&&qh("p",{className:"eyebrow qz-source-title"},q.sourceExercise.title),
+      qh("div",{className:"qz-source-content",dangerouslySetInnerHTML:{__html:q.sourceExercise?.html||q.sourceHtml||""}}),
+      q.sourceExercise?.solutions?.length>0&&qh("details",{className:"qz-source-solutions"},qh("summary",null,"الحل المكتوب في المصدر"),q.sourceExercise.solutions.map((html,k)=>qh("div",{key:k,dangerouslySetInnerHTML:{__html:html}})))));
   const opt=(o,k,cls)=>{
     const isC=cur.revealed&&vc(o)===vc(q.answer),isW=cur.revealed&&cur.sel===o&&!isC;
     return qh("button",{key:`${k}-${o}`,type:"button",disabled:cur.revealed,"aria-pressed":cur.sel===o,className:`quiz-option${cls||""}${isC?" is-correct":""}${isW?" is-wrong":""}${!cur.revealed&&cur.sel===o?" qz-picked":""}`,onClick:()=>choose(o)},
@@ -413,9 +475,10 @@ function QuizRun({run,onDone,onExit}){
       fb,
       (q.type==="mcq"||q.type==="tf")&&(instant?cur.revealed:true)&&qh("button",{className:"button button-primary quiz-next",disabled:!instant&&cur.sel==null,onClick:next},last?"إنهاء الاختبار":"السؤال التالي"," ",qh(Be,{size:15})),
       (q.type==="written"&&done&&cur.revealed)&&qh("button",{className:"button button-primary quiz-next",onClick:go},last?"إنهاء الاختبار":"السؤال التالي"," ",qh(Be,{size:15})));
-  return qh("div",{className:"quiz-run"},
+  return qh("div",{className:"quiz-run","data-question-key":q.key},
     qh("div",{className:"quiz-run-top"},qh("button",{className:"button button-soft",onClick:onExit},qh(Ja,{size:16})," تعديل الإعداد"),
       timed&&qh("span",{className:`qz-timer${left<=5?" low":""}`},`${Math.max(0,left)}s`)),
+    sourcePanel,
     body);
 }
 
@@ -461,6 +524,9 @@ function lqExtract(lec){
   doc.body.querySelectorAll("ol.mcq").forEach(list=>list.querySelectorAll(":scope > li").forEach(item=>{
     const prompt=item.querySelector(".q,.question"),optionsList=item.querySelector("ol.options,ul.options");
     if(!prompt||!optionsList)return;
+    const mcqType=item.getAttribute("data-mcq-type")==="practical"?"practical":"theoretical";
+    const sourceExerciseId=item.getAttribute("data-exercise-id")||"";
+    const sourceHtml=mcqType==="practical"?qzSafeHtml(item,{hideAnswers:true}).innerHTML:"";
     const number=prompt.querySelector(".qnum");if(number)number.remove();
     const optionEls=[...optionsList.querySelectorAll(":scope > li")];if(optionEls.length<2)return;
     const optionText=el=>{const clone=el.cloneNode(true);clone.querySelectorAll(".letter").forEach(x=>x.remove());return qzTxt(clone).replace(/^\s*[أبجد]\s*[).\-–:]?\s+/,"")};
@@ -479,14 +545,17 @@ function lqExtract(lec){
     const question=qzTxt(prompt),options=optionEls.map(optionText),answer=optionText(answerEl);
     if(!question||!answer||options.some(x=>!x))return;
     const answerBox=item.querySelector(".answer"),explanation=answerBox?(()=>{const copy=answerBox.cloneNode(true);copy.querySelectorAll("b,.ans-src").forEach(x=>x.remove());return qzTxt(copy).replace(/^[—–\-:\s]+/,"")})():"";
-    out.push({...base,key:`${lec.id}#m${qzHash(question+options.join("|"))}`,type:"mcq",prompt:question,data:null,options,answer,explain:explanation,context:lec.title});
+    out.push({...base,key:`${lec.id}#m${qzHash(question+options.join("|"))}`,type:"mcq",mcqType,sourceExerciseId,sourceHtml,prompt:question,data:null,options,answer,explain:explanation,context:lec.title});
   }));
   return out;
 }
 let LQ_TREE=null;
 function lqTree(){
   if(LQ_TREE)return LQ_TREE;
-  LQ_TREE=Ye.map(s=>({...s,lectures:rl.filter(l=>l.subject===s.id).map(l=>({...l,qs:lqExtract(l)})).filter(l=>l.qs.length)}));
+  LQ_TREE=Ye.map(s=>{
+    const sourceLectures=rl.filter(l=>l.subject===s.id),exerciseIndex=qzExerciseIndex(sourceLectures);
+    return{...s,lectures:sourceLectures.map(l=>({...l,qs:lqExtract(l).map(q=>({...q,sourceExercise:q.sourceExerciseId?exerciseIndex.get(q.sourceExerciseId)||null:null}))})).filter(l=>l.qs.length)};
+  });
   return LQ_TREE;
 }
 function LecQuiz({subjectId,onBack}){
