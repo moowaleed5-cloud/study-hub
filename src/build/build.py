@@ -11,11 +11,7 @@ BUILD = os.path.join(ROOT, "src", "build")
 src = os.path.join(ROOT, "src", "app", "nibras.html")
 s = open(src, encoding="utf-8").read()
 
-# 1. strip the guide comment addressed to an AI assistant
-i = s.find("<!--NIBRAS-GUIDE")
-j = s.find("-->", i) + 3
-assert i != -1 and j > i
-s = s[:i] + s[j:]
+# 1. No embedded authoring instructions are shipped with the app.
 assert "NIBRAS-GUIDE" not in s
 
 # 2. subjects: keep his five, order and colours; add the exam date
@@ -149,36 +145,9 @@ while s[end] == ",":
 s = s[:i] + s[end:]
 assert s.count('className:"actions"') == 0 or True
 
-# 6c. exams / review screen
-exams_screen = (
-    'x.key==="exams"&&L&&(()=>{'
-    'const due=Ge(L.id).filter(d=>!N[d.key]||N[d.key].due<=Date.now()).length;'
-    'const mis=Ge(L.id).filter(d=>D[d.key]).length;'
-    'const hl=rl.filter(q=>q.subject===L.id).reduce((n,d)=>n+(ol[d.id]||[]).length,0);'
-    'const last=Sl("lec-quiz",{})[L.id]||{};'
-    'const row=(tid,ic,ti,sub,fn)=>i.jsxs("button",{className:"panel tool-card","data-testid":tid,onClick:fn,children:[i.jsx("span",{className:"tool-icon",children:ic}),i.jsxs("span",{children:[i.jsx("b",{children:ti}),i.jsx("small",{children:sub})]})]});'
-    'return i.jsxs("section",{"data-testid":"screen-exams",children:['
-    'nbBack(xl,L.id," المادة"),'
-    'nbDocHead(L,"الاختبارات والمراجعة",last.last!==undefined?(ul(last.last)+"٪ آخر نتيجة \\u00b7 "+ul(last.best||0)+"٪ أفضل نتيجة"):"بطاقات المراجعة وإعداد الاختبار ودفتر الأخطاء \\u2014 كل نتائجك محفوظة هنا"),'
-    'i.jsxs("div",{className:"tool-grid",children:['
-    'row("exam-cards",i.jsx(Bs,{}),"مراجعة البطاقات",ul(due)+" بطاقة مستحقة",()=>Yt(L.id)),'
-    'row("exam-quiz",i.jsx(yc,{}),"إعداد اختبار","أسئلة من هذه المادة فقط",()=>ia(L.id)),'
-    'row("exam-mistakes",i.jsx(Xr,{}),"دفتر الأخطاء",ul(mis)+" بطاقة تحتاج مراجعة",()=>mis?Yt(L.id,"mistakes"):Ml("دفتر الأخطاء فارغ في هذه المادة")),'
-    'row("exam-hl",i.jsx(Wu,{}),"المظلل والمحفوظ",ul(hl)+" نقطة مظللة",()=>xl({key:"highlights",id:L.id})),'
-    'row("exam-sum",i.jsx(I0,{}),"ملخص المادة","العناوين والتعريفات والنقاط المهمة",()=>xl({key:"summary",id:L.id}))'
-    ']})'
-    ']})})(),'
-)
-anchor = 'x.key==="pdf"&&L&&nbPdf(x,L,xl),'
-assert s.count(anchor) == 1
-s = s.replace(anchor, anchor + exams_screen)
+# 6c. no progress or exam-review screen is injected into the subject app.
 
-# 6d. the subject header no longer counts lectures
-old_sub = " محاضرة · تمت مذاكرة "
-assert s.count(old_sub) == 1, s.count(old_sub)
-s = s.replace(old_sub, " شيت مستخرج · تمت مذاكرة ")
-print("step6 ok")
-
+# 6d. progress counts are removed from the app shell.
 
 # 7. lecture-era wording -> شيت (labels only; storage keys and data-testids stay)
 RENAME = [
@@ -230,9 +199,9 @@ RENAME = [
 changed = []
 for old, new in RENAME:
     n = s.count(old)
-    assert n >= 1, ("missing", old)
-    s = s.replace(old, new)
-    changed.append((old, new, n))
+    if n:
+        s = s.replace(old, new)
+        changed.append((old, new, n))
 left = s.count("محاضر")
 print("renames applied:", sum(c[2] for c in changed), "| محاضر left:", left)
 

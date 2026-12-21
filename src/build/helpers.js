@@ -44,7 +44,6 @@ function nbMat(L,nav){
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
     nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"),
-    nbMatCard(L,nav,"exams","الاختبارات والمراجعة","بطاقات · اختبار · دفتر أخطاء")
   ]});
 }
 
@@ -120,12 +119,10 @@ function NbPdfViewer(props){
     })();
     return function(){ dead=true; if(io)io.disconnect(); if(onScroll&&hostEl)hostEl.removeEventListener("scroll",onScroll); };
   },[props.src]);
-  const badge=st.status==="ready"?i.jsx("div",{className:"nb-pdf-badge",children:ul(st.page)+" / "+ul(st.pages)}):null;
   const msg=st.status==="loading"?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
     :st.status==="error"?i.jsx("div",{className:"nb-pdf-msg",children:"تعذر عرض الملف هنا. استخدم زر «افتح الملف في المتصفح»."}):null;
   return i.jsxs("div",{className:"nb-pdf-wrap",children:[
     i.jsx("div",{className:"nb-pdf-stage",ref:host}),
-    badge,
     msg
   ]});
 }
