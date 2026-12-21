@@ -49,3 +49,26 @@ html.dark .sheet .handwritten{background:#26241a;border-color:#4a4630}
 html.dark .nb-pdf-stage{background:#162023}
 html.dark .nb-pdf-msg{color:#c9d6d9}
 @media(max-width:620px){.nb-pdf-stage{height:calc(100vh - 280px)}}
+
+/* New extracted-sheet answer layout. Keep answers beside their questions. */
+.reader-content:has(.sheet){max-width:1120px;width:100%;padding-inline:clamp(12px,3vw,32px)}
+.sheet{overflow-x:auto}
+.sheet table.tf-table{width:100%;table-layout:fixed}
+.sheet table.tf-table td.c-idx,.sheet table.tf-table th.c-idx{width:22px}
+.sheet table.tf-table td:nth-child(2){width:auto;font-size:15px;line-height:1.7}
+.sheet .ans-cell{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;margin-top:7px;padding:6px 7px;border-inline-start:3px solid #1f7a8c;background:#f2f8f9;border-radius:8px;font-weight:400}
+html.dark .sheet .ans-cell{background:#16262b;border-inline-start-color:#4fb3c7}
+.sheet .markbox{display:inline-block;padding:1px 9px;border-radius:7px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.sheet .markbox.ok{background:#e3f3e7;color:#1c6b31}
+.sheet .markbox.no{background:#fbe6e3;color:#9c2f26}
+html.dark .sheet .markbox.ok{background:#12301d;color:#7fd69a}
+html.dark .sheet .markbox.no{background:#331917;color:#f0a19a}
+.sheet .ans-w{flex:1 1 140px;font-size:11.5px;line-height:1.65;color:#33555f}
+html.dark .sheet .ans-w{color:#c3d8de}
+.sheet .ans-v{display:block;font-weight:700;color:#1f7a8c;font-size:12.5px}
+html.dark .sheet .ans-v{color:#6ec6d8}
+.sheet .answer{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;margin:9px 0 0;padding:9px 12px;border-inline-start:3px solid #1f7a8c;background:#f2f8f9;border-radius:8px}
+html.dark .sheet .answer{background:#16262b;border-inline-start-color:#4fb3c7}
+.sheet .answer p{margin:0;font-size:14px;line-height:1.9;color:#22434d;font-weight:400}
+html.dark .sheet .answer p{color:#cfe2e8}
+.sheet .tf-why{margin:8px 0 0;font-size:12.5px;line-height:1.7;opacity:.8}

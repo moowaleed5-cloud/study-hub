@@ -112,9 +112,7 @@ const qzClean=t=>t.replace(/^[\u0660-\u0669\d]+\s*[\)\.\-–]\s*/,"").replace(/[
 const QZ_TYPES=[
 {id:"mcq",name:"اختياري",desc:"سؤال بعدة اختيارات وإجابة واحدة صحيحة",badge:"أ  ب  ج"},
 {id:"tf",name:"صح وخطأ",desc:"عبارات تحكم عليها بصح أو خطأ",badge:"✓  ✗"},
-{id:"flash",name:"فلاش كارد",desc:"اقلب البطاقة وقيّم نفسك بنفسك",badge:"⟲"},
-{id:"written",name:"كتابي",desc:"اكتب الإجابة من ذاكرتك ثم قارنها",badge:"✎"},
-{id:"mixed",name:"متنوع",desc:"خليط من الأنواع التي تختارها",badge:"✦"}];
+{id:"mixed",name:"متنوع",desc:"صح وخطأ واختياري من الشيتات",badge:"✦"}];
 const QZ_MIXABLE=QZ_TYPES.filter(t=>t.id!=="mixed");
 const QZ_SOURCES=[
 {id:"all",name:"كل المحتوى",desc:"التعريفات والشرح والنقاط وعبارات صح وخطأ"},
@@ -162,6 +160,7 @@ function qzExtract(lec){
     }
     if(tag==="TABLE"){
       [...el.querySelectorAll("tr")].forEach(r=>{
+        if(r.hasAttribute("data-answer")||r.querySelector(".ans-cell,.markbox"))return;
         const c=r.querySelectorAll("td");
         if(c.length!==2)return;
         const at=qzTxt(c[1]);
@@ -191,11 +190,11 @@ const qzPromptFor=f=>{
   const m={"تعريف":`ما تعريف «${f.q}»؟`,"مهم":`ما العناصر المهمة المرتبطة بـ «${f.q}»؟`,"شرح":`ما الوصف الصحيح لـ «${f.q}»؟`,"نقطة":`ما المقصود بـ «${f.q}»؟`,"تظليل":`أكمل العبارة المظللة من «${f.q}»`};
   return m[f.kind]||`ما المقصود بـ «${f.q}»؟`;
 };
-const qzApp=(f,t)=>f.sourceQuestion?(t==="flash"||t==="written"||f.sourceQuestion.type===t):t==="tf"||!f.native;
+const qzApp=(f,t)=>f.sourceQuestion?f.sourceQuestion.type===t:t==="tf"||!f.native;
 function qzQuestion(f,t,pool,lib){
   const ctx=f.kind==="تظليل"?`${f.lectureTitle} · تظليل`:`${f.lectureTitle} · ${f.sectionTitle}`;
   const base={key:f.key,core:!!f.core,lectureId:f.lectureId,context:ctx,kind:f.kind};
-  if(f.sourceQuestion){const q=f.sourceQuestion;if(t==="flash")return{...base,type:"flash",front:f.q,back:f.a,answer:f.a};if(t==="written")return{...base,type:"written",prompt:f.q,answer:f.a};return{...base,...q,context:ctx,kind:f.kind,core:!!f.core}}
+  if(f.sourceQuestion)return{...base,...f.sourceQuestion,context:ctx,kind:f.kind,core:!!f.core};
   const others=()=>[...pool,...lib].filter(o=>!o.native&&o.key!==f.key);
   if(t==="flash")return{...base,type:"flash",front:f.q,back:f.a,answer:f.a};
   if(t==="written")return{...base,type:"written",prompt:qzPromptFor(f),answer:f.a};
@@ -223,11 +222,11 @@ function qzQuestion(f,t,pool,lib){
   return{...base,type:"mcq",prompt:dir==="def"?qzPromptFor(f):`أي مما يلي ينطبق عليه الوصف الآتي؟ «${f.a}»`,answer:correct,options:qzShuf([correct,...ds])};
 }
 function qzBuild(pool,T,n,order,lib){
-  const used=new Set(),combos=[];
-  qzShuf(pool).forEach(f=>{const ap=T.filter(t=>qzApp(f,t));if(ap.length){const t=ap[Math.floor(Math.random()*ap.length)];combos.push({f,t});used.add(f.key+t)}});
+  const used=new Set();let pick=[];
+  T.forEach(t=>{const f=qzShuf(pool.filter(x=>qzApp(x,t)&&!used.has(x.key)))[0];if(f){pick.push({f,t});used.add(f.key)}});
   const rest=[];
-  pool.forEach(f=>T.forEach(t=>{if(qzApp(f,t)&&!used.has(f.key+t))rest.push({f,t})}));
-  let pick=[...combos,...qzShuf(rest)].slice(0,n);
+  pool.forEach(f=>T.forEach(t=>{if(qzApp(f,t)&&!used.has(f.key))rest.push({f,t})}));
+  pick.push(...qzShuf(rest).slice(0,Math.max(0,n-pick.length)));
   if(order==="lecture"){const ix=new Map(pool.map((f,k)=>[f.key,k]));pick.sort((a,b)=>ix.get(a.f.key)-ix.get(b.f.key))}
   else pick=qzShuf(pick);
   return pick.map(({f,t})=>qzQuestion(f,t,pool,lib)).filter(Boolean);
@@ -243,7 +242,7 @@ function QuizHub({subjectId,onBack}){
   const cur=fullTree.find(s=>s.id===subj);
   const tree=[cur];
   const allFacts=cur.lectures.flatMap(l=>l.facts);
-  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});return{type:"mcq",mix:["mcq","tf","flash","written"],source:"all",count:10,all:false,order:"random",feedback:"instant",timer:0,...c,source:c.source==="mistakes"?"all":c.source||"all"}});
+  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});return{type:"mixed",mix:["mcq","tf"],source:"all",count:10,all:false,order:"random",feedback:"instant",timer:0,...c,type:"mixed",mix:["mcq","tf"],source:c.source==="mistakes"?"all":c.source||"all"}});
   const [sel,setSel]=_l.useState(()=>new Set(secIds(cur)));
   const openFor=s=>s.lectures.length<=3?new Set(s.lectures.map(l=>l.id)):new Set();
   const [open,setOpen]=_l.useState(()=>openFor(cur));
@@ -258,7 +257,8 @@ function QuizHub({subjectId,onBack}){
   const pool=pools[cfg.source]||[];
   const T=cfg.type==="mixed"?(cfg.mix.length?cfg.mix:["mcq"]):[cfg.type];
   const max=T.reduce((n,t)=>n+pool.filter(f=>qzApp(f,t)).length,0);
-  const eff=max?(cfg.all?max:Math.min(Math.max(1,cfg.count||1),max)):0;
+  const minCount=Math.min(max,Math.max(1,T.filter(t=>pool.some(f=>qzApp(f,t))).length));
+  const eff=max?(cfg.all?max:Math.min(max,Math.max(minCount,cfg.count||minCount))):0;
   const stateOf=ids=>!ids.length?"none":ids.every(x=>sel.has(x))?"all":ids.some(x=>sel.has(x))?"part":"none";
   const toggle=ids=>setSel(p=>{const n=new Set(p);const all=ids.every(x=>n.has(x));ids.forEach(x=>all?n.delete(x):n.add(x));return n});
   const toggleOpen=id=>setOpen(p=>{const n=new Set(p);n.has(id)?n.delete(id):n.add(id);return n});
@@ -321,7 +321,7 @@ function QuizHub({subjectId,onBack}){
         qh("div",{className:"count-control"},
           qh("div",null,qh("b",null,ul(max)),qh("span",null,"سؤال متاح")),
           qh("label",{htmlFor:"qz-count"},"العدد"),
-          qh("input",{id:"qz-count",type:"number",min:1,max:Math.max(1,max),disabled:!max,value:eff||"",onChange:e=>set({all:false,count:Math.max(1,Math.min(max,Number(e.target.value)||1))})}),
+          qh("input",{id:"qz-count",type:"number",min:minCount,max:Math.max(minCount,max),disabled:!max,value:eff||"",onChange:e=>set({all:false,count:Math.max(minCount,Math.min(max,Number(e.target.value)||minCount))})}),
         ),
         qh("div",{className:"qz-chips",style:{marginTop:10}},[5,10,20,30].filter(n=>n<max).map(n=>qh("button",{key:n,type:"button",className:`qz-chip${!cfg.all&&eff===n?" on":""}`,onClick:()=>set({all:false,count:n})},ul(n))),
           qh("button",{type:"button",disabled:!max,className:`qz-chip${cfg.all?" on":""}`,onClick:()=>set({all:true})},"الكل")),
@@ -423,56 +423,64 @@ const lqL="أبجد";
 const lqNum=t=>t.replace(/^\(?[\u0660-\u0669\d]+\)?\s*[\-\.\)]?\s*/,"").trim();
 const qzHash=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;return(h>>>0).toString(36)};
 function lqExtract(lec){
-  const doc=new DOMParser().parseFromString(`<body>${lec.content}</body>`,"text/html");
-  const els=[...doc.body.querySelectorAll("table.tf-table, ol.mcq")],out=[];
-  let n=0;
+  const doc=new DOMParser().parseFromString(`<body>${lec.content}</body>`,"text/html"),out=[];
   const base={lectureId:lec.id,lectureTitle:lec.title};
-  els.forEach((el,ix)=>{
-    if(el.tagName==="TABLE"){
-      el.querySelectorAll("tr").forEach(r=>{
-        const c=r.querySelectorAll("td");
-        if(c.length<3)return;
-        const q=qzTxt(c[1]),mark=c[2].querySelector(".mark");
-        if(!q||!mark)return;
-        const answer=mark.classList.contains("correct")?"صح":mark.classList.contains("incorrect")?"خطأ":null;
-        if(!answer)return;
-        const why=c[3]?qzTxt(c[3]):"";
-        out.push({...base,key:`${lec.id}#t${qzHash(q)}`,type:"tf",prompt:"هل العبارة التالية صحيحة؟",statement:q,answer,explain:why,context:lec.title});
-      });
-      return;
-    }
-    if(el.tagName==="OL"&&el.classList.contains("mcq")){
-      el.querySelectorAll(":scope > li").forEach(li=>{
-        const prompt=li.querySelector(".q"),list=li.querySelector("ol.options");
-        if(!prompt||!list)return;
-        prompt.querySelector(".qnum")?.remove();
-        const optionEls=[...list.querySelectorAll(":scope > li")],answerEl=optionEls.find(o=>o.classList.contains("correct"));
-        if(!answerEl||optionEls.length<2)return;
-        const clean=o=>qzTxt(o).replace(/^\s*[أبجد]\s*[).\-–:]?\s+/ ,"");
-        const options=optionEls.map(clean),answer=clean(answerEl),question=qzTxt(prompt);
-        out.push({...base,key:`${lec.id}#m${qzHash(question+options.join("|"))}`,type:"mcq",prompt:question,data:null,options,answer,context:lec.title});
-      });
-      return;
-    }
-    if(el.tagName==="H3"){
-      let j=ix+1,opts=null;const data=[];
-      const isOpt=u=>u&&u.tagName==="UL"&&u.children.length>=2&&[...u.children].every(li=>/^\s*[أبجد]\s*\)/.test(li.textContent));
-      for(;j<els.length;j++){
-        const e=els[j];
-        if(e.tagName==="H2")break;
-        if(e.tagName==="H3"&&!opts)break;
-        if(isOpt(e)){if(opts)break;opts=[...e.children].map(qzTxt)}
-        else if(e.tagName==="UL"&&!opts)data.push(...[...e.children].map(qzTxt));
-        else if(opts&&e.tagName==="P"&&/^الإجابة الصحيحة/.test(qzTxt(e))){
-          const ans=qzTxt(e).replace(/^الإجابة الصحيحة:\s*/,""),m=ans.match(/^\(?\s*([أبجد])\s*\)?/),k=m?lqL.indexOf(m[1]):-1;
-          if(k<0||k>=opts.length)break;
-          const clean=opts.map(o=>o.replace(/^\s*[أبجد]\s*\)\s*/,""));
-          out.push({...base,key:`${lec.id}#m${qzHash(qzTxt(el)+clean.join("|"))}`,type:"mcq",prompt:lqNum(qzTxt(el)),data:data.length?data:null,options:clean,answer:clean[k],context:lec.title});
-          break;
-        }
-      }
-    }
+  const truthValue=value=>{
+    const v=String(value||"").trim().toLowerCase().replace(/\s+/g,"");
+    if(["true","صح","✓","✔"].includes(v))return"صح";
+    if(["false","خطأ","✗","✘"].includes(v))return"خطأ";
+    return null;
+  };
+  const markedValue=el=>{
+    if(!el)return null;
+    if(el.classList.contains("correct")||el.classList.contains("ok"))return"صح";
+    if(el.classList.contains("incorrect")||el.classList.contains("no"))return"خطأ";
+    return truthValue(qzTxt(el));
+  };
+  const trueFalseRows=[];
+  doc.body.querySelectorAll("table").forEach(table=>table.querySelectorAll("tr").forEach(row=>trueFalseRows.push({table,row})));
+  trueFalseRows.forEach(({table,row})=>{
+    const cells=[...row.querySelectorAll(":scope > td")];
+    const raw=row.getAttribute("data-answer"),newLayout=row.querySelector(".ans-cell,.markbox,.ans-w")!==null;
+    let answer=raw===null?null:truthValue(raw);
+    const mark=row.querySelector(".mark.correct,.mark.incorrect,.markbox.ok,.markbox.no,.c-mark .mark,.c-mark");
+    const visual=markedValue(mark);
+    if(raw!==null&&!answer)return;
+    if(raw!==null&&visual&&visual!==answer)return;
+    if(raw===null){if(newLayout)return;answer=visual;}
+    if(!answer)return;
+    const eligible=cells.filter(c=>!c.classList.contains("c-idx")&&!c.classList.contains("c-mark")&&!c.classList.contains("c-src")&&!c.classList.contains("c-why")&&!c.classList.contains("src")&&!c.classList.contains("source")&&!truthValue(qzTxt(c)));
+    const cell=eligible.sort((a,b)=>qzTxt(b).length-qzTxt(a).length)[0]||row.querySelector(".question,.q");
+    if(!cell)return;
+    const clone=cell.cloneNode(true);
+    clone.querySelectorAll(".ans-cell,.markbox,.ans-w,.ans-v,.ans-src,.src").forEach(e=>e.remove());
+    const statement=qzTxt(clone);if(!statement)return;
+    const why=row.querySelector(".ans-w,.tf-why")?.textContent?.trim()||cells.find(c=>c.classList.contains("c-why"))?.textContent?.trim()||"";
+    out.push({...base,key:`${lec.id}#t${qzHash(statement)}`,type:"tf",prompt:"هل العبارة التالية صحيحة؟",statement,answer,explain:why,context:lec.title});
   });
+  doc.body.querySelectorAll("ol.mcq").forEach(list=>list.querySelectorAll(":scope > li").forEach(item=>{
+    const prompt=item.querySelector(".q,.question"),optionsList=item.querySelector("ol.options,ul.options");
+    if(!prompt||!optionsList)return;
+    const number=prompt.querySelector(".qnum");if(number)number.remove();
+    const optionEls=[...optionsList.querySelectorAll(":scope > li")];if(optionEls.length<2)return;
+    const optionText=el=>{const clone=el.cloneNode(true);clone.querySelectorAll(".letter").forEach(x=>x.remove());return qzTxt(clone).replace(/^\s*[أبجد]\s*[).\-–:]?\s+/,"")};
+    const marked=optionEls.filter(o=>o.classList.contains("correct")||o.querySelector(".correct")||o.getAttribute("data-correct")==="true");
+    const raw=item.getAttribute("data-answer");
+    let answerEl=null;
+    if(raw!==null){
+      const value=raw.trim();
+      answerEl=optionEls.find(o=>qzTxt(o.querySelector(".letter")||o).trim()===value||optionText(o)===value);
+      if(!answerEl){const ix=lqL.indexOf(value);if(ix>=0&&ix<optionEls.length)answerEl=optionEls[ix]}
+      if(!answerEl||marked.length>1||(marked.length===1&&marked[0]!==answerEl))return;
+    }else{
+      if(marked.length!==1)return;
+      answerEl=marked[0];
+    }
+    const question=qzTxt(prompt),options=optionEls.map(optionText),answer=optionText(answerEl);
+    if(!question||!answer||options.some(x=>!x))return;
+    const answerBox=item.querySelector(".answer"),explanation=answerBox?(()=>{const copy=answerBox.cloneNode(true);copy.querySelectorAll("b,.ans-src").forEach(x=>x.remove());return qzTxt(copy).replace(/^[—–\-:\s]+/,"")})():"";
+    out.push({...base,key:`${lec.id}#m${qzHash(question+options.join("|"))}`,type:"mcq",prompt:question,data:null,options,answer,explain:explanation,context:lec.title});
+  }));
   return out;
 }
 let LQ_TREE=null;
@@ -528,7 +536,7 @@ function LecQuiz({subjectId,onBack}){
     step(4,"العدد والإعدادات","اضبط الجولة.",
       qh(_l.Fragment,null,
         qh("div",{className:"count-control"},qh("div",null,qh("b",null,ul(max)),qh("span",null,"سؤال متاح")),qh("label",{htmlFor:"lq-count"},"العدد"),
-          qh("input",{id:"lq-count",type:"number",min:1,max:Math.max(1,max),disabled:!max,value:eff||"",onChange:e=>set({all:false,count:Math.max(1,Math.min(max,Number(e.target.value)||1))})})),
+          qh("input",{id:"lq-count",type:"number",min:minCount,max:Math.max(minCount,max),disabled:!max,value:eff||"",onChange:e=>set({all:false,count:Math.max(minCount,Math.min(max,Number(e.target.value)||minCount))})})),
         qh("div",{className:"qz-chips",style:{marginTop:10}},[5,10,20,30].filter(n=>n<max).map(n=>qh("button",{key:n,type:"button",className:`qz-chip${!cfg.all&&eff===n?" on":""}`,onClick:()=>set({all:false,count:n})},ul(n))),
           qh("button",{type:"button",disabled:!max,className:`qz-chip${cfg.all?" on":""}`,onClick:()=>set({all:true})},"الكل")),
         qh("div",{className:"qz-settings"},
