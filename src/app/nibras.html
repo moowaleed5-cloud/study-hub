@@ -321,10 +321,12 @@ function QuizHub({subjectId,onBack}){
     const qs=qzBuild(pool,T,eff,cfg.order,allFacts);
     if(!qs.length)return;
     re("lec-qcfg",cfg);
+    const counterTotals={"اختياري":cur.mcqTotal,"صح وخطأ":cur.tfReady};
+    const counterTypes=[...new Set(T.map(t=>t==="tf"?"صح وخطأ":"اختياري"))].filter(t=>counterTotals[t]>0);
     setResult(null);
-    setRun({id:Date.now(),qs,cfg:{...cfg},t0:Date.now(),done:false,subj});
+    setRun({id:Date.now(),qs,cfg:{...cfg},counterTotals,counterTypes,t0:Date.now(),done:false,subj});
   };
-  const finish=answers=>{setResult({qs:run.qs,answers});setRun(null)};
+  const finish=answers=>{setResult({qs:run.qs,answers,counterTotals:run.counterTotals,counterTypes:run.counterTypes});setRun(null)};
   if(run)return qh(QuizRun,{key:run.id,run,onDone:finish,onExit:()=>setRun(null)});
   if(result)return qh(QuizResults,{result,onAgain:()=>setResult(null),onBack});
   const step=(n,title,sub,body)=>qh("div",{className:"setup-block"},
@@ -390,7 +392,7 @@ function QuizHub({subjectId,onBack}){
 }
 
 function qzCountType(q){return q.type==="mcq"?"اختياري":q.type==="tf"?"صح وخطأ":q.type==="written"?"مقالي":q.type==="flash"?"بطاقات":"أخرى"}
-function QuizCounters({qs,answers,currentIndex=-1,current={}}){
+function QuizCounters({qs,answers,currentIndex=-1,current={},counterTotals={},counterTypes=null}){
   const answered=i=>{
     const a=answers[i];
     if(a)return !a.timedOut&&a.given!=null&&(typeof a.given!=="string"||!!a.given.trim());
@@ -400,25 +402,26 @@ function QuizCounters({qs,answers,currentIndex=-1,current={}}){
     if(q.type==="written")return !!current.text.trim();
     return false;
   };
-  const groups=[...new Set(qs.map(qzCountType))].map(type=>{
+  const types=counterTypes||[...new Set(qs.map(qzCountType))];
+  const groups=types.map(type=>{
     const items=qs.map((q,i)=>({q,i})).filter(x=>qzCountType(x.q)===type);
-    return{type,done:items.filter(x=>answered(x.i)).length,total:items.length};
+    return{type,done:items.filter(x=>answered(x.i)).length,total:Number(counterTotals[type]??items.length)};
   });
-  const solved=qs.reduce((n,_,i)=>n+(answered(i)?1:0),0);
-  return qh("div",{className:"qz-progress","aria-label":"عداد الإجابات","aria-live":"polite"},
-    qh("b",null,`حليت ${ul(solved)} من ${ul(qs.length)}`),
-    groups.length>1&&qh("div",{className:"qz-progress-types"},groups.map(g=>qh("span",{key:g.type,className:"qz-progress-type"},`${g.type} ${ul(g.done)} من ${ul(g.total)}`))));
+  const total=groups.reduce((n,g)=>n+g.total,0),done=groups.reduce((n,g)=>n+g.done,0);
+  return qh("div",{className:"qz-progress","aria-label":"الأسئلة المتبقية","aria-live":"polite"},
+    qh("b",null,`فاضل ${ul(Math.max(0,total-done))} من ${ul(total)}`),
+    groups.length>1&&qh("div",{className:"qz-progress-types"},groups.map(g=>qh("span",{key:g.type,className:"qz-progress-type"},`${g.type}: فاضل ${ul(Math.max(0,g.total-g.done))} من ${ul(g.total)}`))));
 }
 function QuizResults({result,onAgain,onBack}){
   return qh("section",{className:"quiz-results"},
     qh("button",{className:"button button-soft",onClick:onBack},qh(Ja,{size:16})," رجوع"),
-    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"انتهت الجولة"),qh("h1",null,"نتيجة الاختبار"),qh("p",null,"عدد الأسئلة التي أجبت عنها خلال هذه الجولة.")),
-    qh(QuizCounters,{qs:result.qs,answers:result.answers}),
+    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"انتهت الجولة"),qh("h1",null,"نتيجة الاختبار"),qh("p",null,"الأسئلة المتبقية من إجمالي أسئلة المادة في هذه الجولة.")),
+    qh(QuizCounters,{qs:result.qs,answers:result.answers,counterTotals:result.counterTotals,counterTypes:result.counterTypes}),
     qh("button",{className:"button button-primary",onClick:onAgain},"إعداد اختبار جديد",qh(Be,{size:15})));
 }
 
 function QuizRun({run,onDone,onExit}){
-  const {qs,cfg}=run;
+  const {qs,cfg,counterTotals,counterTypes}=run;
   const instant=true;
   const fresh={sel:null,text:"",revealed:false,flipped:false,timedOut:false};
   const [idx,setIdx]=_l.useState(0);
@@ -456,6 +459,7 @@ function QuizRun({run,onDone,onExit}){
     if(instant){commit(vc(o)===vc(q.answer),o);setCur({...cur,sel:o,revealed:true})}
     else setCur({...cur,sel:o});
   };
+  const clearAnswer=()=>{delete ans.current[idx];setCur(fresh);setLeft(cfg.timer||0);setSourceOpen(false)};
   const next=()=>{
     if(!ans.current[idx]&&(q.type==="mcq"||q.type==="tf")){if(cur.sel==null)return;commit(vc(cur.sel)===vc(q.answer),cur.sel)}
     go();
@@ -504,12 +508,13 @@ function QuizRun({run,onDone,onExit}){
           qh("button",{className:"button button-danger",onClick:()=>grade(false,cur.text)},"إجابتي ناقصة"),
           qh("button",{className:"button button-primary",onClick:()=>grade(true,cur.text)},"إجابتي صحيحة ",qh(rc,{size:16})))),
       fb,
+      done&&!done.timedOut&&(q.type==="mcq"||q.type==="tf")&&cur.revealed&&qh("button",{type:"button",className:"button button-soft qz-clear-answer",onClick:clearAnswer},"مسح الإجابة وإعادة المحاولة"),
       (q.type==="mcq"||q.type==="tf")&&(instant?cur.revealed:true)&&qh("button",{className:"button button-primary quiz-next",disabled:!instant&&cur.sel==null,onClick:next},last?"إنهاء الاختبار":"السؤال التالي"," ",qh(Be,{size:15})),
       (q.type==="written"&&done&&cur.revealed)&&qh("button",{className:"button button-primary quiz-next",onClick:go},last?"إنهاء الاختبار":"السؤال التالي"," ",qh(Be,{size:15})));
   return qh("div",{className:"quiz-run","data-question-key":q.key},
     qh("div",{className:"quiz-run-top"},qh("button",{className:"button button-soft",onClick:onExit},qh(Ja,{size:16})," تعديل الإعداد"),
       timed&&qh("span",{className:`qz-timer${left<=5?" low":""}`},`${Math.max(0,left)}s`)),
-    qh(QuizCounters,{qs,answers:ans.current,currentIndex:idx,current:cur}),
+    qh(QuizCounters,{qs,answers:ans.current,currentIndex:idx,current:cur,counterTotals,counterTypes}),
     sourcePanel,
     body);
 }
@@ -611,8 +616,8 @@ function LecQuiz({subjectId,onBack}){
     if(cfg.order==="lecture"){const ix=new Map(pool.map((q,k)=>[q.key,k]));p.sort((a,b)=>ix.get(a.key)-ix.get(b.key))}
     return p;
   };
-  const start=()=>{if(!eff)return;re("lec-lqcfg",cfg);setResult(null);setRun({id:Date.now(),qs:build(),cfg:{...cfg,timer:cfg.timer},t0:Date.now(),done:false})};
-  const finish=answers=>{setResult({qs:run.qs,answers});setRun(null)};
+  const start=()=>{if(!eff)return;re("lec-lqcfg",cfg);const allQs=cur.lectures.flatMap(l=>l.qs),counterTotals={"اختياري":allQs.filter(q=>q.type==="mcq").length,"صح وخطأ":allQs.filter(q=>q.type==="tf").length},counterTypes=(cfg.type==="all"?["اختياري","صح وخطأ"]:cfg.type==="tf"?["صح وخطأ"]:["اختياري"]).filter(t=>counterTotals[t]>0);setResult(null);setRun({id:Date.now(),qs:build(),cfg:{...cfg,timer:cfg.timer},counterTotals,counterTypes,t0:Date.now(),done:false})};
+  const finish=answers=>{setResult({qs:run.qs,answers,counterTotals:run.counterTotals,counterTypes:run.counterTypes});setRun(null)};
   if(run)return qh(QuizRun,{key:run.id,run,onDone:finish,onExit:()=>setRun(null)});
   if(result)return qh(QuizResults,{result,onAgain:()=>setResult(null),onBack});
   const step=(n,title,sub,body)=>qh("div",{className:"setup-block"},qh("div",{className:"setup-title"},qh("span",{className:"setup-step"},ul(n)),qh("div",null,qh("h2",null,title),qh("p",null,sub))),body);
