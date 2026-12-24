@@ -49,6 +49,9 @@ html.dark .sheet .handwritten{background:#26241a;border-color:#4a4630}
 html.dark .nb-pdf-stage{background:#162023}
 html.dark .nb-pdf-msg{color:#c9d6d9}
 @media(max-width:620px){.nb-pdf-stage{height:calc(100vh - 280px)}}
+@supports(height:100dvh){.nb-pdf-frame{height:calc(100dvh - 230px)}.nb-pdf-stage{height:calc(100dvh - 300px)}}
+@media(max-width:620px){@supports(height:100dvh){.nb-pdf-frame{height:calc(100dvh - 200px)}.nb-pdf-stage{height:calc(100dvh - 280px)}}}
+.sheet .search-target{outline:3px solid #dfae35;outline-offset:3px;scroll-margin:84px;border-radius:10px}
 
 /* New extracted-sheet answer layout. Keep answers beside their questions. */
 .reader-content:has(.sheet){max-width:1120px;width:100%;padding-inline:clamp(12px,3vw,32px)}

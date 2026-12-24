@@ -8,6 +8,72 @@ const NB_RES={
 };
 /*NB:/RES*/
 
+const NB_SHEET_PROMISES = new Map();
+let NB_QUESTION_INDEX = null;
+async function nbEnsureSheets(subjectId) {
+  const ids = subjectId ? [subjectId] : Object.keys(NB_ASSET_VERSIONS.sheets);
+  await Promise.all(ids.map(async function (id) {
+    const pages = rl.filter(function (page) { return page.subject === id; });
+    if (!pages.length || pages.every(function (page) { return typeof page.content === "string" && page.content.length > 0; })) return;
+    let pending = NB_SHEET_PROMISES.get(id);
+    if (!pending) {
+      pending = (async function () {
+        const version = NB_ASSET_VERSIONS.sheets[id];
+        const response = await fetch("./sheets/" + id + ".json?v=" + version, { cache: "force-cache" });
+        if (!response.ok) throw new Error("sheet data unavailable");
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length !== pages.length) throw new Error("sheet data mismatch");
+        const byId = new Map(data.map(function (item) { return [item.id, item.content]; }));
+        for (const page of pages) {
+          const content = byId.get(page.id);
+          if (typeof content !== "string" || !content.length) throw new Error("sheet page missing");
+          page.content = content;
+        }
+        NB_QUESTION_INDEX = null;
+      })();
+      NB_SHEET_PROMISES.set(id, pending);
+    }
+    try { await pending; } catch (error) { NB_SHEET_PROMISES.delete(id); throw error; }
+  }));
+}
+function nbQuestionIndex() {
+  if (NB_QUESTION_INDEX) return NB_QUESTION_INDEX;
+  const out = [];
+  const parser = new DOMParser();
+  for (const sheet of rl) {
+    if (!sheet.content) continue;
+    const doc = parser.parseFromString(sheet.content, "text/html");
+    const mcqSelector = ".sheet ol.mcq > li";
+    doc.querySelectorAll(mcqSelector).forEach(function (el, index) {
+      const question = el.querySelector(".q")?.textContent.trim() || "";
+      const options = el.querySelector(".options")?.textContent.trim() || "";
+      const searchText = [question, options].filter(Boolean).join(" ");
+      if (searchText) out.push({ sheet: sheet, question: question || searchText, searchText: na(searchText), target: { selector: mcqSelector, index: index } });
+    });
+    const tfSelector = ".sheet table.tf-table tbody tr";
+    doc.querySelectorAll(tfSelector).forEach(function (el, index) {
+      const copy = el.cloneNode(true);
+      copy.querySelectorAll(".ans-cell,.tf-why,.markbox,.mark").forEach(function (node) { node.remove(); });
+      const question = copy.textContent.trim();
+      if (question) out.push({ sheet: sheet, question: question, searchText: na(question), target: { selector: tfSelector, index: index } });
+    });
+    const essaySelector = ".sheet .essay";
+    doc.querySelectorAll(essaySelector).forEach(function (el, index) {
+      const question = el.querySelector(".question")?.textContent.trim() || "";
+      if (question) out.push({ sheet: sheet, question: question, searchText: na(question), target: { selector: essaySelector, index: index } });
+    });
+  }
+  NB_QUESTION_INDEX = out;
+  return out;
+}
+function nbSearchQuestions(query, subjectId) {
+  const term = na(query || "");
+  if (!term) return [];
+  return nbQuestionIndex().filter(function (item) {
+    return (!subjectId || item.sheet.subject === subjectId) && item.searchText.includes(term);
+  });
+}
+
 function nbIc(kind){
   const d={
     book:"M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 19.5z",
@@ -68,13 +134,15 @@ function NbPdfViewer(props){
   const host=_l.useRef(null);
   const [st,setSt]=_l.useState({status:"loading",pages:0,page:1,err:""});
   _l.useEffect(function(){
-    let dead=false, doc=null, io=null, onScroll=null;
+    let dead=false, doc=null, loadingTask=null, io=null, onScroll=null;
     const hostEl=host.current;
     (async function(){
       try{
-        const pdfjs=await import("./vendor/pdf.min.mjs");
-        pdfjs.GlobalWorkerOptions.workerSrc="./vendor/pdf.worker.min.mjs";
-        doc=await pdfjs.getDocument({url:encodeURI(props.src),isEvalSupported:false}).promise;
+        const pdfjsVersion=NB_ASSET_VERSIONS.pdfjs["pdf.min.mjs"];
+        const pdfjs=await import("./vendor/pdf.min.mjs?v="+pdfjsVersion);
+        pdfjs.GlobalWorkerOptions.workerSrc="./vendor/pdf.worker.min.mjs?v="+NB_ASSET_VERSIONS.pdfjs["pdf.worker.min.mjs"];
+        loadingTask=pdfjs.getDocument({url:encodeURI(props.src),isEvalSupported:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:64*1024});
+        doc=await loadingTask.promise;
         if(dead||!hostEl)return;
         const n=doc.numPages;
         const width=Math.max(280,hostEl.clientWidth-2);
@@ -104,8 +172,10 @@ function NbPdfViewer(props){
             await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
           }catch(e){ box.textContent="تعذر عرض الصفحة"; }
         };
-        io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)draw(e.target)})},{root:hostEl,rootMargin:"1200px 0px"});
-        boxes.forEach(function(b){io.observe(b)});
+        await draw(boxes[0]);
+        if(dead||!hostEl)return;
+        io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)draw(e.target)})},{root:hostEl,rootMargin:"420px 0px"});
+        boxes.slice(1).forEach(function(b){io.observe(b)});
         onScroll=function(){
           const hr=hostEl.getBoundingClientRect();
           const line=hr.top+hr.height*0.35;
@@ -117,7 +187,7 @@ function NbPdfViewer(props){
         setSt({status:"ready",pages:n,page:1,err:""});
       }catch(e){ if(!dead) setSt({status:"error",pages:0,page:1,err:String((e&&e.message)||e)}); }
     })();
-    return function(){ dead=true; if(io)io.disconnect(); if(onScroll&&hostEl)hostEl.removeEventListener("scroll",onScroll); };
+    return function(){ dead=true; if(io)io.disconnect(); if(onScroll&&hostEl)hostEl.removeEventListener("scroll",onScroll); if(loadingTask)loadingTask.destroy().catch(function(){}); else if(doc)doc.destroy().catch(function(){}); };
   },[props.src]);
   const msg=st.status==="loading"?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
     :st.status==="error"?i.jsx("div",{className:"nb-pdf-msg",children:"تعذر عرض الملف هنا. استخدم زر «افتح الملف في المتصفح»."}):null;
@@ -132,6 +202,8 @@ function nbPdf(x,L,nav){
   const scans=x.doc==="scans";
   const lectures=x.doc==="lectures";
   const src=lectures?r.lectures:scans?r.scans:r.book;
+  const version=NB_ASSET_VERSIONS.pdfs[src];
+  const versionedSrc=version?(src+"?v="+version):src;
   const title=lectures?"المحاضرات":scans?"الشيتات الأصلية":"الكتاب";
   const pages=lectures?r.lecturePages:scans?r.scanPages:r.bookPages;
   const sub=pages?(ul(pages)+" صفحة · الملف كامل، يتحرك بالتمرير"):"الملف كامل";
@@ -139,10 +211,10 @@ function nbPdf(x,L,nav){
     nbBack(nav,x.id," المادة"),
     nbDocHead(L,title,sub),
     i.jsxs("div",{className:"nb-pdf-bar",children:[
-      i.jsx("a",{className:"button",href:src,target:"_blank",rel:"noopener",children:"افتح الملف في المتصفح"}),
-      i.jsx("a",{className:"button button-soft",href:src,download:true,children:"تنزيل"})
+      i.jsx("a",{className:"button",href:versionedSrc,target:"_blank",rel:"noopener",children:"افتح الملف في المتصفح"}),
+      i.jsx("a",{className:"button button-soft",href:versionedSrc,download:true,children:"تنزيل"})
     ]}),
-    i.jsx(NbPdfViewer,{src:src})
+    i.jsx(NbPdfViewer,{src:versionedSrc})
   ]});
 }
 

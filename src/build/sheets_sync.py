@@ -23,6 +23,14 @@ def built_sheets(path):
             "subject": m.group(2), "n": int(m.group(3)),
             "title": json.loads(m.group(4)), "content": json.loads(m.group(5)),
         }
+    built_dir = os.path.dirname(os.path.abspath(path))
+    for sid in NB_FILES:
+        sidecar_path = os.path.join(built_dir, "sheets", sid + ".json")
+        if not os.path.isfile(sidecar_path):
+            continue
+        for page in json.load(open(sidecar_path, encoding="utf-8")):
+            if page["id"] in out:
+                out[page["id"]]["content"] = page["content"]
     return out
 
 def normalize(title, html):

@@ -2,7 +2,7 @@
 
 Run:  python3 src/build/build.py
 """
-import re, os, sys
+import re, os, sys, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHEETS = os.path.join(ROOT, "src", "sheets")
@@ -42,9 +42,13 @@ def js_str(v):
     return json.dumps(v, ensure_ascii=False)
 parts = []
 counts = {}
+sheet_versions = {}
+sheet_dir = os.path.join(ROOT, "site", "sheets")
+os.makedirs(sheet_dir, exist_ok=True)
 for sid in ['acc', 'eth', 'inv', 'mac', 'ins']:
     d = json.load(open(NB_FILES[sid], encoding="utf-8"))
     counts[sid] = len(d["sheets"])
+    sidecar = []
     for n, sh in enumerate(d["sheets"], 1):
         title = sh["title"]
         html = sh["html"]
@@ -57,8 +61,13 @@ for sid in ['acc', 'eth', 'inv', 'mac', 'ins']:
         # the app's reader labels any .note with a "ملاحظة" prefix glued to the text
         html = html.replace('class="note"', 'class="sheet-note"')
         sheet_id = sh.get("id", "%s-%d" % (sid, n))
-        parts.append('{id:%s,subject:"%s",n:%d,title:%s,content:%s}' % (
-            js_str(sheet_id), sid, n, js_str(title), js_str(html)))
+        parts.append('{id:%s,subject:"%s",n:%d,title:%s,content:""}' % (
+            js_str(sheet_id), sid, n, js_str(title)))
+        sidecar.append({"id": sheet_id, "content": html})
+    payload = json.dumps(sidecar, ensure_ascii=False, separators=(",", ":"))
+    sheet_versions[sid] = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+    with open(os.path.join(sheet_dir, sid + ".json"), "w", encoding="utf-8") as f:
+        f.write(payload)
 lect = "/*NB:LECTURES*/[" + ",".join(parts) + "]/*NB:/LECTURES*/"
 la = s.find("/*NB:LECTURES*/"); lb = s.find("/*NB:/LECTURES*/") + len("/*NB:/LECTURES*/")
 assert la != -1 and lb > la
@@ -206,6 +215,23 @@ left = s.count("محاضر")
 print("renames applied:", sum(c[2] for c in changed), "| محاضر left:", left)
 
 helpers = open(os.path.join(BUILD, "helpers.js"), encoding="utf-8").read()
+site_root = os.path.join(ROOT, "site")
+pdf_versions = {}
+for base, _, names in os.walk(os.path.join(site_root, "pdfs")):
+    for name in names:
+        if name.lower().endswith(".pdf"):
+            path = os.path.join(base, name)
+            rel = os.path.relpath(path, site_root).replace(os.sep, "/")
+            with open(path, "rb") as f:
+                pdf_versions[rel] = hashlib.sha256(f.read()).hexdigest()[:12]
+pdfjs_versions = {}
+for name in ["pdf.min.mjs", "pdf.worker.min.mjs"]:
+    path = os.path.join(site_root, "vendor", name)
+    if os.path.isfile(path):
+        with open(path, "rb") as f:
+            pdfjs_versions[name] = hashlib.sha256(f.read()).hexdigest()[:12]
+asset_versions = {"sheets": sheet_versions, "pdfs": pdf_versions, "pdfjs": pdfjs_versions}
+helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
 s = s[:yy_pos] + helpers + s[yy_pos:]
