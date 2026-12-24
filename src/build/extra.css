@@ -32,6 +32,7 @@ html.dark .nb-mat-t b{color:#e8eef0}
 .sheet .essay .question{font-weight:600;margin:0}
 .sheet .handwritten{background:#fffdf3;border:1px dashed #e3d9b8;border-radius:14px;padding:10px 12px;font-size:14px}
 .sheet table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:14px}
+.sheet .answer table{display:table;overflow:visible}
 .sheet th,.sheet td{border:1px solid #e2e8ea;padding:7px 9px;text-align:start;vertical-align:top}
 .sheet thead th{background:#f4f7f8;font-weight:700}
 html.dark .sheet{color:#dfe8ea}
