@@ -43,7 +43,10 @@ html.dark .sheet .handwritten{background:#26241a;border-color:#4a4630}
 .nb-pdf-wrap{position:relative}
 .nb-pdf-stage{height:calc(100vh - 300px);min-height:380px;overflow:auto;background:#eef3f4;border-radius:16px;padding:10px;box-shadow:inset 0 0 0 1px #162e3210;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .nb-pdf-page{background:#fff;border-radius:8px;margin:0 auto 10px;max-width:820px;overflow:hidden;box-shadow:0 2px 8px #162e3214;direction:ltr}
-.nb-pdf-page canvas{display:block}
+.nb-pdf-page canvas,.nb-pdf-page img.nb-pdf-preview{display:block;width:100%}
+.nb-pdf-page img.nb-pdf-preview{height:auto;object-fit:contain}
+.nb-pdf-ready-note{position:absolute;z-index:2;top:8px;inset-inline-start:18px;max-width:calc(100% - 36px);padding:5px 9px;border-radius:999px;background:#ffffffed;color:#3b545c;font-size:11px;pointer-events:none;box-shadow:0 1px 4px #162e321c}
+html.dark .nb-pdf-ready-note{background:#16262bee;color:#d4e3e7}
 
 .nb-pdf-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#4a5c61;font-size:14px}
 html.dark .nb-pdf-stage{background:#162023}

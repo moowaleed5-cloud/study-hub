@@ -133,11 +133,33 @@ function nbDocHead(L,title,sub){
 function NbPdfViewer(props){
   const host=_l.useRef(null);
   const [st,setSt]=_l.useState({status:"loading",pages:0,page:1,err:""});
+  const [previewReady,setPreviewReady]=_l.useState(false);
   _l.useEffect(function(){
     let dead=false, doc=null, loadingTask=null, io=null, onScroll=null;
     const hostEl=host.current;
+    let previewImg=null;
+    if(hostEl&&props.previewSrc){
+      const box=document.createElement("div");
+      box.className="nb-pdf-page nb-pdf-preview-page";
+      box.style.minHeight=Math.round(Math.max(280,hostEl.clientWidth-2)*1.3)+"px";
+      previewImg=document.createElement("img");
+      previewImg.className="nb-pdf-preview";
+      previewImg.alt="معاينة الصفحة الأولى";
+      previewImg.loading="eager";
+      previewImg.decoding="async";
+      previewImg.fetchPriority="high";
+      previewImg.src=props.previewSrc;
+      box.appendChild(previewImg);
+      hostEl.innerHTML="";
+      hostEl.appendChild(box);
+    }
     (async function(){
       try{
+        if(previewImg){
+          await new Promise(function(resolve){if(previewImg.complete){resolve();return}previewImg.addEventListener("load",resolve,{once:true});previewImg.addEventListener("error",resolve,{once:true})});
+          if(dead||!hostEl)return;
+          if(previewImg.naturalWidth>0)setPreviewReady(true);
+        }
         const pdfjsVersion=NB_ASSET_VERSIONS.pdfjs["pdf.min.mjs"];
         const pdfjs=await import("./vendor/pdf.min.mjs?v="+pdfjsVersion);
         pdfjs.GlobalWorkerOptions.workerSrc="./vendor/pdf.worker.min.mjs?v="+NB_ASSET_VERSIONS.pdfjs["pdf.worker.min.mjs"];
@@ -154,6 +176,7 @@ function NbPdfViewer(props){
           box.className="nb-pdf-page";
           box.dataset.page=String(p);
           box.style.minHeight=Math.round(width*1.3)+"px";
+          if(p===1&&previewImg)box.appendChild(previewImg);
           hostEl.appendChild(box); boxes.push(box);
         }
         const draw=async function(box){
@@ -170,7 +193,8 @@ function NbPdfViewer(props){
             box.style.minHeight="0";
             box.appendChild(cv);
             await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
-          }catch(e){ box.textContent="تعذر عرض الصفحة"; }
+            if(num===1){const poster=box.querySelector(".nb-pdf-preview");if(poster)poster.remove()}
+          }catch(e){ if(num===1&&box.querySelector(".nb-pdf-preview"))return; box.textContent="تعذر عرض الصفحة"; }
         };
         await draw(boxes[0]);
         if(dead||!hostEl)return;
@@ -189,10 +213,12 @@ function NbPdfViewer(props){
     })();
     return function(){ dead=true; if(io)io.disconnect(); if(onScroll&&hostEl)hostEl.removeEventListener("scroll",onScroll); if(loadingTask)loadingTask.destroy().catch(function(){}); else if(doc)doc.destroy().catch(function(){}); };
   },[props.src]);
-  const msg=st.status==="loading"?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
+  const msg=st.status==="loading"&&!previewReady?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
     :st.status==="error"?i.jsx("div",{className:"nb-pdf-msg",children:"تعذر عرض الملف هنا. استخدم زر «افتح الملف في المتصفح»."}):null;
+  const previewNote=st.status==="loading"&&previewReady?i.jsx("div",{className:"nb-pdf-ready-note","aria-live":"polite",children:"الصفحة الأولى ظاهرة، جاري تجهيز باقي الصفحات…"}):null;
   return i.jsxs("div",{className:"nb-pdf-wrap",children:[
     i.jsx("div",{className:"nb-pdf-stage",ref:host}),
+    previewNote,
     msg
   ]});
 }
@@ -204,6 +230,7 @@ function nbPdf(x,L,nav){
   const src=lectures?r.lectures:scans?r.scans:r.book;
   const version=NB_ASSET_VERSIONS.pdfs[src];
   const versionedSrc=version?(src+"?v="+version):src;
+  const previewSrc=NB_ASSET_VERSIONS.previews[src]||"";
   const title=lectures?"المحاضرات":scans?"الشيتات الأصلية":"الكتاب";
   const pages=lectures?r.lecturePages:scans?r.scanPages:r.bookPages;
   const sub=pages?(ul(pages)+" صفحة · الملف كامل، يتحرك بالتمرير"):"الملف كامل";
@@ -214,7 +241,7 @@ function nbPdf(x,L,nav){
       i.jsx("a",{className:"button",href:versionedSrc,target:"_blank",rel:"noopener",children:"افتح الملف في المتصفح"}),
       i.jsx("a",{className:"button button-soft",href:versionedSrc,download:true,children:"تنزيل"})
     ]}),
-    i.jsx(NbPdfViewer,{src:versionedSrc})
+    i.jsx(NbPdfViewer,{src:versionedSrc,previewSrc:previewSrc})
   ]});
 }
 

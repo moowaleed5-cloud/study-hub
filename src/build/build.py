@@ -230,7 +230,14 @@ for name in ["pdf.min.mjs", "pdf.worker.min.mjs"]:
     if os.path.isfile(path):
         with open(path, "rb") as f:
             pdfjs_versions[name] = hashlib.sha256(f.read()).hexdigest()[:12]
-asset_versions = {"sheets": sheet_versions, "pdfs": pdf_versions, "pdfjs": pdfjs_versions}
+asset_previews = {}
+for rel, version in pdf_versions.items():
+    path = os.path.join(site_root, "previews", version + ".webp")
+    if os.path.isfile(path):
+        with open(path, "rb") as f:
+            preview_version = hashlib.sha256(f.read()).hexdigest()[:12]
+        asset_previews[rel] = "./previews/" + version + ".webp?v=" + preview_version
+asset_versions = {"sheets": sheet_versions, "pdfs": pdf_versions, "pdfjs": pdfjs_versions, "previews": asset_previews}
 helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
