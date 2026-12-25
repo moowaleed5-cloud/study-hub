@@ -1,12 +1,6 @@
 .nb-mats{display:grid;gap:10px;margin:0 0 18px}
 @media(min-width:620px){.nb-mats{grid-template-columns:1fr 1fr}}
 .nb-mat{display:flex;align-items:center;gap:12px;text-align:start;padding:13px 15px;border-radius:18px;background:var(--subject-bg,#f4f6f7);border:1px solid #0000000f;cursor:pointer;font:inherit;color:inherit;transition:transform .12s ease,filter .12s ease}
-.nb-mat-pdf-wrap{min-width:0}
-.nb-mat-pdf-row{display:flex;align-items:stretch;gap:8px;min-width:0}
-.nb-mat-pdf-main{flex:1 1 auto;width:100%;min-width:0;color:inherit;text-decoration:none}
-.nb-mat-pdf-main:hover{color:inherit;text-decoration:none}
-.nb-mat-download{flex:0 0 78px;align-self:stretch;min-height:64px;padding:9px 10px;white-space:nowrap;font-size:13px}
-.nb-mat-fallback{display:inline-flex;align-items:center;min-height:25px;margin-inline-start:4px;padding:2px 6px;border:0;background:transparent;color:var(--subject-color,#2f8f9a);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 .nb-mat:hover{transform:translateY(-1px)}
 .nb-mat:active{transform:none;filter:brightness(.98)}
 .nb-mat-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#fff;color:var(--subject-color,#34595f);flex:0 0 auto;box-shadow:0 1px 3px #162e3214}
@@ -18,6 +12,7 @@ html.dark .nb-mat-t b{color:#e8eef0}
 .nb-pdf-bar{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
 .nb-pdf-frame{width:100%;height:calc(100vh - 230px);min-height:440px;border:0;border-radius:16px;background:#fff;box-shadow:0 6px 22px #162e3214}
 @media(max-width:620px){.nb-pdf-frame{height:calc(100vh - 200px);min-height:400px}}
+.nb-reader-download{margin:0 0 12px;min-height:40px}
 .sheet{font-size:15.5px;line-height:1.95;color:#22323a}
 .sheet h2{font-size:17px;font-weight:700;margin:0 0 12px;padding-inline-start:12px;border-inline-start:4px solid var(--subject-color,#48a0ad)}
 .sheet p{margin:0 0 10px}
