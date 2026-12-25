@@ -419,12 +419,47 @@ function qzWrongRun(qs,cfg,subj){
   return{id:Date.now(),qs,cfg:{...cfg},counterTotals,counterTypes,t0:Date.now(),done:false,subj};
 }
 function QuizResults({result,onAgain,onBack,onWrongAgain}){
-  const wrong=result.qs.filter((q,i)=>{const a=result.answers[i];return !!a&&!a.correct&&!a.timedOut&&a.given!=null&&(typeof a.given!=="string"||!!a.given.trim())});
-  return qh("section",{className:"quiz-results"},
+  const [reviewOpen,setReviewOpen]=_l.useState(false),[reviewIndex,setReviewIndex]=_l.useState(0);
+  const total=result.qs.length,correct=result.answers.filter(a=>a&&a.correct===true).length,wrong=total-correct;
+  const percentage=total?Math.round(correct*100/total):0;
+  const wrongAgain=result.qs.filter((q,i)=>{const a=result.answers[i];return !!a&&!a.correct&&!a.timedOut&&a.given!=null&&(typeof a.given!=="string"||!!a.given.trim())});
+  if(reviewOpen){
+    const q=result.qs[reviewIndex],a=result.answers[reviewIndex]||{},ok=a.correct===true;
+    const prompt=q.type==="flash"?q.front:q.type==="tf"?(q.statement||q.prompt):q.prompt;
+    const given=a.timedOut?"انتهى الوقت":a.given==null||String(a.given).trim()===""?"مافيش إجابة":String(a.given);
+    const answer=q.type==="flash"?q.back:q.answer;
+    const originalHtml=q.sourceExercise?.html||q.sourceHtml||"";
+    const originalText=originalHtml?new DOMParser().parseFromString(originalHtml,"text/html").body.textContent.replace(/\s+/g," ").trim():"";
+    return qh("section",{className:"quiz-results quiz-review","data-testid":"quiz-review"},
+      qh("button",{type:"button",className:"button button-soft",onClick:()=>setReviewOpen(false)},qh(Ja,{size:16})," رجوع للنتيجة"),
+      qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"مراجعة الاختبار"),qh("h1",null,"راجع الأسئلة"),qh("p",{"data-testid":"review-position"},`سؤال ${ul(reviewIndex+1)} من ${ul(total)}`)),
+      qh("article",{className:"panel qz-review-card","aria-live":"polite"},
+        qh("p",{className:"eyebrow"},q.context||q.kind||"السؤال"),
+        qh("h2",{className:"qz-review-prompt"},prompt||"سؤال"),
+        q.data&&qh("div",{className:"qz-review-data"},(Array.isArray(q.data)?q.data:[q.data]).map((item,k)=>qh("p",{key:k},String(item)))),
+        qh("div",{className:`qz-review-mark${ok?" good":" bad"}`,"data-testid":"review-mark","aria-label":ok?"إجابة صحيحة":"إجابة خاطئة"},ok?"✓ إجابة صحيحة":"✗ إجابة غلط"),
+        qh("div",{className:"qz-review-answer"},qh("b",null,q.type==="flash"?"تقييمك":"إجابتك"),qh("p",null,given)),
+        qh("div",{className:"qz-review-answer correct-answer"},qh("b",null,"الإجابة الصح"),qh("p",null,answer||"غير متاحة")),
+        originalText&&qh("details",{className:"qz-review-source"},qh("summary",null,q.sourceExercise?.title||"عرض المسألة الأصلية"),qh("p",null,originalText)),
+        q.options&&qh("details",{className:"qz-review-source qz-review-choices"},qh("summary",null,"عرض الاختيارات"),qh("ol",{className:"qz-review-options"},q.options.map((option,k)=>qh("li",{key:k,className:vc(option)===vc(answer)?"is-correct":vc(option)===vc(a.given)?"is-picked":""},option))))),
+      qh("div",{className:"qz-review-nav"},
+        qh("button",{type:"button",className:"button button-soft","data-testid":"review-previous",disabled:reviewIndex===0,onClick:()=>setReviewIndex(i=>Math.max(0,i-1))},"السابق"),
+        qh("button",{type:"button",className:"button button-primary","data-testid":"review-next",disabled:reviewIndex>=total-1,onClick:()=>setReviewIndex(i=>Math.min(total-1,i+1))},reviewIndex>=total-1?"آخر سؤال":"السؤال التالي",qh(Be,{size:15}))));
+  }
+  return qh("section",{className:"quiz-results","data-testid":"quiz-results"},
     qh("button",{className:"button button-soft",onClick:onBack},qh(Ja,{size:16})," رجوع"),
-    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"انتهت الجولة"),qh("h1",null,"نتيجة الاختبار"),qh("p",null,"الأسئلة المتبقية من إجمالي أسئلة المادة في هذه الجولة.")),
+    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"انتهت الجولة"),qh("h1",null,"نتيجة الاختبار"),qh("p",null,"الدرجة محسوبة من إجابات الجلسة دي فقط.")),
+    qh("section",{className:"panel qz-score-card","data-testid":"quiz-score"},
+      qh("div",{className:"qz-score-percent"},`${ul(percentage)}٪`),
+      qh("p",{className:"qz-score-label"},"النسبة المئوية"),
+      qh("div",{className:"qz-score-stats"},
+        qh("div",null,qh("b",null,ul(correct)),qh("span",null,"صح")),
+        qh("div",null,qh("b",null,ul(wrong)),qh("span",null,"غلط")),
+        qh("div",null,qh("b",null,ul(total)),qh("span",null,"عدد الأسئلة"))),
+      result.qs.some(q=>q.type==="written"||q.type==="flash")&&qh("p",{className:"qz-score-note"},"المقالي والبطاقات محسوبين حسب تقييمك لنفسك.")),
     qh(QuizCounters,{qs:result.qs,answers:result.answers,counterTotals:result.counterTotals,counterTypes:result.counterTypes}),
-    wrong.length>0&&qh("button",{type:"button",className:"button button-soft","data-testid":"redo-wrong",onClick:()=>onWrongAgain(wrong)},"اللي غلطت فيه",qh(Be,{size:15})),
+    qh("button",{type:"button",className:"button button-soft qz-review-open","data-testid":"review-questions",onClick:()=>{setReviewIndex(0);setReviewOpen(true)}},"راجع الأسئلة",qh(Be,{size:15})),
+    wrongAgain.length>0&&qh("button",{type:"button",className:"button button-soft","data-testid":"redo-wrong",onClick:()=>onWrongAgain(wrongAgain)},"اللي غلطت فيه",qh(Be,{size:15})),
     qh("button",{className:"button button-primary",onClick:onAgain},"إعداد اختبار جديد",qh(Be,{size:15})));
 }
 

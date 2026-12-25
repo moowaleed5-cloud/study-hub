@@ -199,7 +199,40 @@ html.dark .sheet .answer p{color:#cfe2e8}
 .qz-progress-type{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid hsl(var(--border));border-radius:999px;background:hsl(var(--background));font-size:12px;line-height:1.4;white-space:nowrap}
 .quiz-results{max-width:900px;margin:0 auto;padding-bottom:28px}
 .quiz-results .qz-progress{margin:10px 0 18px}
-@media(max-width:620px){.qz-progress{gap:7px 9px;padding:9px 10px}.qz-progress-types{gap:5px}.qz-progress-type{font-size:11.5px;padding:4px 8px}}
+.qz-score-card{display:grid;justify-items:center;text-align:center;gap:3px;margin:14px 0;padding:20px 18px}
+.qz-score-percent{color:hsl(var(--primary));font-size:clamp(42px,12vw,64px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.qz-score-label{margin:0;color:hsl(var(--muted-foreground));font-size:13px}
+.qz-score-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;margin-top:14px}
+.qz-score-stats>div{display:grid;gap:3px;min-width:0;padding:10px 5px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--background))}
+.qz-score-stats b{font-size:20px;line-height:1.2}
+.qz-score-stats span{font-size:12px;color:hsl(var(--muted-foreground))}
+.qz-score-note{margin:10px 0 0;font-size:12px;color:hsl(var(--muted-foreground))}
+.qz-review-open{width:100%;min-height:48px;margin:0 0 10px;font-weight:700}
+.quiz-results>[data-testid="redo-wrong"],.quiz-results>.button-primary{width:100%;margin:0 0 10px}
+.qz-review-card{margin:8px 0 14px;padding:18px;line-height:1.8}
+.qz-review-prompt{margin:2px 0 10px;font-size:20px;line-height:1.65}
+.qz-review-data{margin:8px 0;padding:10px 12px;border-radius:10px;background:hsl(var(--secondary));overflow-wrap:anywhere}
+.qz-review-data p{margin:3px 0}
+.qz-review-options{display:grid;gap:6px;padding-inline-start:26px}
+.qz-review-options li{padding:7px 9px;border-radius:8px;overflow-wrap:anywhere}
+.qz-review-options li.is-correct{background:#e4f4e8;color:#246d36;font-weight:700}
+.qz-review-options li.is-picked:not(.is-correct){background:#fce9e7;color:#a43d32}
+html.dark .qz-review-options li.is-correct{background:#14351f;color:#98e0a7}
+html.dark .qz-review-options li.is-picked:not(.is-correct){background:#3b1d1b;color:#f0aaa1}
+.qz-review-source{margin:10px 0;padding:8px 10px;border:1px solid hsl(var(--border));border-radius:10px}
+.qz-review-source summary{cursor:pointer;font-weight:700;color:hsl(var(--primary))}
+.qz-review-source p{margin:7px 0 0;font-size:13px;line-height:1.75}
+.qz-review-mark{display:inline-flex;align-items:center;gap:6px;margin:8px 0 12px;padding:5px 11px;border-radius:999px;font-weight:700}
+.qz-review-mark.good{background:#e4f4e8;color:#246d36}
+.qz-review-mark.bad{background:#fce9e7;color:#a43d32}
+html.dark .qz-review-mark.good{background:#14351f;color:#98e0a7}
+html.dark .qz-review-mark.bad{background:#3b1d1b;color:#f0aaa1}
+.qz-review-answer{margin-top:8px;padding:10px 12px;border:1px solid hsl(var(--border));border-radius:10px;overflow-wrap:anywhere}
+.qz-review-answer p{margin:3px 0 0;white-space:pre-wrap}
+.qz-review-answer.correct-answer{border-inline-start:3px solid hsl(var(--primary))}
+.qz-review-nav{display:flex;gap:10px;justify-content:space-between}
+.qz-review-nav .button{min-height:46px;flex:1}
+@media(max-width:620px){.qz-progress{gap:7px 9px;padding:9px 10px}.qz-progress-types{gap:5px}.qz-progress-type{font-size:11.5px;padding:4px 8px}.qz-score-card{padding:17px 12px}.qz-score-stats>div{padding:9px 3px}.qz-score-stats b{font-size:18px}.qz-score-stats span{font-size:11px}.qz-review-card{padding:14px}.qz-review-prompt{font-size:18px}}
 
 /* Homepage horizontal strips. Layout only; card colors and typography stay inherited. */
 .home-subject-strip,.home-sheet-strip{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
@@ -547,12 +580,47 @@ function qzWrongRun(qs,cfg,subj){
   return{id:Date.now(),qs,cfg:{...cfg},counterTotals,counterTypes,t0:Date.now(),done:false,subj};
 }
 function QuizResults({result,onAgain,onBack,onWrongAgain}){
-  const wrong=result.qs.filter((q,i)=>{const a=result.answers[i];return !!a&&!a.correct&&!a.timedOut&&a.given!=null&&(typeof a.given!=="string"||!!a.given.trim())});
-  return qh("section",{className:"quiz-results"},
+  const [reviewOpen,setReviewOpen]=_l.useState(false),[reviewIndex,setReviewIndex]=_l.useState(0);
+  const total=result.qs.length,correct=result.answers.filter(a=>a&&a.correct===true).length,wrong=total-correct;
+  const percentage=total?Math.round(correct*100/total):0;
+  const wrongAgain=result.qs.filter((q,i)=>{const a=result.answers[i];return !!a&&!a.correct&&!a.timedOut&&a.given!=null&&(typeof a.given!=="string"||!!a.given.trim())});
+  if(reviewOpen){
+    const q=result.qs[reviewIndex],a=result.answers[reviewIndex]||{},ok=a.correct===true;
+    const prompt=q.type==="flash"?q.front:q.type==="tf"?(q.statement||q.prompt):q.prompt;
+    const given=a.timedOut?"انتهى الوقت":a.given==null||String(a.given).trim()===""?"مافيش إجابة":String(a.given);
+    const answer=q.type==="flash"?q.back:q.answer;
+    const originalHtml=q.sourceExercise?.html||q.sourceHtml||"";
+    const originalText=originalHtml?new DOMParser().parseFromString(originalHtml,"text/html").body.textContent.replace(/\s+/g," ").trim():"";
+    return qh("section",{className:"quiz-results quiz-review","data-testid":"quiz-review"},
+      qh("button",{type:"button",className:"button button-soft",onClick:()=>setReviewOpen(false)},qh(Ja,{size:16})," رجوع للنتيجة"),
+      qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"مراجعة الاختبار"),qh("h1",null,"راجع الأسئلة"),qh("p",{"data-testid":"review-position"},`سؤال ${ul(reviewIndex+1)} من ${ul(total)}`)),
+      qh("article",{className:"panel qz-review-card","aria-live":"polite"},
+        qh("p",{className:"eyebrow"},q.context||q.kind||"السؤال"),
+        qh("h2",{className:"qz-review-prompt"},prompt||"سؤال"),
+        q.data&&qh("div",{className:"qz-review-data"},(Array.isArray(q.data)?q.data:[q.data]).map((item,k)=>qh("p",{key:k},String(item)))),
+        qh("div",{className:`qz-review-mark${ok?" good":" bad"}`,"data-testid":"review-mark","aria-label":ok?"إجابة صحيحة":"إجابة خاطئة"},ok?"✓ إجابة صحيحة":"✗ إجابة غلط"),
+        qh("div",{className:"qz-review-answer"},qh("b",null,q.type==="flash"?"تقييمك":"إجابتك"),qh("p",null,given)),
+        qh("div",{className:"qz-review-answer correct-answer"},qh("b",null,"الإجابة الصح"),qh("p",null,answer||"غير متاحة")),
+        originalText&&qh("details",{className:"qz-review-source"},qh("summary",null,q.sourceExercise?.title||"عرض المسألة الأصلية"),qh("p",null,originalText)),
+        q.options&&qh("details",{className:"qz-review-source qz-review-choices"},qh("summary",null,"عرض الاختيارات"),qh("ol",{className:"qz-review-options"},q.options.map((option,k)=>qh("li",{key:k,className:vc(option)===vc(answer)?"is-correct":vc(option)===vc(a.given)?"is-picked":""},option))))),
+      qh("div",{className:"qz-review-nav"},
+        qh("button",{type:"button",className:"button button-soft","data-testid":"review-previous",disabled:reviewIndex===0,onClick:()=>setReviewIndex(i=>Math.max(0,i-1))},"السابق"),
+        qh("button",{type:"button",className:"button button-primary","data-testid":"review-next",disabled:reviewIndex>=total-1,onClick:()=>setReviewIndex(i=>Math.min(total-1,i+1))},reviewIndex>=total-1?"آخر سؤال":"السؤال التالي",qh(Be,{size:15}))));
+  }
+  return qh("section",{className:"quiz-results","data-testid":"quiz-results"},
     qh("button",{className:"button button-soft",onClick:onBack},qh(Ja,{size:16})," رجوع"),
-    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"انتهت الجولة"),qh("h1",null,"نتيجة الاختبار"),qh("p",null,"الأسئلة المتبقية من إجمالي أسئلة المادة في هذه الجولة.")),
+    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"انتهت الجولة"),qh("h1",null,"نتيجة الاختبار"),qh("p",null,"الدرجة محسوبة من إجابات الجلسة دي فقط.")),
+    qh("section",{className:"panel qz-score-card","data-testid":"quiz-score"},
+      qh("div",{className:"qz-score-percent"},`${ul(percentage)}٪`),
+      qh("p",{className:"qz-score-label"},"النسبة المئوية"),
+      qh("div",{className:"qz-score-stats"},
+        qh("div",null,qh("b",null,ul(correct)),qh("span",null,"صح")),
+        qh("div",null,qh("b",null,ul(wrong)),qh("span",null,"غلط")),
+        qh("div",null,qh("b",null,ul(total)),qh("span",null,"عدد الأسئلة"))),
+      result.qs.some(q=>q.type==="written"||q.type==="flash")&&qh("p",{className:"qz-score-note"},"المقالي والبطاقات محسوبين حسب تقييمك لنفسك.")),
     qh(QuizCounters,{qs:result.qs,answers:result.answers,counterTotals:result.counterTotals,counterTypes:result.counterTypes}),
-    wrong.length>0&&qh("button",{type:"button",className:"button button-soft","data-testid":"redo-wrong",onClick:()=>onWrongAgain(wrong)},"اللي غلطت فيه",qh(Be,{size:15})),
+    qh("button",{type:"button",className:"button button-soft qz-review-open","data-testid":"review-questions",onClick:()=>{setReviewIndex(0);setReviewOpen(true)}},"راجع الأسئلة",qh(Be,{size:15})),
+    wrongAgain.length>0&&qh("button",{type:"button",className:"button button-soft","data-testid":"redo-wrong",onClick:()=>onWrongAgain(wrongAgain)},"اللي غلطت فيه",qh(Be,{size:15})),
     qh("button",{className:"button button-primary",onClick:onAgain},"إعداد اختبار جديد",qh(Be,{size:15})));
 }
 
