@@ -114,7 +114,7 @@ function nbMat(L,nav){
 }
 
 function nbBack(nav,id,label){
-  return i.jsxs("button",{className:"button button-soft",onClick:function(){nav({key:"subject",id:id})},children:[
+  return i.jsxs("button",{className:"button button-soft nb-back",onClick:function(){nav({key:"subject",id:id})},children:[
     i.jsx(Ja,{size:16}),
     " ",
     label
