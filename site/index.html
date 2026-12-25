@@ -902,7 +902,9 @@ function qzPracticeExtract(mode){
   return items;
 }
 function StudyPractice({mode,onBack}){
-  const all=_l.useMemo(()=>qzPracticeExtract(mode),[mode]);
+  const sourceItems=_l.useMemo(()=>qzPracticeExtract(mode),[mode]);
+  const omitted=sourceItems.filter(q=>mode==="essay"&&!q.hasQuestion);
+  const all=sourceItems.filter(q=>mode!=="essay"||q.hasQuestion);
   const [subject,setSubject]=_l.useState("");
   const [count,setCount]=_l.useState(5);
   const [run,setRun]=_l.useState(null);
@@ -973,6 +975,7 @@ function StudyPractice({mode,onBack}){
   return qh("section",{className:"quiz-setup practice-screen","data-testid":`practice-setup-${mode}`},
     qh("button",{className:"button button-soft",onClick:onBack},qh(Ja,{size:16})," العودة للاختبارات"),
     qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},"جلسة مستقلة · النتيجة للجلسة فقط"),qh("h1",null,`تدريب ${label}`),qh("p",null,mode==="essay"?"حاول تكتب الإجابة قبل ما تكشفها. النقاط والتقييم مأخوذة من الشيت.":"جرّب تحل المسألة قبل ما تكشف الحل الموجود في الشيت.")),
+    mode==="essay"&&omitted.length>0&&qh("div",{className:"practice-missing panel"},qh("b",null,"فيه سؤال غير متاح للتدريب"),qh("p",null,`نص ${ul(omitted.length)} سؤال ناقص في الشيت، فمش هيدخل في الجولة.`)),
     qh("div",{className:"practice-subjects"},Ye.map(s=>{
       const n=all.filter(q=>q.subjectId===s.id).length;
       return qh("button",{key:s.id,type:"button",className:`practice-subject panel${subject===s.id?" selected":""}`,style:{"--subject-color":s.color},onClick:()=>{setSubject(s.id);setCount(Math.min(5,n||1))},disabled:!n,"data-testid":`practice-subject-${mode}-${s.id}`},qh("b",null,s.name),qh("span",null,`${ul(n)} ${mode==="essay"?"سؤال مقالي":"تمرين"}`));
