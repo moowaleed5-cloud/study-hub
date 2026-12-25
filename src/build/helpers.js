@@ -86,6 +86,23 @@ function nbIc(kind){
 }
 
 function nbMatCard(L,nav,key,title,sub){
+  const isDirectPdf=key==="book"||key==="scans";
+  if(isDirectPdf){
+    const r=NB_RES[L.id]||{};
+    const src=key==="book"?r.book:r.scans;
+    const version=NB_ASSET_VERSIONS.pdfs[src];
+    const href=version?(src+"?v="+version):src;
+    return i.jsxs("div",{className:"nb-mat-pdf-wrap",children:[
+      i.jsxs("div",{className:"nb-mat-pdf-row",children:[
+        i.jsxs("a",{className:"nb-mat nb-mat-pdf-main","data-testid":"mat-"+key,href:href,target:"_blank",rel:"noopener",children:[
+          i.jsx("span",{className:"nb-mat-ic",children:nbIc(key==="book"?"book":"scan")}),
+          i.jsxs("span",{className:"nb-mat-t",children:[i.jsx("b",{children:title}),i.jsx("small",{children:sub})]})
+        ]}),
+        i.jsx("a",{className:"button button-soft nb-mat-download","data-testid":"mat-download-"+key,href:href,download:true,"aria-label":"تحميل "+title,children:"تحميل"})
+      ]}),
+      i.jsx("button",{type:"button",className:"nb-mat-fallback","data-testid":"mat-view-"+key,onClick:function(){nav({key:"pdf",id:L.id,doc:key})},children:"عرض داخل التطبيق"})
+    ]},key);
+  }
   return i.jsxs("button",{
     type:"button",
     className:"nb-mat",
