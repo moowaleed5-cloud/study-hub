@@ -112,7 +112,10 @@ function NbSubjectCountdown(props){
   if(!schedule)return null;
   const start=Date.parse(schedule.start),end=Date.parse(schedule.end);
   if(!Number.isFinite(start)||!Number.isFinite(end))return null;
-  const text=now>=end?"تم الامتحان":now>=start?"الامتحان الآن":"باقي "+ul(Math.ceil((start-now)/3600000))+" ساعة";
+  const date=new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long",timeZone:"Africa/Cairo"}).format(new Date(start));
+  const time=new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Africa/Cairo"}).format(new Date(start));
+  const remaining=now>=end?"تم الامتحان":now>=start?"الامتحان الآن":"باقي "+ul(Math.ceil((start-now)/3600000))+" ساعة";
+  const text=date+" · الساعة "+time+" · "+remaining;
   return i.jsx("span",{className:"nb-exam nb-subject-countdown",style:{"--subject-color":props.color||"#34595f","--subject-bg":props.bg||"#f4f6f7"},children:text});
 }
 

@@ -9,7 +9,7 @@
 .nb-mat-t small{font-size:12px;opacity:.62}
 html.dark .nb-mat-t b{color:#e8eef0}
 .nb-exam{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--subject-color,#34595f);background:var(--subject-bg,#f4f6f7);border-radius:999px;padding:4px 10px;margin:2px 0 8px;align-self:flex-start}
-.nb-subject-countdown{font-size:11px;padding:3px 8px;margin:6px 0 0;white-space:nowrap}
+.nb-subject-countdown{font-size:11px;padding:5px 9px;margin:6px 0 0;white-space:normal;line-height:1.5;max-width:100%;box-sizing:border-box}
 .nb-pdf-bar{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
 .nb-pdf-frame{width:100%;height:calc(100vh - 230px);min-height:440px;border:0;border-radius:16px;background:#fff;box-shadow:0 6px 22px #162e3214}
 @media(max-width:620px){.nb-pdf-frame{height:calc(100vh - 200px);min-height:400px}}
