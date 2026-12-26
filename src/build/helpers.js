@@ -80,6 +80,7 @@ function nbIc(kind){
     scan:"M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2M8 10h8M8 14h5",
     q:"M9.1 9a3 3 0 1 1 5.8 1c0 2-3 3-3 3M12 17h.01",
     doc:"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4",
+    download:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3",
     exam:"M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
   }[kind];
   return i.jsx("svg",{width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true",children:i.jsx("path",{d:d})});
@@ -257,49 +258,12 @@ function nbPdf(x,L,nav){
     nbDocHead(L,title,sub),
     i.jsxs("div",{className:"nb-pdf-bar",children:[
       i.jsx("a",{className:"button",href:versionedSrc,target:"_blank",rel:"noopener",children:"افتح الملف في المتصفح"}),
-      i.jsx("a",{className:"button button-soft",href:versionedSrc,download:true,children:"تنزيل"})
+      i.jsx("a",{className:"button button-soft",href:versionedSrc,download:true,children:"تنزيل PDF"})
     ]}),
     i.jsx(NbPdfViewer,{src:versionedSrc,previewSrc:previewSrc})
   ]});
 }
 
-function nbSheetDownloadButton(g){
-  if(!g||!g.content)return null;
-  return i.jsx("button",{type:"button",className:"button button-soft nb-reader-download","data-testid":"download-current-sheet",onClick:function(){
-    const base="study-sheet-"+String(g.id||g.n||"page").replace(/[^a-zA-Z0-9_-]/g,"-");
-    const template=document.createElement("template");
-    template.innerHTML=String(g.content||"");
-    const allowed=new Set(["p","div","span","b","strong","i","em","u","ul","ol","li","br","hr","table","thead","tbody","tr","th","td","h2","h3","h4","blockquote","small","sub","sup"]);
-    const blocked=new Set(["script","style","iframe","object","embed","noscript"]);
-    const styleKeys=["text-align","line-height","margin","margin-top","margin-bottom","padding","background","background-color","color","font-size","font-weight","border","border-inline-start","border-radius","display","gap","width","max-width","min-width","overflow-wrap","vertical-align","white-space","list-style","border-collapse","table-layout","text-decoration"];
-    const copy=function(node){
-      if(node.nodeType===3)return document.createTextNode(node.nodeValue);
-      if(node.nodeType!==1)return null;
-      const tag=node.tagName.toLowerCase();
-      if(blocked.has(tag))return null;
-      if(!allowed.has(tag)){
-        const frag=document.createDocumentFragment();
-        Array.from(node.childNodes).forEach(function(child){const next=copy(child);if(next)frag.appendChild(next)});
-        return frag;
-      }
-      const out=document.createElement(tag);
-      const classes=(node.getAttribute("class")||"").split(/\s+/).filter(function(c){return /^[a-zA-Z0-9_-]+$/.test(c)});
-      if(classes.length)out.className=classes.join(" ");
-      ["colspan","rowspan","start","scope"].forEach(function(key){const v=node.getAttribute(key);if(v&&/^[a-zA-Z0-9_-]+$/.test(v))out.setAttribute(key,v)});
-      const dir=node.getAttribute("dir");if(dir&&["rtl","ltr","auto"].includes(dir))out.setAttribute("dir",dir);
-      styleKeys.forEach(function(key){const v=node.style.getPropertyValue(key);if(v&&!/(?:url|expression|javascript|@import)/i.test(v))out.style.setProperty(key,v)});
-      Array.from(node.childNodes).forEach(function(child){const next=copy(child);if(next)out.appendChild(next)});
-      return out;
-    };
-    const clean=document.createElement("div");
-    Array.from(template.content.childNodes).forEach(function(node){const next=copy(node);if(next)clean.appendChild(next)});
-    const escape=function(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;").replace(/'/g,"&#39;")};
-    const page='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(g.title||"الشيت")+'</title><style>body{font-family:"IBM Plex Sans Arabic","DM Sans",sans-serif;margin:0;padding:16px;background:#e8fbfc;color:#203d43;line-height:1.85}main{box-sizing:border-box;max-width:820px;margin:auto;padding:16px;background:#fff;border:1px solid #d7e9ec;border-radius:16px;overflow-wrap:anywhere}h1{font-size:21px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d7e9ec;padding:6px 8px;vertical-align:top}</style></he'+'ad><body><main><h1>'+escape(g.title||"الشيت")+'</h1>'+clean.innerHTML+'</main></body></html>';
-    const blob=new Blob([page],{type:"text/html;charset=utf-8"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");a.href=url;a.download=base+".html";a.style.display="none";document.body.appendChild(a);a.click();a.remove();window.setTimeout(function(){URL.revokeObjectURL(url)},1500);
-  },children:"تحميل"});
-}
 
 function nbQ(x,L,nav){
   const r=NB_RES[x.id]||{};

@@ -14,6 +14,9 @@ html.dark .nb-mat-t b{color:#e8eef0}
 .nb-pdf-frame{width:100%;height:calc(100vh - 230px);min-height:440px;border:0;border-radius:16px;background:#fff;box-shadow:0 6px 22px #162e3214}
 @media(max-width:620px){.nb-pdf-frame{height:calc(100vh - 200px);min-height:400px}}
 .nb-reader-download{margin:0 0 12px;min-height:40px}
+.nb-page-download{font-size:12px;padding:8px 10px;min-height:38px;white-space:nowrap}
+.nb-page-download svg{width:16px;height:16px;flex:0 0 auto}
+@media(max-width:420px){.topbar .nb-page-download{font-size:11px;padding:6px 8px;gap:5px}}
 .sheet{font-size:15.5px;line-height:1.95;color:#22323a}
 .sheet h2{font-size:17px;font-weight:700;margin:0 0 12px;padding-inline-start:12px;border-inline-start:4px solid var(--subject-color,#48a0ad)}
 .sheet p{margin:0 0 10px}

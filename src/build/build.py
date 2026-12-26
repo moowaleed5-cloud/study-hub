@@ -131,7 +131,7 @@ assert s.count(mat_anchor) == 1
 s = s.replace(mat_anchor, '})]}),nbMat(L,xl),(()=>{const d=Sl("lec-sections",{})[L.id]||[]')
 
 # 5. new screens
-hdr = 'x.key!=="reader"&&i.jsx(hy,{onSearch:pc,dark:Z,toggleTheme:kt}),'
+hdr = 'x.key!=="reader"&&i.jsx(hy,{onSearch:pc,dark:Z,toggleTheme:kt,onDownload:()=>nbDownloadCurrentPage(x,L,g)}),'
 assert s.count(hdr) == 1
 sheets_screen = (
     'x.key==="sheets"&&L&&(()=>{const d=rl.filter(q=>q.subject===L.id);'
@@ -288,6 +288,7 @@ known_subject_ids = {"acc", "eth", "mac", "inv", "ins"}
 missing_schedule = sorted(known_subject_ids - set(exam_schedule))
 print("exam schedule entries:", len(exam_schedule), "| missing:", missing_schedule)
 helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\nconst NB_EXAM_SCHEDULE=" + json.dumps(exam_schedule, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
+helpers += "\n" + open(os.path.join(BUILD, "offline-export.js"), encoding="utf-8").read() + "\n"
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
 s = s[:yy_pos] + helpers + s[yy_pos:]
