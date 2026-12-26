@@ -285,6 +285,38 @@ html.dark .qz-review-mark.bad{background:#3b1d1b;color:#f0aaa1}
 .nb-download-tip.is-visible{opacity:1;transform:translateY(0)}
 .nb-download-tip.is-hiding{opacity:0;transform:translateY(5px)}
 html.dark .nb-download-tip{background:linear-gradient(135deg,#17333a,#1a2d32);border-color:#34565d;color:#d8f2f6;box-shadow:0 10px 28px #0005}
+
+/* Automatic scoring for expected-question essay practice. */
+.expected-grade-panel{box-sizing:border-box;width:100%;min-width:0;padding:15px;margin:12px 0;border:1px solid hsl(var(--border));border-radius:18px;background:hsl(var(--card));color:hsl(var(--foreground));direction:rtl;overflow-wrap:anywhere}
+.expected-grade-heading{display:flex;align-items:center;gap:13px;min-width:0}
+.expected-grade-percent{flex:0 0 auto;color:hsl(var(--primary));font-size:clamp(34px,10vw,48px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.expected-grade-intro{min-width:0;display:grid;gap:4px}
+.expected-grade-verdict{font-size:16px;line-height:1.5}
+.expected-grade-verdict.good{color:#2f8f6b}
+.expected-grade-intro .subtle{margin:0;font-size:12px}
+.expected-user-answer{min-width:0;margin:12px 0;padding:10px 12px;border-inline-start:3px solid hsl(var(--primary));border-radius:10px;background:hsl(var(--background));overflow-wrap:anywhere}
+.expected-user-answer b{display:block;margin-bottom:4px;color:hsl(var(--muted-foreground));font-size:12px}
+.expected-user-answer p{margin:0;white-space:pre-wrap;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.expected-grade-meter{height:11px;position:relative;overflow:hidden;margin:15px 0 12px;border-radius:999px;background:hsl(var(--secondary));direction:rtl}
+.expected-grade-fill{display:block;height:100%;width:var(--expected-score,0%);position:relative;border-radius:inherit;background:hsl(var(--primary));animation:expected-grade-fill .72s cubic-bezier(.2,.7,.2,1) both}
+.expected-grade-fill:after{content:"";position:absolute;inset-inline-end:-5px;top:50%;width:12px;height:12px;box-sizing:border-box;border:3px solid hsl(var(--primary));border-radius:50%;background:hsl(var(--card));transform:translateY(-50%)}
+@keyframes expected-grade-fill{from{width:0}to{width:var(--expected-score,0%)}}
+.expected-session{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:10px 11px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--background));font-size:12px;line-height:1.5}
+.expected-session b{color:hsl(var(--primary));font-size:13px}
+.expected-grade-points{display:grid;gap:8px;margin-top:12px;min-width:0}
+.expected-grade-point{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title status" "note note";align-items:start;gap:4px 8px;min-width:0;padding:10px 11px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--background));overflow-wrap:anywhere}
+.expected-grade-point.hit{border-color:color-mix(in srgb,#2f8f6b 35%,hsl(var(--border)));background:color-mix(in srgb,#2f8f6b 7%,hsl(var(--card)))}
+.expected-grade-point.partial{border-color:color-mix(in srgb,#d98a2b 40%,hsl(var(--border)));background:color-mix(in srgb,#d98a2b 8%,hsl(var(--card)))}
+.expected-grade-point.missed{border-color:color-mix(in srgb,#c4505c 30%,hsl(var(--border)));background:color-mix(in srgb,#c4505c 6%,hsl(var(--card)))}
+.expected-grade-point>b{grid-area:title;min-width:0;font-size:13px;line-height:1.6}
+.expected-grade-status{grid-area:status;white-space:nowrap;font-size:11.5px;font-weight:700;line-height:1.6}
+.expected-grade-status.hit{color:#2f8f6b}
+.expected-grade-status.partial{color:#b56b12}
+.expected-grade-status.missed{color:#c4505c}
+.expected-point-note{grid-area:note;min-width:0;color:hsl(var(--muted-foreground));font-size:11.5px;line-height:1.6;overflow-wrap:anywhere}
+.expected-grade-actions{display:grid;gap:8px;margin:12px 0}
+.expected-grade-actions>.button{width:100%}
+.expected-grade-actions .practice-reference{margin:0}
 </style>
 </head>
 <body>
@@ -479,6 +511,59 @@ function qzBuild(pool,T,n,order,lib){
 }
 const qzDur=s=>s<60?`${ul(s)} ث`:`${ul(Math.floor(s/60))} د ${ul(s%60)} ث`;
 
+const QZ_EXPECTED_STOPWORDS=new Set(["و","في","من","على","الي","عن","ان","انه","انها","هو","هي","هذا","هذه","ذلك","تلك","كل","مع","ما","قد","كما","الذي","التي","الذين","اللاتي","كان","كانت","يكون","تكون","يتم","بين","لدى","تجاه","حيث","بما","مما","عند","بعد","قبل","هناك","له","لها","بها","به","اليها","اليه","انهما","وهي","وهو"]);
+const QZ_EXPECTED_SYNONYM_GROUPS=[
+  ["منفعه","نفع","نفعي"],["مصلحه","فائده"],["فرد","فرديه","شخص"],["حق","حقوق"],
+  ["عداله","انصاف","عدل","مساواه"],["حياد","موضوعيه"],["قواعد","قوان","قانون","تشريع"],["اخلاق","اخلاقيات"],
+  ["قيم","مبادء"],["معيار","مقياس"],["سلوك","تصرف"],["تقييم","تقويم"],["عامل","موظف"],
+  ["منظمه","مءسسه","شركه"],["حمايه","صون","حفظ"],["خصوصيه","سريه"],["بيان","معلوم"],
+  ["امن","امان","سلامه"],["مصرح","مخول","مسموح"],["وصول","دخول","اتاحه"],["شمول","دمج","جميع","كافه","مشاركه"],
+  ["تحيز","تمييز"],["مسءول","رشيد"],["طوعي","اختياري"],["اثر","تاثير"],
+  ["تنميه","تطوير"],["علاق","روابط"],["مستدام","استدامه","دائم","طويل"],["نزاع","خلاف","صراع"],
+  ["سمعه","صيت"],["رضا","ارتياح"],["تعزيز","تقويه","تدعيم"],["استقرار","ثبات"],
+  ["خفض","تقليل","تخفيض"],["واضح","مفهوم"],["مستحب","مرغوب"],["اساسي","ضروري","رءيسي"],
+  ["حاج","احتياج"],["شء","امر","موضوع"],["عرف","عادات"],["اجرائيه","اجراء"],["تفاعليه","تفاعل"],
+  ["بيءه","محيط"],["استخدام","استعمال"],["يراعي","مراع","اعتبار"],["اجتماعي","مجتمع"],["بيئي","بيءه"],["تجنب","تفادي","منع"]
+];
+function qzExpectedNormWord(value){
+  let word=String(value||"").normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/[ؤئء]/g,"ء").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0621-\u063A\u0641-\u064A\u066E-\u06D3a-z0-9]/g,"");
+  if(word.startsWith("لل")&&word.length>5)word=word.slice(2);
+  else{word=word.replace(/^(?:و|ف|ب|ك|ل)?ال(?=.{3,})/,"");if(word.length>5&&!word.startsWith("وصول")&&/^[وفبكل]/.test(word))word=word.slice(1)}
+  if(word.length>5&&/(ات|ون|ين)$/.test(word))word=word.slice(0,-2);
+  return word;
+}
+const QZ_EXPECTED_SYNONYMS=(()=>{const map=new Map();QZ_EXPECTED_SYNONYM_GROUPS.forEach(group=>{const cooked=group.map(qzExpectedNormWord);cooked.forEach(word=>map.set(word,cooked[0]))});return map})();
+function qzExpectedCanonical(word){return QZ_EXPECTED_SYNONYMS.get(word)||word}
+function qzExpectedWords(text){
+  const raw=String(text||"").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g,"").match(/[\u0621-\u063A\u0641-\u064A\u066E-\u06D3a-zA-Z0-9]+/g)||[];
+  const seen=new Set(),out=[];
+  raw.forEach(label=>{const token=qzExpectedNormWord(label);if(!token||QZ_EXPECTED_STOPWORDS.has(token)||token.length<3&&token!=="لا"||seen.has(token))return;seen.add(token);out.push({label,token})});
+  return out;
+}
+function qzExpectedDistance(a,b,limit){
+  if(Math.abs(a.length-b.length)>limit)return limit+1;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const row=[i];let rowMin=i;for(let j=1;j<=b.length;j++){const v=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));row[j]=v;if(v<rowMin)rowMin=v}if(rowMin>limit)return limit+1;prev=row}
+  return prev[b.length];
+}
+function qzExpectedTokenMatch(left,right){
+  const a=qzExpectedCanonical(left),b=qzExpectedCanonical(right);if(a===b)return true;
+  const shortest=Math.min(a.length,b.length);if(shortest<4)return false;
+  const tolerance=shortest>=8?2:1;return qzExpectedDistance(a,b,tolerance)<=tolerance;
+}
+function qzGradeExpectedAnswer(answer,points){
+  const refs=(points||[]).map(point=>qzExpectedWords(point));
+  const freq=new Map();refs.forEach(words=>words.forEach(({token})=>freq.set(token,(freq.get(token)||0)+1)));
+  const answerWords=qzExpectedWords(answer).map(x=>x.token);
+  return refs.map((words,index)=>{
+    const matched=[],missing=[];let possible=0,covered=0;
+    words.forEach(({token,label})=>{const weight=1/Math.sqrt(freq.get(token)||1);possible+=weight;if(answerWords.some(word=>qzExpectedTokenMatch(token,word))){covered+=weight;matched.push(token)}else missing.push({token,label,weight})});
+    const coverage=possible?covered/possible:0,requiredHit=Math.min(2,words.length),requiredPartial=Math.min(4,Math.max(1,Math.ceil(words.length*0.4)));
+    const status=coverage>=0.68&&matched.length>=requiredHit?"hit":coverage>=0.3&&matched.length>=requiredPartial?"partial":"missed";
+    return{index,status,coverage,earned:status==="hit"?1:status==="partial"?0.5:0,missing:missing.sort((a,b)=>b.weight-a.weight).slice(0,3).map(item=>item.label)};
+  });
+}
+
 function QzBox({st}){return qh("span",{className:`qz-box ${st==="all"?"on":st==="part"?"part":""}`,"aria-hidden":true},st==="all"?"✓":st==="part"?"–":"")}
 
 function QuizHub({subjectId,onBack}){
@@ -504,7 +589,7 @@ function QuizHub({subjectId,onBack}){
     const question=qzTxt(new DOMParser().parseFromString(item.html||"","text/html").body);
     const keys=Array.isArray(item.shortAnswer)?item.shortAnswer.filter(Boolean):[];
     const esc=value=>String(value).replace(/[&<>]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]));
-    return{key:`expected:${cur.id}:${index+1}`,question,kind:"سؤال متوقع",context:`الأسئلة المتوقعة · ${cur.name}`,practiceType:"essay",native:{practice:true},keys,answerHtml:keys.length?`<ul>${keys.map(point=>`<li>${esc(point)}</li>`).join("")}</ul>`:"",hasAnswer:keys.length>0,missingAnswerText:"مفيش إجابة مرجعية للسؤال ده لسه."};
+    return{key:`expected:${cur.id}:${index+1}`,question,kind:"سؤال متوقع",context:`الأسئلة المتوقعة · ${cur.name}`,practiceType:"essay",practiceSource:"expected",native:{practice:true},keys,answerHtml:keys.length?`<ul>${keys.map(point=>`<li>${esc(point)}</li>`).join("")}</ul>`:"",hasAnswer:keys.length>0,missingAnswerText:"مفيش إجابة مرجعية للسؤال ده لسه."};
   }).filter(item=>item.question);
   _l.useEffect(()=>{if(cfg.source==="expected"&&!expectedPool.length)setCfg(c=>({...c,source:"all",type:"mixed",mix:["mcq","practical","tf"]}))},[subj,cfg.source,expectedPool.length]);
   const setCustomTimer=value=>{setTimerText(value);const n=Number(value);set({timer:value.trim()!==""&&Number.isInteger(n)&&n>=1&&n<=60?n*60:0})};
@@ -714,7 +799,7 @@ function QuizResults({result,onAgain,onBack,onWrongAgain,onWeakAgain}){
         qh("div",null,qh("b",null,ul(correct)),qh("span",null,"٧٠٪ أو أكتر")),
         qh("div",null,qh("b",null,ul(wrong)),qh("span",null,"أقل من ٧٠٪")),
         qh("div",null,qh("b",null,ul(total)),qh("span",null,"عدد الأسئلة"))),
-      (result.qs.some(q=>q.type==="written"||q.type==="flash"||q.type==="essay"||q.type==="exercise")||ungraded>0||descriptive>0)&&qh("p",{className:"qz-score-note"},`المقالي والتمارين حسب تقييمك لنفسك. ${ungraded?`${ul(ungraded)} سؤال بلا حل غير محسوب. `:""}${descriptive?`${ul(descriptive)} تقييم وصفي من غير نسبة. `:""}`)),
+      (result.qs.some(q=>q.type==="written"||q.type==="flash"||q.type==="essay"||q.type==="exercise")||ungraded>0||descriptive>0)&&qh("p",{className:"qz-score-note"},`${result.qs.some(q=>q.practiceSource==="expected"&&q.hasAnswer)?"الأسئلة المتوقعة تُقيَّم آليًا مقارنةً بالنقاط المرجعية. ":""}${result.qs.some(q=>(q.type==="essay"||q.type==="exercise")&&q.practiceSource!=="expected")?"المقالي والتمارين من الشيتات حسب تقييمك لنفسك. ":""}${ungraded?`${ul(ungraded)} سؤال بلا حل غير محسوب. `:""}${descriptive?`${ul(descriptive)} تقييم وصفي من غير نسبة. `:""}`)),
     qh(QuizCounters,{qs:result.qs,answers:result.answers,counterTotals:result.counterTotals,counterTypes:result.counterTypes}),
     onWeakAgain&&qh("section",{className:"practice-weak-list panel","data-testid":"practice-weak-list"},
       qh("h2",null,"أسئلة أقل من ٧٠٪"),
@@ -735,11 +820,15 @@ function QuizRun({run,onDone,onExit}){
   const [idx,setIdx]=_l.useState(0);
   const [sourceOpen,setSourceOpen]=_l.useState(false);
   const [cur,setCur]=_l.useState(fresh);
+  const [expectedGrade,setExpectedGrade]=_l.useState(null);
+  const [expectedReferenceOpen,setExpectedReferenceOpen]=_l.useState(false);
+  const [expectedSession,setExpectedSession]=_l.useState({earned:0,total:0,streak:0,questions:0});
   const [left,setLeft]=_l.useState(cfg.timer||0);
   const [,force]=_l.useState(0);
   const ans=_l.useRef([]);
   const q=qs[idx];
   const isPractice=q.type==="essay"||q.type==="exercise";
+  const autoExpected=q.practiceSource==="expected"&&q.hasAnswer;
   const practiceParts=q.type==="essay"||q.type==="exercise"?(q.keys?.length?q.keys:(q.type==="essay"&&q.paragraphs?.length>1?q.paragraphs:[])):[];
   const categoryPractice=q.type==="essay"&&q.hasAnswer&&practiceParts.length===0;
   const timed=!!cfg.timer&&q.type!=="flash"&&(!isPractice||cur.stage==="attempt"||cur.stage==="redo");
@@ -748,7 +837,7 @@ function QuizRun({run,onDone,onExit}){
     ans.current[idx]={correct,given,timedOut:!!to};
   };
   const go=()=>{
-    setSourceOpen(false);
+    setSourceOpen(false);setExpectedGrade(null);setExpectedReferenceOpen(false);
     if(idx+1>=qs.length)onDone(ans.current.slice(0,qs.length));
     else{setIdx(idx+1);setCur(fresh);setLeft(cfg.timer||0)}
   };
@@ -760,7 +849,7 @@ function QuizRun({run,onDone,onExit}){
   },[idx,cur.stage]);
   _l.useEffect(()=>{
     if(!timed||left>0||ans.current[idx])return;
-    if(isPractice){setCur(c=>({...c,stage:c.stage==="redo"?"compare":"review",revealed:true,timedOut:true}));force(n=>n+1);return}
+    if(isPractice){if(autoExpected)gradeExpected(true);else{setCur(c=>({...c,stage:c.stage==="redo"?"compare":"review",revealed:true,timedOut:true}));force(n=>n+1)}return}
     const L=latest.current;
     L.commit(false,null,true);
     if(instant||q.type==="written"){setCur(c=>({...c,revealed:true,timedOut:true}));force(n=>n+1)}
@@ -777,6 +866,16 @@ function QuizRun({run,onDone,onExit}){
     go();
   };
   const grade=(g,given)=>{commit(g,given);go()};
+  const gradeExpected=(timedOut=false)=>{
+    if(!autoExpected||expectedGrade||ans.current[idx])return;
+    const points=q.keys||[],pointResults=qzGradeExpectedAnswer(cur.text,points);
+    const earned=pointResults.reduce((n,point)=>n+point.earned,0),total=pointResults.length;
+    const percent=total?Math.round(earned/total*100):0,correct=percent>=70;
+    ans.current[idx]={correct,given:cur.text.trim()||"بدون إجابة",earned,total,scorePct:percent,pointResults,unscored:!total,timedOut:!!timedOut};
+    setExpectedGrade({percent,points:pointResults});
+    setExpectedSession(session=>({earned:session.earned+earned,total:session.total+total,streak:correct?session.streak+1:0,questions:session.questions+1}));
+    setCur(c=>({...c,stage:"review",revealed:true,timedOut:!!timedOut}));
+  };
   const beginPracticeRedo=()=>{
     setCur(c=>({...c,stage:"redo",initialMarks:[...c.marks],initialCategory:c.category||"",redoText:"",redoMarks:[],redoCategory:"",revealed:false}));
     setLeft(cfg.timer||0);
@@ -807,6 +906,20 @@ function QuizRun({run,onDone,onExit}){
       q.sourceExercise&&qh("p",{className:"eyebrow qz-source-title"},q.sourceExercise.title),
       qh("div",{className:"qz-source-content",dangerouslySetInnerHTML:{__html:q.sourceExercise?.html||q.sourceHtml||""}}),
       q.sourceExercise?.solutions?.length>0&&qh("details",{className:"qz-source-solutions"},qh("summary",null,"الحل المكتوب في المصدر"),q.sourceExercise.solutions.map((html,k)=>qh("div",{key:k,dangerouslySetInnerHTML:{__html:html}})))));
+  const expectedSessionPercent=expectedSession.total?Math.round(expectedSession.earned/expectedSession.total*100):0;
+  const expectedVerdict=expectedGrade?(expectedGrade.percent>=90?"إجابة قوية جدًا!":expectedGrade.percent>=75?"شغل جميل، قربت جدًا.":expectedGrade.percent>=50?"بداية كويسة، ركّز على اللي ناقص.":expectedGrade.percent>=25?"فيها نقطة صح. كمّل.":"المحاولة خطوة أولى. راجع المرجع وجرّب تاني."):"";
+  const expectedHitCount=expectedGrade?.points.filter(point=>point.status==="hit").length||0;
+  const expectedGradePanel=autoExpected&&expectedGrade&&qh("section",{className:"expected-grade-panel panel",dir:"rtl","data-testid":"expected-grade-panel","aria-live":"polite"},
+    qh("div",{className:"expected-grade-heading"},
+      qh("div",{className:"expected-grade-percent"},`${ul(expectedGrade.percent)}٪`),
+      qh("div",{className:"expected-grade-intro"},qh("strong",{className:`expected-grade-verdict${expectedGrade.percent>=70?" good":""}`},expectedVerdict),qh("p",{className:"subtle"},`نقاط كاملة: ${ul(expectedHitCount)} / ${ul(expectedGrade.total)}.`))),
+    qh("div",{className:"expected-grade-meter",role:"meter","aria-valuemin":0,"aria-valuemax":100,"aria-valuenow":expectedGrade.percent,"aria-label":`النتيجة ${expectedGrade.percent} بالمئة`},qh("span",{className:"expected-grade-fill",style:{"--expected-score":`${expectedGrade.percent}%`}})),
+    qh("div",{className:"expected-user-answer",dir:"rtl"},qh("b",null,"إجابتك"),qh("p",null,cur.text.trim()||"ما كتبتش إجابة.")),
+    qh("div",{className:"expected-session"},qh("span",null,`الجلسة · ${ul(expectedSession.questions)} سؤال`),qh("b",null,`النتيجة ${ul(expectedSessionPercent)}٪`),qh("span",null,`النقاط ${ul(expectedSession.earned)} / ${ul(expectedSession.total)} · تتابع قوي ${ul(expectedSession.streak)}`)),
+    qh("div",{className:"expected-grade-points"},expectedGrade.points.map((point,i)=>qh("div",{className:`expected-grade-point ${point.status}`,key:`${q.key}-grade-${i}`},
+      qh("span",{className:`expected-grade-status ${point.status}`},point.status==="hit"?"وصلت للنقطة":point.status==="partial"?"جزء منها":"لسه ناقصة"),
+      qh("b",null,`النقطة ${ul(i+1)}`),
+      point.status!=="hit"&&qh("small",{className:"expected-point-note"},point.missing.length?`راجع كلمات: ${point.missing.join("، ")}`:"محتاج تضمّن جزءًا أوضح من النقطة.")))));
   const opt=(o,k,cls)=>{
     const isC=cur.revealed&&vc(o)===vc(q.answer),isW=cur.revealed&&cur.sel===o&&!isC;
     return qh("button",{key:`${k}-${o}`,type:"button",disabled:cur.revealed,"aria-pressed":cur.sel===o,className:`quiz-option${cls||""}${isC?" is-correct":""}${isW?" is-wrong":""}${!cur.revealed&&cur.sel===o?" qz-picked":""}`,onClick:()=>choose(o)},
@@ -840,15 +953,22 @@ function QuizRun({run,onDone,onExit}){
       cur.stage==="attempt"&&qh("div",{className:"practice-attempt panel","data-testid":`practice-first-attempt-${q.type}`},
         qh("label",{htmlFor:"practice-answer"},q.type==="essay"?"اكتب إجابتك أو جرّب تستدعيها من الذاكرة":"اكتب محاولتك قبل كشف الحل"),
         qh("textarea",{id:"practice-answer",className:"notes-area",value:cur.text,onChange:e=>setCur({...cur,text:e.target.value}),rows:5,placeholder:"اكتب من غير ما تبص على المرجع."}),
-        qh("button",{className:"button button-primary",onClick:()=>setCur({...cur,stage:"review",revealed:true})},q.type==="essay"?"اكشف الإجابة الأصلية":"أنا عالق، اكشف الحل")),
+        qh("button",{type:"button",className:"button button-primary",disabled:!!(autoExpected&&!cur.text.trim()),onClick:autoExpected?()=>gradeExpected():()=>setCur({...cur,stage:"review",revealed:true})},autoExpected?"صحح إجابتي":q.type==="essay"?"اكشف الإجابة الأصلية":"أنا عالق، اكشف الحل")),
       cur.stage==="review"&&qh(_l.Fragment,null,
-        q.hasAnswer?qh("div",{className:"practice-reference panel"},qh("h2",null,q.type==="essay"?"الإجابة الأصلية":"الحل من الشيت"),qh("div",{className:"practice-reference-content",dangerouslySetInnerHTML:{__html:q.answerHtml||""}})):
-          qh("div",{className:"practice-missing panel"},qh("b",null,q.missingAnswerText||"الحل غير موجود في الشيت"),!q.missingAnswerText&&qh("p",null,"السؤال ده هيظهر من غير تقييم لحد ما يتضاف الحل للمصدر.")),
-        practiceParts.length>0&&qh("div",{className:"practice-rubric panel"},qh("h2",null,q.type==="essay"?"النقاط الأساسية من الشيت":"أجزاء الحل من الشيت"),qh("p",{className:"subtle"},"علّم اللي تذكّرته قبل ما تعيد الإجابة."),
-          practiceParts.map((point,i)=>qh("label",{className:`practice-point${cur.marks.includes(i)?" checked":""}`,key:`${q.key}-first-${i}`},qh("input",{type:"checkbox",checked:cur.marks.includes(i),onChange:e=>setCur({...cur,marks:e.target.checked?[...cur.marks,i]:cur.marks.filter(n=>n!==i)})}),qh("span",null,point)))),
-        categoryPractice&&qh("div",{className:"practice-rubric panel"},qh("h2",null,"قيّم إجابتك"),["كامل","جزئي","أحتاج مراجعة"].map(v=>qh("button",{type:"button",className:`qz-chip${cur.category===v?" on":""}`,onClick:()=>setCur({...cur,category:v}),key:v},v))),
-        q.hasAnswer?qh("button",{className:"button button-primary quiz-next",disabled:!!(categoryPractice&&!cur.category),onClick:()=>{setCur({...cur,stage:"redo",initialMarks:[...cur.marks],initialCategory:cur.category||"",redoText:"",redoMarks:[],redoCategory:"",revealed:false});setLeft(cfg.timer||0)}},q.type==="essay"?"اكتبها من الذاكرة تاني":"حلّها من الذاكرة تاني",qh(Be,{size:15})):
-          qh("button",{className:"button button-primary quiz-next",onClick:finishPractice},last?"إنهاء الاختبار":"السؤال التالي",qh(Be,{size:15}))),
+        autoExpected?qh(_l.Fragment,null,
+          expectedGradePanel,
+          qh("div",{className:"expected-grade-actions"},
+            qh("button",{type:"button",className:"button button-soft",onClick:()=>setExpectedReferenceOpen(v=>!v),"aria-expanded":expectedReferenceOpen,"aria-controls":"expected-reference"},expectedReferenceOpen?"إخفاء الإجابة الأصلية":"اكشف الإجابة الأصلية"),
+            expectedReferenceOpen&&qh("div",{id:"expected-reference",className:"practice-reference panel","data-testid":"expected-reference"},qh("h2",null,"الإجابة الأصلية"),qh("div",{className:"practice-reference-content",dangerouslySetInnerHTML:{__html:q.answerHtml||""}})),
+            qh("button",{type:"button",className:"button button-primary quiz-next",onClick:go},last?"إنهاء الاختبار":"السؤال التالي",qh(Be,{size:15})))):
+          qh(_l.Fragment,null,
+            q.hasAnswer?qh("div",{className:"practice-reference panel"},qh("h2",null,q.type==="essay"?"الإجابة الأصلية":"الحل من الشيت"),qh("div",{className:"practice-reference-content",dangerouslySetInnerHTML:{__html:q.answerHtml||""}})):
+              qh("div",{className:"practice-missing panel"},qh("b",null,q.missingAnswerText||"الحل غير موجود في الشيت"),!q.missingAnswerText&&qh("p",null,"السؤال ده هيظهر من غير تقييم لحد ما يتضاف الحل للمصدر.")),
+            practiceParts.length>0&&qh("div",{className:"practice-rubric panel"},qh("h2",null,q.type==="essay"?"النقاط الأساسية من الشيت":"أجزاء الحل من الشيت"),qh("p",{className:"subtle"},"علّم اللي تذكّرته قبل ما تعيد الإجابة."),
+              practiceParts.map((point,i)=>qh("label",{className:`practice-point${cur.marks.includes(i)?" checked":""}`,key:`${q.key}-first-${i}`},qh("input",{type:"checkbox",checked:cur.marks.includes(i),onChange:e=>setCur({...cur,marks:e.target.checked?[...cur.marks,i]:cur.marks.filter(n=>n!==i)})}),qh("span",null,point)))),
+            categoryPractice&&qh("div",{className:"practice-rubric panel"},qh("h2",null,"قيّم إجابتك"),["كامل","جزئي","أحتاج مراجعة"].map(v=>qh("button",{type:"button",className:`qz-chip${cur.category===v?" on":""}`,onClick:()=>setCur({...cur,category:v}),key:v},v))),
+            q.hasAnswer?qh("button",{className:"button button-primary quiz-next",disabled:!!(categoryPractice&&!cur.category),onClick:()=>{setCur({...cur,stage:"redo",initialMarks:[...cur.marks],initialCategory:cur.category||"",redoText:"",redoMarks:[],redoCategory:"",revealed:false});setLeft(cfg.timer||0)}},q.type==="essay"?"اكتبها من الذاكرة تاني":"حلّها من الذاكرة تاني",qh(Be,{size:15})):
+              qh("button",{className:"button button-primary quiz-next",onClick:finishPractice},last?"إنهاء الاختبار":"السؤال التالي",qh(Be,{size:15})))),
       cur.stage==="redo"&&qh("div",{className:"practice-attempt panel","data-testid":`practice-redo-${q.type}`},
         qh("div",{className:"practice-redo-banner"},q.type==="essay"?"الإجابة الأصلية مخفية. اكتبها من الذاكرة من جديد.":"الحل مخفي. أعد حل المسألة من الذاكرة."),
         qh("label",{htmlFor:"practice-redo-answer"},q.type==="essay"?"إعادة كتابة الإجابة":"إعادة حل التمرين"),

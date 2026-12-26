@@ -188,3 +188,35 @@ html.dark .qz-review-mark.bad{background:#3b1d1b;color:#f0aaa1}
 .nb-download-tip.is-visible{opacity:1;transform:translateY(0)}
 .nb-download-tip.is-hiding{opacity:0;transform:translateY(5px)}
 html.dark .nb-download-tip{background:linear-gradient(135deg,#17333a,#1a2d32);border-color:#34565d;color:#d8f2f6;box-shadow:0 10px 28px #0005}
+
+/* Automatic scoring for expected-question essay practice. */
+.expected-grade-panel{box-sizing:border-box;width:100%;min-width:0;padding:15px;margin:12px 0;border:1px solid hsl(var(--border));border-radius:18px;background:hsl(var(--card));color:hsl(var(--foreground));direction:rtl;overflow-wrap:anywhere}
+.expected-grade-heading{display:flex;align-items:center;gap:13px;min-width:0}
+.expected-grade-percent{flex:0 0 auto;color:hsl(var(--primary));font-size:clamp(34px,10vw,48px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.expected-grade-intro{min-width:0;display:grid;gap:4px}
+.expected-grade-verdict{font-size:16px;line-height:1.5}
+.expected-grade-verdict.good{color:#2f8f6b}
+.expected-grade-intro .subtle{margin:0;font-size:12px}
+.expected-user-answer{min-width:0;margin:12px 0;padding:10px 12px;border-inline-start:3px solid hsl(var(--primary));border-radius:10px;background:hsl(var(--background));overflow-wrap:anywhere}
+.expected-user-answer b{display:block;margin-bottom:4px;color:hsl(var(--muted-foreground));font-size:12px}
+.expected-user-answer p{margin:0;white-space:pre-wrap;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.expected-grade-meter{height:11px;position:relative;overflow:hidden;margin:15px 0 12px;border-radius:999px;background:hsl(var(--secondary));direction:rtl}
+.expected-grade-fill{display:block;height:100%;width:var(--expected-score,0%);position:relative;border-radius:inherit;background:hsl(var(--primary));animation:expected-grade-fill .72s cubic-bezier(.2,.7,.2,1) both}
+.expected-grade-fill:after{content:"";position:absolute;inset-inline-end:-5px;top:50%;width:12px;height:12px;box-sizing:border-box;border:3px solid hsl(var(--primary));border-radius:50%;background:hsl(var(--card));transform:translateY(-50%)}
+@keyframes expected-grade-fill{from{width:0}to{width:var(--expected-score,0%)}}
+.expected-session{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:10px 11px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--background));font-size:12px;line-height:1.5}
+.expected-session b{color:hsl(var(--primary));font-size:13px}
+.expected-grade-points{display:grid;gap:8px;margin-top:12px;min-width:0}
+.expected-grade-point{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title status" "note note";align-items:start;gap:4px 8px;min-width:0;padding:10px 11px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--background));overflow-wrap:anywhere}
+.expected-grade-point.hit{border-color:color-mix(in srgb,#2f8f6b 35%,hsl(var(--border)));background:color-mix(in srgb,#2f8f6b 7%,hsl(var(--card)))}
+.expected-grade-point.partial{border-color:color-mix(in srgb,#d98a2b 40%,hsl(var(--border)));background:color-mix(in srgb,#d98a2b 8%,hsl(var(--card)))}
+.expected-grade-point.missed{border-color:color-mix(in srgb,#c4505c 30%,hsl(var(--border)));background:color-mix(in srgb,#c4505c 6%,hsl(var(--card)))}
+.expected-grade-point>b{grid-area:title;min-width:0;font-size:13px;line-height:1.6}
+.expected-grade-status{grid-area:status;white-space:nowrap;font-size:11.5px;font-weight:700;line-height:1.6}
+.expected-grade-status.hit{color:#2f8f6b}
+.expected-grade-status.partial{color:#b56b12}
+.expected-grade-status.missed{color:#c4505c}
+.expected-point-note{grid-area:note;min-width:0;color:hsl(var(--muted-foreground));font-size:11.5px;line-height:1.6;overflow-wrap:anywhere}
+.expected-grade-actions{display:grid;gap:8px;margin:12px 0}
+.expected-grade-actions>.button{width:100%}
+.expected-grade-actions .practice-reference{margin:0}
