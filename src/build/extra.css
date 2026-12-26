@@ -176,3 +176,5 @@ html.dark .qz-review-mark.bad{background:#3b1d1b;color:#f0aaa1}
 .qz-timer-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qz-timer-input{width:82px;min-height:38px;padding:7px 9px;border:1px solid hsl(var(--border));border-radius:10px;background:hsl(var(--background));color:hsl(var(--foreground));font:inherit;text-align:center}
 .qz-timer-unit{font-size:12px;color:hsl(var(--muted-foreground))}
+
+.qz-timer-custom{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}

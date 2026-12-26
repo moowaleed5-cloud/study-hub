@@ -273,6 +273,8 @@ html.dark .qz-review-mark.bad{background:#3b1d1b;color:#f0aaa1}
 .qz-timer-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qz-timer-input{width:82px;min-height:38px;padding:7px 9px;border:1px solid hsl(var(--border));border-radius:10px;background:hsl(var(--background));color:hsl(var(--foreground));font:inherit;text-align:center}
 .qz-timer-unit{font-size:12px;color:hsl(var(--muted-foreground))}
+
+.qz-timer-custom{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -597,7 +599,7 @@ function QuizHub({subjectId,onBack}){
         qh("div",{className:"qz-settings"},
           qh("div",{className:"qz-row"},qh("span",null,"ترتيب الأسئلة"),seg(cfg.order,[["random","عشوائي"],["lecture","حسب الشيت"]],v=>set({order:v}))),
 
-          cfg.type!=="flash"&&qh("div",{className:"qz-row"},qh("span",null,"مؤقّت لكل سؤال"),qh("div",{className:"qz-timer-controls"},seg(timerText?"custom":cfg.timer,[[0,"بدون"],[30,"٣٠ ث"],[60,"٦٠ ث"],[120,"دقيقتان"]],setPresetTimer),qh("input",{id:"qz-timer-custom",type:"number",min:1,max:60,step:1,inputMode:"numeric",dir:"ltr",className:"qz-timer-input",value:timerText,placeholder:"دقائق",title:"من دقيقة إلى ٦٠ دقيقة","aria-label":"مدة مخصصة بالدقائق، من ١ إلى ٦٠",onChange:e=>setCustomTimer(e.target.value)}),qh("span",{className:"qz-timer-unit"},"دقيقة")))),
+          cfg.type!=="flash"&&qh("div",{className:"qz-row"},qh("span",null,"مؤقّت لكل سؤال"),qh("div",{className:"qz-timer-controls"},seg(timerText?"custom":cfg.timer,[[0,"بدون"],[30,"٣٠ ث"],[60,"٦٠ ث"],[120,"دقيقتان"]],setPresetTimer),qh("div",{className:"qz-timer-custom"},qh("input",{id:"qz-timer-custom",type:"number",min:1,max:60,step:1,inputMode:"numeric",dir:"ltr",className:"qz-timer-input",value:timerText,placeholder:"دقائق",title:"من دقيقة إلى ٦٠ دقيقة","aria-label":"مدة مخصصة بالدقائق، من ١ إلى ٦٠",onChange:e=>setCustomTimer(e.target.value)}),qh("span",{className:"qz-timer-unit"},"دقيقة"))))),
         !max&&qh("div",{className:"setup-empty"},qh(Qe,{title:emptyMsg[0],text:emptyMsg[1],icon:qh(yc,{size:24})})),
         max>0&&max<4&&qh("p",{className:"single-pool-note"},qh(hc,{size:16})," المتاح قليل؛ قد تتكرر بعض الأسئلة بأنواع مختلفة، وتُكمَّل الاختيارات من محتوى المواد الأخرى عند الحاجة."))),
     qh("div",{className:"setup-footer"},qh("span",null,`${ul(eff)} سؤال · ${T.map(t=>QZ_TYPES.find(x=>x.id===t).name).join(" + ")}`),
