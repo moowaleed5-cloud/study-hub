@@ -121,7 +121,7 @@ print("lectures:", len(parts), counts)
 
 # 3. exam pill on each subject card
 card_old = 'i.jsx("h3",{children:d.name}),'
-card_new = 'i.jsx("h3",{children:d.name}),d.exam&&i.jsx("span",{className:"nb-exam",children:["\u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 ",d.exam]}),'
+card_new = 'i.jsx("h3",{children:d.name}),'
 assert s.count(card_old) == 1
 s = s.replace(card_old, card_new)
 
