@@ -298,16 +298,16 @@ function QuizHub({subjectId,onBack}){
   const cur=fullTree.find(s=>s.id===subj);
   const tree=[cur];
   const allFacts=cur.lectures.flatMap(l=>l.facts);
-  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});return{type:"mixed",mix:["mcq","practical","tf"],source:"all",count:10,all:false,order:"random",feedback:"instant",timer:0,...c,type:"mixed",mix:["mcq","practical","tf"],source:c.source==="mistakes"?"all":c.source||"all"}});
+  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});const savedTimer=Number(c.timer||0);const timer=[0,30,60,120].includes(savedTimer)||Number.isInteger(savedTimer/60)&&savedTimer>=60&&savedTimer<=3600?savedTimer:0;return{type:"mixed",mix:["mcq","practical","tf"],source:"all",count:10,all:false,order:"random",feedback:"instant",...c,timer,type:"mixed",mix:["mcq","practical","tf"],source:c.source==="mistakes"?"all":c.source||"all"}});
   const [sel,setSel]=_l.useState(()=>new Set(secIds(cur)));
-  const [timerText,setTimerText]=_l.useState(()=>{const v=Number(Sl("lec-qcfg",{}).timer||0);return Number.isInteger(v)&&v>=5&&v<=3600&&!([30,60,120].includes(v))?String(v):""});
+  const [timerText,setTimerText]=_l.useState(()=>{const v=Number(Sl("lec-qcfg",{}).timer||0);return Number.isInteger(v/60)&&v>=60&&v<=3600&&!([30,60,120].includes(v))?String(v/60):""});
   const openFor=s=>s.lectures.length<=3?new Set(s.lectures.map(l=>l.id)):new Set();
   const [open,setOpen]=_l.useState(()=>openFor(cur));
   const [run,setRun]=_l.useState(null);
   const [result,setResult]=_l.useState(null);
   const [weakRedoCtx,setWeakRedoCtx]=_l.useState(null);
   const set=p=>setCfg(c=>({...c,...p}));
-  const setCustomTimer=value=>{setTimerText(value);const n=Number(value);set({timer:value.trim()!==""&&Number.isInteger(n)&&n>=5&&n<=3600?n:0})};
+  const setCustomTimer=value=>{setTimerText(value);const n=Number(value);set({timer:value.trim()!==""&&Number.isInteger(n)&&n>=1&&n<=60?n*60:0})};
   const setPresetTimer=value=>{setTimerText("");set({timer:value})};
   const hl=Sl("lec-hl",{});
   const selFacts=allFacts.filter(f=>sel.has(f.sectionId));
@@ -417,7 +417,7 @@ function QuizHub({subjectId,onBack}){
         qh("div",{className:"qz-settings"},
           qh("div",{className:"qz-row"},qh("span",null,"ترتيب الأسئلة"),seg(cfg.order,[["random","عشوائي"],["lecture","حسب المحاضرة"]],v=>set({order:v}))),
 
-          cfg.type!=="flash"&&qh("div",{className:"qz-row"},qh("span",null,"مؤقّت لكل سؤال"),qh("div",{className:"qz-timer-controls"},seg(timerText?"custom":cfg.timer,[[0,"بدون"],[30,"٣٠ ث"],[60,"٦٠ ث"],[120,"دقيقتان"]],setPresetTimer),qh("input",{id:"qz-timer-custom",type:"number",min:5,max:3600,step:1,inputMode:"numeric",dir:"ltr",className:"qz-timer-input",value:timerText,placeholder:"ثانية",title:"من ٥ إلى ٣٦٠٠ ثانية","aria-label":"مدة مخصصة بالثواني، من ٥ إلى ٣٦٠٠",onChange:e=>setCustomTimer(e.target.value)}),qh("span",{className:"qz-timer-unit"},"ث")))),
+          cfg.type!=="flash"&&qh("div",{className:"qz-row"},qh("span",null,"مؤقّت لكل سؤال"),qh("div",{className:"qz-timer-controls"},seg(timerText?"custom":cfg.timer,[[0,"بدون"],[30,"٣٠ ث"],[60,"٦٠ ث"],[120,"دقيقتان"]],setPresetTimer),qh("input",{id:"qz-timer-custom",type:"number",min:1,max:60,step:1,inputMode:"numeric",dir:"ltr",className:"qz-timer-input",value:timerText,placeholder:"دقائق",title:"من دقيقة إلى ٦٠ دقيقة","aria-label":"مدة مخصصة بالدقائق، من ١ إلى ٦٠",onChange:e=>setCustomTimer(e.target.value)}),qh("span",{className:"qz-timer-unit"},"د")))),
         !max&&qh("div",{className:"setup-empty"},qh(Qe,{title:emptyMsg[0],text:emptyMsg[1],icon:qh(yc,{size:24})})),
         max>0&&max<4&&qh("p",{className:"single-pool-note"},qh(hc,{size:16})," المتاح قليل؛ قد تتكرر بعض الأسئلة بأنواع مختلفة، وتُكمَّل الاختيارات من محتوى المواد الأخرى عند الحاجة."))),
     qh("div",{className:"setup-footer"},qh("span",null,`${ul(eff)} سؤال · ${T.map(t=>QZ_TYPES.find(x=>x.id===t).name).join(" + ")}`),
