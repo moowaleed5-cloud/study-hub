@@ -182,3 +182,9 @@ html.dark .qz-review-mark.bad{background:#3b1d1b;color:#f0aaa1}
 .qz-timer-unit{font-size:12px;color:hsl(var(--muted-foreground))}
 
 .qz-timer-custom{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+
+/* One-time download hint, fixed above the mobile navigation. */
+.nb-download-tip{position:fixed;z-index:1100;inset-inline:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:420px;margin-inline:auto;padding:13px 17px;border:1px solid #c7e3e8;border-radius:18px;background:linear-gradient(135deg,#eaf8fa,#f4fbfc);color:#1f5963;box-shadow:0 10px 28px #164b551f;font-size:14px;font-weight:700;line-height:1.65;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .28s ease,transform .28s ease;pointer-events:none}
+.nb-download-tip.is-visible{opacity:1;transform:translateY(0)}
+.nb-download-tip.is-hiding{opacity:0;transform:translateY(5px)}
+html.dark .nb-download-tip{background:linear-gradient(135deg,#17333a,#1a2d32);border-color:#34565d;color:#d8f2f6;box-shadow:0 10px 28px #0005}
