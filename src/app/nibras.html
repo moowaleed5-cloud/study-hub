@@ -297,7 +297,8 @@ const QZ_EXPECTED_SYNONYM_GROUPS=[
   ["تحيز","تمييز"],["مسءول","رشيد"],["طوعي","اختياري"],["اثر","تاثير"],
   ["تنميه","تطوير"],["علاق","روابط"],["مستدام","استدامه","دائم","طويل"],["نزاع","خلاف","صراع"],
   ["سمعه","صيت"],["رضا","ارتياح"],["تعزيز","تقويه","تدعيم"],["استقرار","ثبات"],
-  ["خفض","تقليل","تخفيض"],["واضح","مفهوم"],["مستحب","مرغوب"],["اساسي","ضروري","رءيسي"],
+  ["خفض","تقليل","تخفيض"],["ثبات","ثباتا","ثابته","مستقر"],
+  ["واضح","مفهوم"],["مستحب","مرغوب"],["اساسي","ضروري","رءيسي"],
   ["حاج","احتياج"],["شء","امر","موضوع"],["عرف","عادات"],["اجرائيه","اجراء"],["تفاعليه","تفاعل"],
   ["بيءه","محيط"],["استخدام","استعمال"],["يراعي","مراع","اعتبار"],["اجتماعي","مجتمع"],["بيئي","بيءه"],["تجنب","تفادي","منع"]
 ];
@@ -648,7 +649,7 @@ function QuizRun({run,onDone,onExit}){
     const earned=pointResults.reduce((n,point)=>n+point.earned,0),total=pointResults.length;
     const percent=total?Math.round(earned/total*100):0,correct=percent>=70;
     ans.current[idx]={correct,given:cur.text.trim()||"بدون إجابة",earned,total,scorePct:percent,pointResults,unscored:!total,timedOut:!!timedOut};
-    setExpectedGrade({percent,points:pointResults});
+    setExpectedGrade({percent,total,earned,points:pointResults});
     setExpectedSession(session=>({earned:session.earned+earned,total:session.total+total,streak:correct?session.streak+1:0,questions:session.questions+1}));
     setCur(c=>({...c,stage:"review",revealed:true,timedOut:!!timedOut}));
   };
