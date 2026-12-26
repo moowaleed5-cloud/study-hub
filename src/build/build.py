@@ -131,7 +131,7 @@ assert s.count(mat_anchor) == 1
 s = s.replace(mat_anchor, '})]}),nbMat(L,xl),(()=>{const d=Sl("lec-sections",{})[L.id]||[]')
 
 # 5. new screens
-hdr = 'x.key!=="reader"&&i.jsx(hy,{onSearch:pc,dark:Z,toggleTheme:kt,onDownload:()=>nbDownloadCurrentPage(x,L,g)}),'
+hdr = 'x.key!=="reader"&&i.jsx(hy,{onSearch:pc,dark:Z,toggleTheme:kt,onDownload:x.key==="subject"||x.key==="questions"?()=>nbDownloadCurrentPage(x,L,g):null}),'
 assert s.count(hdr) == 1
 sheets_screen = (
     'x.key==="sheets"&&L&&(()=>{const d=rl.filter(q=>q.subject===L.id);'
