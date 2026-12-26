@@ -59,7 +59,7 @@ function nbOfflineSyncFields(source,copy){
   });
 }
 function nbOfflineCleanClone(clone){
-  clone.querySelectorAll(".topbar,.dock-bottom,.reader-tools,.reader-colors,.ai-sheet,[data-testid='download-current-page'],[data-testid='download-current-sheet'],script,iframe,object,embed,video,audio,source,track,link,style,meta[http-equiv]").forEach(function(node){node.remove()});
+  clone.querySelectorAll(".topbar,.dock-bottom,.reader-tools,.reader-colors,.ai-sheet,.nb-back,[data-testid='download-current-page'],[data-testid='download-current-sheet'],script,iframe,object,embed,video,audio,source,track,link,style,meta[http-equiv]").forEach(function(node){node.remove()});
   clone.querySelectorAll("form").forEach(function(form){["action","method","target","enctype"].forEach(function(attr){form.removeAttribute(attr)})});
   clone.querySelectorAll("a[href]").forEach(function(anchor){const href=anchor.getAttribute("href")||"";if(!href.startsWith("#")&&!href.startsWith("data:"))anchor.removeAttribute("href");anchor.removeAttribute("target");anchor.removeAttribute("download")});
   clone.querySelectorAll("[srcset],[sizes],[poster]").forEach(function(node){node.removeAttribute("srcset");node.removeAttribute("sizes");node.removeAttribute("poster")});
