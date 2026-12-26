@@ -220,3 +220,5 @@ html.dark .nb-download-tip{background:linear-gradient(135deg,#17333a,#1a2d32);bo
 .expected-grade-actions{display:grid;gap:8px;margin:12px 0}
 .expected-grade-actions>.button{width:100%}
 .expected-grade-actions .practice-reference{margin:0}
+.quiz-skip{width:100%;min-height:44px;margin:8px 0 12px}
+.source-choice.disabled{cursor:not-allowed;opacity:.68}.source-choice.disabled:hover{border-color:hsl(var(--border));background:hsl(var(--card));transform:none}

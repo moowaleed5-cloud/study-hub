@@ -291,7 +291,7 @@ helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=F
 helpers += "\n" + open(os.path.join(BUILD, "offline-export.js"), encoding="utf-8").read() + "\n"
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
-s = s[:yy_pos] + helpers + s[yy_pos:]
+s = s[:yy_pos] + helpers + "\n((subjects, schedule) => subjects.sort((a, b) => {\n  const aStart = Date.parse(schedule[a.id]?.start || \"\");\n  const bStart = Date.parse(schedule[b.id]?.start || \"\");\n  if (Number.isFinite(aStart) && Number.isFinite(bStart)) return aStart - bStart;\n  if (Number.isFinite(aStart)) return -1;\n  if (Number.isFinite(bStart)) return 1;\n  return 0;\n}))(Ye, NB_EXAM_SCHEDULE);\n" + s[yy_pos:]
 
 # 6. styles
 css = open(os.path.join(BUILD, "extra.css"), encoding="utf-8").read()
