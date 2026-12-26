@@ -101,6 +101,21 @@ function nbMatCard(L,nav,key,title,sub){
   },key);
 }
 
+function NbSubjectCountdown(props){
+  const [now,setNow]=_l.useState(function(){return Date.now()});
+  const schedule=(typeof NB_EXAM_SCHEDULE==="object"&&NB_EXAM_SCHEDULE[props.subjectId])||null;
+  _l.useEffect(function(){
+    if(!schedule)return;
+    const timer=window.setInterval(function(){setNow(Date.now())},60000);
+    return function(){window.clearInterval(timer)};
+  },[props.subjectId,schedule&&schedule.start,schedule&&schedule.end]);
+  if(!schedule)return null;
+  const start=Date.parse(schedule.start),end=Date.parse(schedule.end);
+  if(!Number.isFinite(start)||!Number.isFinite(end))return null;
+  const text=now>=end?"تم الامتحان":now>=start?"الامتحان الآن":"باقي "+ul(Math.ceil((start-now)/3600000))+" ساعة";
+  return i.jsx("span",{className:"nb-exam nb-subject-countdown",style:{"--subject-color":props.color||"#34595f","--subject-bg":props.bg||"#f4f6f7"},children:text});
+}
+
 function nbMat(L,nav){
   const r=NB_RES[L.id]||{};
   const qn=(r.questions||[]).length;

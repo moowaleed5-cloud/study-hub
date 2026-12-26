@@ -3,10 +3,55 @@
 Run:  python3 src/build/build.py
 """
 import re, os, sys, hashlib
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHEETS = os.path.join(ROOT, "src", "sheets")
 BUILD = os.path.join(ROOT, "src", "build")
+
+# Derive timer timestamps from the exam schedule data used by the subject cards.
+# Missing dates/times stay absent; the UI renders no countdown for those subjects.
+def exam_schedule_starts():
+    source_path = os.path.join(ROOT, "data", "subjects.ts")
+    source = open(source_path, encoding="utf-8").read()
+    slug_to_id = {"accounting": "acc", "ethics": "eth", "macro": "mac", "investment": "inv", "insurance": "ins"}
+    weekdays = {"الأحد": 6, "الاثنين": 0, "الإثنين": 0, "الثلاثاء": 1, "الأربعاء": 2, "الخميس": 3, "الجمعة": 4, "السبت": 5}
+    digit_map = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+    starts = {}
+    slugs = list(re.finditer(r'slug\s*:\s*"([^"]+)"', source))
+    for index, match in enumerate(slugs):
+        slug = match.group(1)
+        subject_id = slug_to_id.get(slug)
+        if not subject_id:
+            continue
+        end = slugs[index + 1].start() if index + 1 < len(slugs) else len(source)
+        block = source[match.end():end]
+        date_match = re.search(r'examDate\s*:\s*"(\d{4}-\d{2}-\d{2})"', block)
+        label_match = re.search(r'exam\s*:\s*"([^"]+)"', block)
+        if not date_match or not label_match:
+            continue
+        label = label_match.group(1)
+        date_value = date_match.group(1)
+        time_label = label.rsplit("·", 1)[-1].translate(digit_map)
+        time_match = re.search(r"(\d{1,2})\s*[–-]\s*(\d{1,2})", time_label)
+        if not time_match:
+            continue
+        try:
+            day = datetime.strptime(date_value, "%Y-%m-%d").date()
+            start_hour, end_hour = map(int, time_match.groups())
+            if not (0 <= start_hour < end_hour <= 23):
+                continue
+            weekday_match = re.match(r"\s*(الأحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)", label)
+            if weekday_match and day.weekday() != weekdays[weekday_match.group(1)]:
+                continue
+            zone = ZoneInfo("Africa/Cairo")
+            start = datetime(day.year, day.month, day.day, start_hour, tzinfo=zone)
+            finish = datetime(day.year, day.month, day.day, end_hour, tzinfo=zone)
+            starts[subject_id] = {"start": start.isoformat(timespec="seconds"), "end": finish.isoformat(timespec="seconds")}
+        except (ValueError, KeyError):
+            continue
+    return starts
 
 src = os.path.join(ROOT, "src", "app", "nibras.html")
 s = open(src, encoding="utf-8").read()
@@ -238,7 +283,11 @@ for rel, version in pdf_versions.items():
             preview_version = hashlib.sha256(f.read()).hexdigest()[:12]
         asset_previews[rel] = "./previews/" + version + ".webp?v=" + preview_version
 asset_versions = {"sheets": sheet_versions, "pdfs": pdf_versions, "pdfjs": pdfjs_versions, "previews": asset_previews}
-helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
+exam_schedule = exam_schedule_starts()
+known_subject_ids = {"acc", "eth", "mac", "inv", "ins"}
+missing_schedule = sorted(known_subject_ids - set(exam_schedule))
+print("exam schedule entries:", len(exam_schedule), "| missing:", missing_schedule)
+helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\nconst NB_EXAM_SCHEDULE=" + json.dumps(exam_schedule, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
 s = s[:yy_pos] + helpers + s[yy_pos:]
