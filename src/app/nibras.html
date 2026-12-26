@@ -114,14 +114,14 @@ const QZ_TYPES=[
 {id:"practical",name:"اختياري عملي",desc:"أسئلة الاختيار العملية من الشيتات",badge:"∑  أ  ب"},
 {id:"tf",name:"صح وخطأ",desc:"عبارات تحكم عليها بصح أو خطأ",badge:"✓  ✗"},
 {id:"essay",name:"مقالي",desc:"أسئلة مقالية للتدريب والتقييم الذاتي",badge:"✎"},
+{id:"expected",name:"الأسئلة المتوقعة",desc:"تدريب على الأسئلة المتوقعة للمادة",badge:"؟"},
 {id:"exercise",name:"تمارين",desc:"مسائل بإجاباتها وأجزائها من الشيت",badge:"∑"},
-{id:"mixed",name:"متنوع",desc:"اختيارات وصح/غلط ومقالي وتمارين",badge:"✦"}];
+{id:"mixed",name:"متنوع",desc:"اختيارات وصح/غلط ومقالي وتمارين، مع الأسئلة المتوقعة عند توفرها",badge:"✦"}];
 const QZ_MIXABLE=QZ_TYPES.filter(t=>t.id!=="mixed");
 const QZ_SOURCES=[
 {id:"all",name:"كل المحتوى",desc:"التعريفات والشرح والنقاط وعبارات صح وخطأ"},
 {id:"core",name:"التعريفات والنقاط المهمة",desc:"المربعات المميزة في المحاضرات فقط"},
 {id:"highlights",name:"التظليل المحفوظ",desc:"العبارات التي ظللتها بنفسك"},
-{id:"expected",name:"الأسئلة المتوقعة",desc:"أسئلة المادة المتوقعة للتدريب عليها"},
 ];
 
 function qzExtract(lec){
@@ -235,6 +235,7 @@ const qzPromptFor=f=>{
   return m[f.kind]||`ما المقصود بـ «${f.q}»؟`;
 };
 const qzApp=(f,t)=>{
+  if(f.practiceSource==="expected")return t==="expected";
   if(f.practiceType)return t===f.practiceType;
   const q=f.sourceQuestion;
   if(q){
@@ -353,7 +354,7 @@ function QuizHub({subjectId,onBack}){
   const cur=fullTree.find(s=>s.id===subj);
   const tree=[cur];
   const allFacts=cur.lectures.flatMap(l=>l.facts);
-  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});const savedTimer=Number(c.timer||0);const timer=[0,30,60,120].includes(savedTimer)||Number.isInteger(savedTimer/60)&&savedTimer>=60&&savedTimer<=3600?savedTimer:0;return{type:"mixed",mix:["mcq","practical","tf"],source:"all",count:10,all:false,order:"random",feedback:"instant",...c,timer,type:"mixed",mix:["mcq","practical","tf"],source:c.source==="mistakes"?"all":c.source||"all"}});
+  const [cfg,setCfg]=_l.useState(()=>{const c=Sl("lec-qcfg",{});const savedTimer=Number(c.timer||0);const timer=[0,30,60,120].includes(savedTimer)||Number.isInteger(savedTimer/60)&&savedTimer>=60&&savedTimer<=3600?savedTimer:0;return{type:"mixed",mix:["mcq","practical","tf"],source:"all",count:10,all:false,order:"random",feedback:"instant",...c,timer,type:"mixed",mix:["mcq","practical","tf"],source:c.source==="mistakes"||c.source==="expected"?"all":c.source||"all"}});
   const [sel,setSel]=_l.useState(()=>new Set(secIds(cur)));
   const [timerText,setTimerText]=_l.useState(()=>{const v=Number(Sl("lec-qcfg",{}).timer||0);return Number.isInteger(v/60)&&v>=60&&v<=3600&&!([30,60,120].includes(v))?String(v/60):""});
   const openFor=s=>s.lectures.length<=3?new Set(s.lectures.map(l=>l.id)):new Set();
@@ -368,7 +369,10 @@ function QuizHub({subjectId,onBack}){
     const esc=value=>String(value).replace(/[&<>]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]));
     return{key:`expected:${cur.id}:${index+1}`,question,kind:"سؤال متوقع",context:`الأسئلة المتوقعة · ${cur.name}`,practiceType:"essay",practiceSource:"expected",native:{practice:true},keys,answerHtml:keys.length?`<ul>${keys.map(point=>`<li>${esc(point)}</li>`).join("")}</ul>`:"",hasAnswer:keys.length>0,missingAnswerText:"مفيش إجابة مرجعية للسؤال ده لسه."};
   }).filter(item=>item.question);
-  _l.useEffect(()=>{if(cfg.source==="expected"&&!expectedPool.length)setCfg(c=>({...c,source:"all",type:"mixed",mix:["mcq","practical","tf"]}))},[subj,cfg.source,expectedPool.length]);
+  _l.useEffect(()=>{
+    if(cfg.type==="expected"&&!expectedPool.length)setCfg(c=>({...c,type:"mixed",source:"all",mix:["mcq","practical","tf"]}));
+    else if(cfg.type==="mixed"&&!expectedPool.length&&cfg.mix.includes("expected"))setCfg(c=>({...c,mix:c.mix.filter(t=>t!=="expected")}));
+  },[subj,cfg.type,expectedPool.length]);
   const setCustomTimer=value=>{setTimerText(value);const n=Number(value);set({timer:value.trim()!==""&&Number.isInteger(n)&&n>=1&&n<=60?n*60:0})};
   const setPresetTimer=value=>{setTimerText("");set({timer:value})};
   const hl=Sl("lec-hl",{});
@@ -376,8 +380,7 @@ function QuizHub({subjectId,onBack}){
   const selLecs=new Set(selFacts.map(f=>f.lectureId));
   cur.lectures.forEach(l=>{if(sel.has(l.id)||l.sections.some(x=>sel.has(x.id)))selLecs.add(l.id)});
   const hlFacts=[...selLecs].flatMap(id=>{const l=rl.find(x=>x.id===id);return(hl[id]||[]).map((a,k)=>({key:`${id}#hl-${k}`,q:l?l.title:"محاضرة",a,kind:"تظليل",lectureId:id,lectureTitle:l?l.title:"",sectionId:`${id}@hl`,sectionTitle:"تظليل"}))});
-  const pools={all:selFacts,core:selFacts.filter(f=>f.core),highlights:hlFacts,expected:expectedPool};
-  const sourceOptions=QZ_SOURCES.map(source=>source.id==="expected"&&!expectedPool.length?{...source,disabled:true,reason:"لا توجد أسئلة متوقعة لهذه المادة"}:{...source,disabled:false});
+  const pools={all:selFacts,core:selFacts.filter(f=>f.core),highlights:hlFacts};
   const factPool=pools[cfg.source]||[];
   const essayCount=essaySource.filter(q=>q.subjectId===cur.id&&selLecs.has(q.lectureId)).length;
   const exerciseCount=exerciseSource.filter(q=>q.subjectId===cur.id&&selLecs.has(q.lectureId)).length;
@@ -385,10 +388,12 @@ function QuizHub({subjectId,onBack}){
     ...essaySource.filter(q=>q.subjectId===cur.id&&selLecs.has(q.lectureId)).map(q=>({...q,key:`practice:${q.id}`,kind:"مقالي",context:`${q.lectureTitle} · مقالي`,practiceType:"essay",native:{practice:true},answerText:qzTxt(new DOMParser().parseFromString(q.answerHtml||"","text/html").body)})),
     ...exerciseSource.filter(q=>q.subjectId===cur.id&&selLecs.has(q.lectureId)).map(q=>({...q,key:`practice:${q.id}`,kind:"تمارين",context:`${q.lectureTitle} · تمارين`,practiceType:"exercise",native:{practice:true},answerText:qzTxt(new DOMParser().parseFromString(q.answerHtml||"","text/html").body)}))
   ]:[];
-  const pool=[...factPool,...practicePool];
-  const countForType=t=>pool.filter(f=>qzApp(f,t)).length;
-  const typeCountText=t=>t.id==="mcq"?`${ul(cur.mcqTheoretical)} نظري · ${ul(cur.mcqTheoreticalReady)} بإجابة معروفة`:t.id==="practical"?`${ul(cur.mcqPractical)} عملي · ${ul(cur.mcqPracticalReady)} بإجابة معروفة`:t.id==="tf"?`${ul(countForType("tf"))} جاهز للتصحيح`:t.id==="essay"?`${ul(countForType("essay"))} سؤال مقالي ${cfg.source==="expected"?"متوقع":"من الشيتات"}`:t.id==="exercise"?`${ul(countForType("exercise"))} تمرين من الشيتات`:`${ul(cur.mcqTotal)} اختياري · ${ul(cur.tfReady)} صح وغلط · ${ul(essayCount)} مقالي · ${ul(exerciseCount)} تمارين`;
-  const T=cfg.source==="expected"?["essay"]:cfg.type==="mixed"?(cfg.mix.length?cfg.mix:["mcq"]):[cfg.type];
+  const mixTypes=QZ_MIXABLE.filter(t=>t.id!=="expected"||expectedPool.length>0);
+  const includeExpected=cfg.type==="expected"||(cfg.type==="mixed"&&cfg.mix.includes("expected"));
+  const pool=[...factPool,...practicePool,...(includeExpected?expectedPool:[])];
+  const countForType=t=>t==="expected"?expectedPool.length:pool.filter(f=>qzApp(f,t)).length;
+  const typeCountText=t=>t.id==="mcq"?`${ul(cur.mcqTheoretical)} نظري · ${ul(cur.mcqTheoreticalReady)} بإجابة معروفة`:t.id==="practical"?`${ul(cur.mcqPractical)} عملي · ${ul(cur.mcqPracticalReady)} بإجابة معروفة`:t.id==="tf"?`${ul(countForType("tf"))} جاهز للتصحيح`:t.id==="expected"?(expectedPool.length?`${ul(expectedPool.length)} سؤال متوقع`:"لا توجد أسئلة متوقعة لهذه المادة"):t.id==="essay"?`${ul(countForType("essay"))} سؤال مقالي من الشيتات`:t.id==="exercise"?`${ul(countForType("exercise"))} تمرين من الشيتات`:`${ul(cur.mcqTotal)} اختياري · ${ul(cur.tfReady)} صح وغلط · ${ul(essayCount)} مقالي · ${ul(exerciseCount)} تمارين`;
+  const T=cfg.type==="mixed"?(cfg.mix.length?cfg.mix:["mcq"]):[cfg.type];
   const max=T.reduce((n,t)=>n+pool.filter(f=>qzApp(f,t)).length,0);
   const minCount=Math.min(max,Math.max(1,T.filter(t=>pool.some(f=>qzApp(f,t))).length));
   const eff=max?(cfg.all?max:Math.min(max,Math.max(minCount,cfg.count||minCount))):0;
@@ -396,7 +401,7 @@ function QuizHub({subjectId,onBack}){
   const toggle=ids=>setSel(p=>{const n=new Set(p);const all=ids.every(x=>n.has(x));ids.forEach(x=>all?n.delete(x):n.add(x));return n});
   const toggleOpen=id=>setOpen(p=>{const n=new Set(p);n.has(id)?n.delete(id):n.add(id);return n});
   const allIds=secIds(cur);
-  const pickSubject=id=>{const s=fullTree.find(x=>x.id===id);if(!s||s.id===subj)return;setSubj(id);setSel(new Set(secIds(s)));setOpen(openFor(s));if(cfg.source==="expected"&&!(NB_RES[id]?.questions||[]).length)set({source:"all",type:"mixed",mix:["mcq","practical","tf"]})};
+  const pickSubject=id=>{const s=fullTree.find(x=>x.id===id);if(!s||s.id===subj)return;setSubj(id);setSel(new Set(secIds(s)));setOpen(openFor(s));if(!(NB_RES[id]?.questions||[]).length){if(cfg.type==="expected")set({source:"all",type:"mixed",mix:["mcq","practical","tf"]});else if(cfg.type==="mixed"&&cfg.mix.includes("expected"))set({mix:cfg.mix.filter(t=>t!=="expected")})}};
   const start=()=>{
     if(!eff)return;
     const qs=qzBuild(pool,T,eff,cfg.order,allFacts);
@@ -427,10 +432,10 @@ function QuizHub({subjectId,onBack}){
   const step=(n,title,sub,body)=>qh("div",{className:"setup-block"},
     qh("div",{className:"setup-title"},qh("span",{className:"setup-step"},ul(n)),qh("div",null,qh("h2",null,title),qh("p",null,sub))),body);
   const seg=(val,opts,on)=>qh("div",{className:"qz-seg",role:"radiogroup"},opts.map(([v,l])=>qh("button",{key:String(v),type:"button",role:"radio","aria-checked":val===v,className:val===v?"on":"",onClick:()=>on(v)},l)));
-  const emptyMsg=cfg.source==="expected"?["لا توجد أسئلة متوقعة","لا توجد أسئلة متوقعة متاحة لهذه المادة."]:cfg.source==="highlights"?["لا يوجد تظليل محفوظ","ظلّل جملًا من الشيتات أولًا، أو اختر مصدرًا آخر."]:sel.size===0?["لم تحدد أي قسم","اختر مادة أو شيت أو أقسامًا من الخطوة الثانية."]:["لا يوجد محتوى لهذا النوع","جرّب نوعًا آخر أو أضف أقسامًا أكثر."];
+  const emptyMsg=cfg.type==="expected"?["لا توجد أسئلة متوقعة","لا توجد أسئلة متوقعة متاحة لهذه المادة."]:cfg.source==="highlights"?["لا يوجد تظليل محفوظ","ظلّل جملًا من الشيتات أولًا، أو اختر مصدرًا آخر."]:sel.size===0?["لم تحدد أي قسم","اختر مادة أو شيت أو أقسامًا من الخطوة الثانية."]:["لا يوجد محتوى لهذا النوع","جرّب نوعًا آخر أو أضف أقسامًا أكثر."];
   return qh("div",{className:"quiz-setup"},
     qh("button",{className:"button button-soft",onClick:onBack},qh(Ja,{size:16})," ",subjectId?"العودة للمادة":"العودة للمذاكرة"),
-    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},cfg.source==="expected"?"اختبار من الأسئلة المتوقعة":"اختبار من الشيتات"),qh("h1",null,"إعداد الاختبار"),qh("p",null,"اختر المادة والأقسام ونوع الاختبار وعدد الأسئلة.")),
+    qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},cfg.type==="expected"?"اختبار من الأسئلة المتوقعة":"اختبار من الشيتات"),qh("h1",null,"إعداد الاختبار"),qh("p",null,"اختر المادة والأقسام ونوع الاختبار وعدد الأسئلة.")),
     step(1,"المادة","كل اختبار يخص مادة واحدة فقط، ولا تختلط الأسئلة بين المواد.",
       qh("div",{className:"select-subjects",role:"radiogroup"},fullTree.map(s=>{
         const ids=secIds(s),on=s.id===subj,count=s.lectures.reduce((n,l)=>n+l.facts.length,0),empty=count===0&&!(NB_RES[s.id]?.questions||[]).length;
@@ -459,15 +464,15 @@ function QuizHub({subjectId,onBack}){
           }))))),
     step(3,"نوع الاختبار","اختر طريقة الأسئلة.",
       qh(_l.Fragment,null,
-        qh("div",{className:"qz-types",role:"radiogroup"},QZ_TYPES.map(t=>qh("button",{key:t.id,type:"button",role:"radio","aria-checked":cfg.type===t.id,className:`qz-type${cfg.type===t.id?" on":""}`,disabled:t.id!=="mixed"&&!countForType(t.id),onClick:()=>set({type:t.id})},
+        qh("div",{className:"qz-types",role:"radiogroup"},QZ_TYPES.map(t=>qh("button",{key:t.id,type:"button",role:"radio","aria-checked":cfg.type===t.id,className:`qz-type${cfg.type===t.id?" on":""}`,disabled:t.id!=="mixed"&&!countForType(t.id),onClick:()=>set({type:t.id,...(t.id==="expected"?{source:"all"}:{})})},
           qh("span",{className:"qz-badge"},t.badge),qh("b",null,t.name),qh("small",null,`${t.desc} · ${typeCountText(t)}`)))),
         cfg.type==="mixed"&&qh("div",{className:"qz-mix"},qh("p",{className:"setup-note",style:{margin:"0 0 9px"}},"الأنواع المشمولة في الاختبار المتنوع:"),
-          qh("div",{className:"kind-filter"},QZ_MIXABLE.map(t=>qh("label",{key:t.id,className:"check-pill"},
+          qh("div",{className:"kind-filter"},mixTypes.map(t=>qh("label",{key:t.id,className:"check-pill"},
             qh("input",{type:"checkbox",checked:cfg.mix.includes(t.id),onChange:()=>{const m=cfg.mix.includes(t.id)?cfg.mix.filter(x=>x!==t.id):[...cfg.mix,t.id];set({mix:m})}}),qh("span",null,t.name))))))),
     step(4,"مصدر الأسئلة","من أين تُؤخذ المعلومات؟",
-      qh("div",{className:"source-choices",role:"radiogroup"},sourceOptions.map(s=>qh("label",{key:s.id,className:`source-choice${cfg.source===s.id?" chosen":""}${s.disabled?" disabled":""}`,"aria-disabled":!!s.disabled,"data-testid":`source-${s.id}`},
-        qh("input",{type:"radio",name:"qz-source",checked:cfg.source===s.id,disabled:!!s.disabled,onChange:()=>{if(!s.disabled)set({source:s.id,type:s.id==="expected"?"essay":cfg.type})}}),qh("span",{className:"choice-check"}),
-        qh("span",null,qh("b",null,s.name),qh("small",null,s.disabled?`${s.desc} · ${s.reason}`:`${s.desc} · ${ul(pools[s.id].length)} عنصر`)))))),
+      qh("div",{className:"source-choices",role:"radiogroup"},QZ_SOURCES.map(s=>qh("label",{key:s.id,className:`source-choice${cfg.source===s.id?" chosen":""}`,"data-testid":`source-${s.id}`},
+        qh("input",{type:"radio",name:"qz-source",checked:cfg.source===s.id,onChange:()=>set({source:s.id})}),qh("span",{className:"choice-check"}),
+        qh("span",null,qh("b",null,s.name),qh("small",null,`${s.desc} · ${ul(pools[s.id].length)} عنصر`)))))),
     step(5,"عدد الأسئلة والإعدادات","اضبط الجولة كما تريد.",
       qh(_l.Fragment,null,
         qh("div",{className:"count-control"},
@@ -481,7 +486,7 @@ function QuizHub({subjectId,onBack}){
           qh("div",{className:"qz-row"},qh("span",null,"ترتيب الأسئلة"),seg(cfg.order,[["random","عشوائي"],["lecture","حسب المحاضرة"]],v=>set({order:v}))),
 
           cfg.type!=="flash"&&qh("div",{className:"qz-row"},qh("span",null,"مؤقّت لكل سؤال"),qh("div",{className:"qz-timer-controls"},seg(timerText?"custom":cfg.timer,[[0,"بدون"],[30,"٣٠ ث"],[60,"٦٠ ث"],[120,"دقيقتان"]],setPresetTimer),qh("div",{className:"qz-timer-custom"},qh("input",{id:"qz-timer-custom",type:"number",min:1,max:60,step:1,inputMode:"numeric",dir:"ltr",className:"qz-timer-input",value:timerText,placeholder:"دقائق",title:"من دقيقة إلى ٦٠ دقيقة","aria-label":"مدة مخصصة بالدقائق، من ١ إلى ٦٠",onChange:e=>setCustomTimer(e.target.value)}),qh("span",{className:"qz-timer-unit"},"دقيقة"))))),
-        !max&&qh("div",{className:"setup-empty"},qh(Qe,{title:cfg.source==="expected"?"لا توجد أسئلة متوقعة":"لا يوجد محتوى لهذا النوع",text:cfg.source==="expected"?"لا توجد أسئلة متوقعة متاحة لهذه المادة.":emptyMsg[1],icon:qh(yc,{size:24})})),
+        !max&&qh("div",{className:"setup-empty"},qh(Qe,{title:cfg.type==="expected"?"لا توجد أسئلة متوقعة":"لا يوجد محتوى لهذا النوع",text:cfg.type==="expected"?"لا توجد أسئلة متوقعة متاحة لهذه المادة.":emptyMsg[1],icon:qh(yc,{size:24})})),
         max>0&&max<4&&qh("p",{className:"single-pool-note"},qh(hc,{size:16})," المتاح قليل؛ قد تتكرر بعض الأسئلة بأنواع مختلفة، وتُكمَّل الاختيارات من محتوى المواد الأخرى عند الحاجة."))),
     qh("div",{className:"setup-footer"},qh("span",null,`${ul(eff)} سؤال · ${T.map(t=>QZ_TYPES.find(x=>x.id===t).name).join(" + ")}`),
       qh("button",{className:"button button-primary",disabled:!eff,onClick:start},qh(yc,{size:17})," ابدأ الاختبار ",qh(Be,{size:16}))));
