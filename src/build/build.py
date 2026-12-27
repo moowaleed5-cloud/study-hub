@@ -298,10 +298,29 @@ css = open(os.path.join(BUILD, "extra.css"), encoding="utf-8").read()
 assert s.count("</head>") == 1
 s = s.replace("</head>", "<style>\n" + css + "</style>\n</head>")
 
+# 7. Check the current site build on every online page open. The check is kept
+# out of downloaded offline exports, which are self-contained HTML documents.
+cache_refresh = open(os.path.join(BUILD, "cache-refresh.js"), encoding="utf-8").read()
+assert s.count("</head>") == 1
+s = s.replace("</head>", "<script>\n" + cache_refresh + "\n</script>\n</head>")
+
 out_dir = os.path.join(ROOT, "site")
 os.makedirs(out_dir, exist_ok=True)
 open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(s)
 print("written", len(s), "chars")
+
+# A content-derived version works with static hosting: rebuilds change it
+# whenever any deployed HTML page changes, without a server-side build hook.
+version_digest = hashlib.sha256()
+for name in sorted(name for name in os.listdir(out_dir) if name.endswith(".html")):
+    path = os.path.join(out_dir, name)
+    version_digest.update(name.encode("utf-8") + b"\\0")
+    with open(path, "rb") as page_file:
+        version_digest.update(page_file.read())
+site_version = version_digest.hexdigest()[:12]
+with open(os.path.join(out_dir, "version.json"), "w", encoding="utf-8") as version_file:
+    json.dump({"version": site_version}, version_file, separators=(",", ":"))
+print("site version", site_version)
 
 st = s.find('<script type="module">') + len('<script type="module">')
 en = s.find('</script>', st)
