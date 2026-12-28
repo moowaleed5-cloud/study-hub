@@ -1840,8 +1840,12 @@ html.dark .nb-video-dl{background:#173b45;border-color:#2c5560;color:#cdeaf4}
 html.dark .nb-video-dl:hover{background:#1d4753}
 /* كارت الشيتات المستخرجة المميز في صفحة المادة */
 .nb-mat-hi{grid-column:1 / -1;background:linear-gradient(135deg,var(--subject-color,#3f8f9c),#22505a);border-color:transparent;color:#fff;box-shadow:0 12px 26px #164b5530}
-.nb-mat-hi .nb-mat-ic{background:#ffffff2e;color:#fff;box-shadow:none}
-.nb-mat-hi .nb-mat-t small{opacity:.85}
+.nb-mat.nb-mat-hi .nb-mat-ic{background:#ffffff33;color:#fff;box-shadow:none}
+.nb-mat.nb-mat-hi .nb-mat-ic svg{color:#fff}
+.nb-mat.nb-mat-hi .nb-mat-t b{color:#fff}
+.nb-mat.nb-mat-hi .nb-mat-t small{color:#fff;opacity:.9}
+html.dark .nb-mat.nb-mat-hi .nb-mat-t b{color:#fff}
+html.dark .nb-mat.nb-mat-hi .nb-mat-t small{color:#fff;opacity:.9}
 .nb-mat-hi:hover{filter:brightness(1.05)}
 .nb-mat-hi::after{content:"الأهم";margin-inline-start:auto;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:#ffffff2e;color:#fff;flex:0 0 auto}
 @keyframes nb-video-open{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
