@@ -282,6 +282,13 @@ for rel, version in pdf_versions.items():
         with open(path, "rb") as f:
             preview_version = hashlib.sha256(f.read()).hexdigest()[:12]
         asset_previews[rel] = "./previews/" + version + ".webp?v=" + preview_version
+# deterministic order: top-level files first, then each folder's files, all
+# sorted by path, so the generated map no longer depends on os.walk order
+def nb_asset_order(items):
+    return dict(sorted(items, key=lambda kv: (kv[0].count("/"), kv[0])))
+pdf_versions = nb_asset_order(pdf_versions.items())
+pdfjs_versions = nb_asset_order(pdfjs_versions.items())
+asset_previews = nb_asset_order(asset_previews.items())
 asset_versions = {"sheets": sheet_versions, "pdfs": pdf_versions, "pdfjs": pdfjs_versions, "previews": asset_previews}
 exam_schedule = exam_schedule_starts()
 known_subject_ids = {"acc", "eth", "mac", "inv", "ins"}
@@ -303,6 +310,11 @@ s = s.replace("</head>", "<style>\n" + css + "</style>\n</head>")
 cache_refresh = open(os.path.join(BUILD, "cache-refresh.js"), encoding="utf-8").read()
 assert s.count("</head>") == 1
 s = s.replace("</head>", "<script>\n" + cache_refresh + "\n</script>\n</head>")
+
+# 8. video dock injector: an in-flow player under exercises / essay items
+video_injector = open(os.path.join(BUILD, "video-injector.html"), encoding="utf-8").read()
+i_body = s.rindex("</body>")
+s = s[:i_body] + video_injector + s[i_body:]
 
 out_dir = os.path.join(ROOT, "site")
 os.makedirs(out_dir, exist_ok=True)

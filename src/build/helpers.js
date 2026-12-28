@@ -89,7 +89,7 @@ function nbIc(kind){
 function nbMatCard(L,nav,key,title,sub){
   return i.jsxs("button",{
     type:"button",
-    className:"nb-mat",
+    className:"nb-mat"+(key==="sheets"?" nb-mat-hi":""),
     "data-testid":"mat-"+key,
     onClick:function(){nav({key:key==="questions"?"questions":key==="sheets"?"sheets":key==="exams"?"exams":"pdf",id:L.id,doc:key})},
     children:[
@@ -124,10 +124,10 @@ function nbMat(L,nav){
   const r=NB_RES[L.id]||{};
   const qn=(r.questions||[]).length;
   return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
+    nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
-    nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"),
   ]});
 }
@@ -153,6 +153,7 @@ function NbPdfViewer(props){
   const host=_l.useRef(null);
   const [st,setSt]=_l.useState({status:"loading",pages:0,page:1,err:""});
   const [previewReady,setPreviewReady]=_l.useState(false);
+  const [started,setStarted]=_l.useState(false);
   _l.useEffect(function(){
     let dead=false, doc=null, loadingTask=null, io=null, onScroll=null;
     const hostEl=host.current;
@@ -171,6 +172,17 @@ function NbPdfViewer(props){
       box.appendChild(previewImg);
       hostEl.innerHTML="";
       hostEl.appendChild(box);
+    }
+    if(!started){
+      if(hostEl){
+        const gate=document.createElement("button");
+        gate.type="button";
+        gate.className="nb-pdf-gate";
+        gate.textContent="افتح الملف واعرض كل الصفحات";
+        gate.addEventListener("click",function(){ setStarted(true); });
+        hostEl.insertBefore(gate,hostEl.firstChild);
+      }
+      return function(){ dead=true; };
     }
     (async function(){
       try{
@@ -231,10 +243,10 @@ function NbPdfViewer(props){
       }catch(e){ if(!dead) setSt({status:"error",pages:0,page:1,err:String((e&&e.message)||e)}); }
     })();
     return function(){ dead=true; if(io)io.disconnect(); if(onScroll&&hostEl)hostEl.removeEventListener("scroll",onScroll); if(loadingTask)loadingTask.destroy().catch(function(){}); else if(doc)doc.destroy().catch(function(){}); };
-  },[props.src]);
-  const msg=st.status==="loading"&&!previewReady?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
+  },[props.src,started]);
+  const msg=!started?null:st.status==="loading"&&!previewReady?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
     :st.status==="error"?i.jsx("div",{className:"nb-pdf-msg",children:"تعذر عرض الملف هنا. استخدم زر «افتح الملف في المتصفح»."}):null;
-  const previewNote=st.status==="loading"&&previewReady?i.jsx("div",{className:"nb-pdf-ready-note","aria-live":"polite",children:"الصفحة الأولى ظاهرة، جاري تجهيز باقي الصفحات…"}):null;
+  const previewNote=started&&st.status==="loading"&&previewReady?i.jsx("div",{className:"nb-pdf-ready-note","aria-live":"polite",children:"الصفحة الأولى ظاهرة، جاري تجهيز باقي الصفحات…"}):null;
   return i.jsxs("div",{className:"nb-pdf-wrap",children:[
     i.jsx("div",{className:"nb-pdf-stage",ref:host}),
     previewNote,

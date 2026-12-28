@@ -25,3 +25,8 @@ src/build/build.py --force` overwrites anyway.
 
 `src/sheets/*.json` was resynced from the deployed `site/sheets/*.json` on the
 same date, so rebuilding no longer restores older sheet content.
+
+`src/build/video-injector.html` is injected before `</body>`; it is the in-flow
+player that sits under exercise / essay items. The generated asset map
+(`NB_ASSET_VERSIONS`) is emitted in a deterministic order (top-level files
+first, then each folder, sorted by path) so rebuilds stay stable.

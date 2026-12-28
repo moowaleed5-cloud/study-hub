@@ -1,0 +1,581 @@
+<!-- ===== فيديوهات حل التمارين =====
+     لإضافة فيديو جديد: حط الملف في مجلد videos/ وزوّد سطر في videos/videos.json
+     المفتاح (key) = id التمرين في صفحة الشيتات، مثال: acc-ex-1
+-->
+<script>
+(function () {
+  "use strict";
+
+  var MAP_URL = "./videos/videos.json";
+  var INTRO_KEY = "studyhub:video-intro:shown:v1";
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+  var CSS = `
+.nb-video{margin:14px 0 2px;direction:rtl}
+.nb-video-teaser{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #cfe6ea;border-radius:18px;background:linear-gradient(135deg,#eef9fb,#f8fdfe);color:#12454f;font:inherit;text-align:start;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.nb-video-teaser:hover{transform:translateY(-1px);box-shadow:0 9px 22px #164b5522;border-color:#a8d5dd}
+.nb-video-teaser:active{transform:translateY(0)}
+.nb-video-teaser:focus-visible{outline:2px solid #48a0ad;outline-offset:2px}
+.nb-video-play{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;flex:0 0 auto;box-shadow:0 6px 14px #48a0ad55}
+.nb-video-play svg{width:15px;height:15px;margin-inline-start:2px;display:block}
+.nb-video-play::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #48a0ad66;animation:nb-video-pulse 2.6s ease-out infinite}
+@keyframes nb-video-pulse{0%{transform:scale(.88);opacity:.85}70%{transform:scale(1.28);opacity:0}100%{transform:scale(1.28);opacity:0}}
+.nb-video-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.nb-video-text b{font-size:14.5px;font-weight:700;line-height:1.5}
+.nb-video-text small{font-size:12px;opacity:.72;line-height:1.55;overflow-wrap:anywhere}
+.nb-video-hint{display:block;margin-top:1px;font-size:11px;line-height:1.5;opacity:.72;overflow-wrap:anywhere}
+.nb-video-pinned .nb-video-hint{font-size:11.5px;color:#bfe9f2;opacity:.95}
+html.dark .nb-video-pinned .nb-video-hint{color:#a6d9e4}
+.nb-video-badge{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:#ff3c00;color:#fff;flex:0 0 auto;letter-spacing:0;box-shadow:0 3px 8px #ff3c0040}
+.nb-video-chev{flex:0 0 auto;opacity:.5;transition:transform .25s ease}
+.nb-video.is-open .nb-video-chev{transform:rotate(180deg)}
+.nb-video-frame{margin-top:9px;border-radius:18px;overflow:hidden;border:1px solid #cfe6ea;background:#0a1a1e;box-shadow:0 12px 28px #164b5526;animation:nb-video-open .3s ease}
+.nb-video-frame[hidden]{display:none}
+.nb-video-frame video{display:block;width:100%;max-height:72vh;background:#000}
+.nb-video-note{margin:7px 2px 0;font-size:11.5px;opacity:.6}
+.nb-note{margin:8px 0 0;font-size:12px;line-height:1.7;color:#8a6d3b;background:#fff7e6;border:1px dashed #e7d9b5;border-radius:10px;padding:7px 10px}
+.nb-tag{display:inline-block;margin-inline-start:8px;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef4f6;color:#3c6470;vertical-align:middle}
+.nb-warn{color:#a4441f;font-weight:700}
+html.dark .nb-tag{background:#1d3941;color:#bfe0e8}
+html.dark .nb-note{background:#2a2317;border-color:#5a4a2a;color:#e8d9b5}
+html.dark .nb-warn{color:#ffb08a}
+.nb-video-row td{padding:0 0 10px}
+.nb-video-row:hover{background:none}
+.nb-video-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.nb-video-foot[hidden]{display:none}
+.nb-video-dl{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid #cfe6ea;border-radius:12px;background:#fff;color:#2f5b66;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s ease,transform .18s ease,color .18s ease}
+.nb-video-dl:hover{background:#f2fafb;transform:translateY(-1px)}
+.nb-video-dl:active{transform:translateY(0)}
+.nb-video-dl[disabled]{opacity:.65;cursor:default;transform:none}
+.nb-video-dl svg{width:15px;height:15px;display:block;flex:0 0 auto}
+html.dark .nb-video-dl{background:#173b45;border-color:#2c5560;color:#cdeaf4}
+html.dark .nb-video-dl:hover{background:#1d4753}
+/* كارت الشيتات المستخرجة المميز في صفحة المادة */
+.nb-mat-hi{grid-column:1 / -1;background:linear-gradient(135deg,var(--subject-color,#3f8f9c),#22505a);border-color:transparent;color:#fff;box-shadow:0 12px 26px #164b5530}
+.nb-mat.nb-mat-hi .nb-mat-ic{background:#ffffff33;color:#fff;box-shadow:none}
+.nb-mat.nb-mat-hi .nb-mat-ic svg{color:#fff}
+.nb-mat.nb-mat-hi .nb-mat-t b{color:#fff}
+.nb-mat.nb-mat-hi .nb-mat-t small{color:#fff;opacity:.9}
+/* الوضع الليلي: كروت المواد كانت فاتحة والنص فاتح فمش بيبان */
+html.dark .nb-mat{background:#17282e;border-color:#ffffff1a}
+html.dark .nb-mat .nb-mat-ic{background:#ffffff14;color:#cfe9ee;box-shadow:none}
+html.dark .nb-mat.nb-mat-hi{background:linear-gradient(135deg,var(--subject-color,#3f8f9c),#1b4551);border-color:transparent}
+html.dark .nb-mat.nb-mat-hi .nb-mat-ic{background:#ffffff33;color:#fff}
+html.dark .nb-mat.nb-mat-hi .nb-mat-t b{color:#fff}
+html.dark .nb-mat.nb-mat-hi .nb-mat-t small{color:#fff;opacity:.9}
+.nb-mat-hi:hover{filter:brightness(1.05)}
+.nb-mat-hi::after{content:"الأهم";margin-inline-start:auto;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:#ffffff2e;color:#fff;flex:0 0 auto}
+@keyframes nb-video-open{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+html.dark .nb-video-teaser{background:linear-gradient(135deg,#13323a,#173a44);border-color:#2c5560;color:#d9f2f6}
+html.dark .nb-video-teaser:hover{border-color:#3d7280;box-shadow:0 9px 22px #0006}
+html.dark .nb-video-frame{border-color:#2c5560;box-shadow:0 12px 28px #0007}
+
+/* كارت تعريفي بيتعرض مرة واحدة لكل جهاز */
+.nb-video-intro{position:fixed;z-index:1200;inset-inline:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:404px;margin-inline:auto;box-sizing:border-box;padding:15px 16px 14px;border:1px solid #bfe3ea;border-radius:22px;background:linear-gradient(160deg,#ffffff,#f0fbfd 58%,#e2f5f8);color:#0f3d47;box-shadow:0 20px 48px #12454f33,0 1px 0 #ffffff inset;direction:rtl;text-align:start;opacity:0;transform:translateY(18px) scale(.97);transition:opacity .34s cubic-bezier(.32,.72,0,1),transform .34s cubic-bezier(.32,.72,0,1);overflow:hidden}
+.nb-video-intro::before{content:"";position:absolute;inset-inline:24px;top:0;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#48a0ad,#8ad6df,#ff3c00)}
+.nb-video-intro.is-visible{opacity:1;transform:translateY(0) scale(1)}
+.nb-video-intro.is-hiding{opacity:0;transform:translateY(10px) scale(.98)}
+.nb-video-intro-head{display:flex;align-items:center;gap:10px;margin:2px 0 7px}
+.nb-video-intro-icon{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;flex:0 0 auto;box-shadow:0 7px 16px #48a0ad4d}
+.nb-video-intro-icon svg{width:15px;height:15px;margin-inline-start:2px;display:block}
+.nb-video-intro-icon::after{content:"";position:absolute;inset:-5px;border-radius:16px;border:2px solid #48a0ad55;animation:nb-video-pulse 2.6s ease-out infinite}
+.nb-video-intro b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.nb-video-intro p{margin:0 0 12px;font-size:12.8px;line-height:1.7;opacity:.78}
+.nb-video-intro-actions{display:flex;gap:8px}
+.nb-video-intro-go{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 8px 18px #2f7f8c4d;transition:transform .18s ease,box-shadow .18s ease}
+.nb-video-intro-go svg{width:14px;height:14px;display:block}
+.nb-video-intro-go:hover{transform:translateY(-1px);box-shadow:0 11px 22px #2f7f8c59}
+.nb-video-intro-go:active{transform:translateY(0)}
+.nb-video-intro-close{flex:0 0 auto;min-height:42px;padding:0 16px;border:1px solid #cfe6ea;border-radius:14px;background:#fff;color:#54737c;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .18s ease,color .18s ease}
+.nb-video-intro-close:hover{background:#f2fafb;color:#2f5b66}
+html.dark .nb-video-intro{background:linear-gradient(160deg,#12313a,#153b45 60%,#124049);border-color:#2c5560;color:#dcf4f8;box-shadow:0 20px 48px #0008}
+html.dark .nb-video-intro-close{background:#173b45;border-color:#2c5560;color:#c8e6ec}
+html.dark .nb-video-intro-close:hover{background:#1d4753}
+@media (prefers-reduced-motion: reduce){.nb-video-play::after,.nb-video-intro-icon::after{animation:none}.nb-video-frame{animation:none}.nb-video-chev{transition:none}.nb-video-intro{transition:opacity .2s linear}}
+.nb-video-pinned{margin:0 -10px 24px;padding:16px 18px 14px;border:1px solid #2f8b9b66;border-radius:26px;background:linear-gradient(135deg,#0e3b44 0%,#175d6b 55%,#2f8b9b 100%);box-shadow:0 18px 44px #0e3b4459,inset 0 0 0 3px #7fdbe81f}
+
+.nb-video-pinned>.nb-video-teaser{background:transparent;border:0;padding:0;color:#fff;flex-wrap:wrap;row-gap:10px;align-items:center}
+.nb-video-pinned .nb-video-text{flex:1 1 100%;order:1;min-width:0}
+.nb-video-pinned .nb-video-play{order:2}
+.nb-video-pinned .nb-video-badge{order:3}
+.nb-video-pinned .nb-video-tag{order:4}
+.nb-video-pinned .nb-video-chev{order:5;margin-inline-start:auto}
+.nb-video-pinned>.nb-video-teaser:hover{box-shadow:none;transform:none;opacity:.95}
+.nb-video-pinned .nb-video-play{width:46px;height:46px;background:linear-gradient(135deg,#b7eef7,#4fb3c7);color:#0e3b44;box-shadow:0 8px 20px #0e3b4466}
+.nb-video-pinned .nb-video-play::after{border-color:#7fdbe899}
+.nb-video-pinned .nb-video-text b{font-size:17.5px;line-height:1.55;color:#fff}
+.nb-video-pinned .nb-video-text small{font-size:12.5px;color:#d8f4fa;opacity:1}
+.nb-video-pinned .nb-video-chev{color:#b7eef7;opacity:.95}
+.nb-video-pinned .nb-video-frame{margin-top:12px;border-radius:18px;overflow:hidden}
+.nb-video-pinned .nb-video-dl{background:#ffffff1f;border-color:#ffffff3d;color:#fff}
+.nb-video-icon{display:inline-block;margin-inline-end:6px;font-size:17px;vertical-align:-1px}
+.nb-video-tag{font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#d6f4fa;color:#0e3b44;flex:0 0 auto;box-shadow:0 3px 10px #0e3b4433}
+html.dark .nb-video-pinned{background:linear-gradient(135deg,#0a2b33 0%,#10414c 55%,#175562 100%);border-color:#7fdbe84d;box-shadow:0 18px 44px #00000073,inset 0 0 0 3px #7fdbe81f}
+@media (max-width:520px){.nb-video-pinned{margin:0 0 20px;padding:13px 14px 11px;border-radius:20px}.nb-video-pinned .nb-video-text b{font-size:15.5px}.nb-video-pinned .nb-video-badge,.nb-video-pinned .nb-video-tag{font-size:9.5px;padding:3px 7px}.nb-video-pinned .nb-video-play{width:40px;height:40px}}
+`;
+
+  function ar(value) {
+    return String(value).replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+
+  function duration(seconds) {
+    if (!seconds || !isFinite(seconds)) return "";
+    var total = Math.round(Number(seconds));
+    var minutes = Math.floor(total / 60);
+    var rest = total % 60;
+    return ar(minutes) + ":" + ar(("0" + rest).slice(-2));
+  }
+
+  function addStyle() {
+    if (document.getElementById("nb-video-style")) return;
+    var style = document.createElement("style");
+    style.id = "nb-video-style";
+    style.textContent = CSS;
+    document.head.appendChild(style);
+  }
+
+  var MAP = null;
+  var PINNED = {};
+  var BASE = "./videos/";
+  var pending = null;
+
+  function loadMap() {
+    if (pending) return pending;
+    function attempt(tries) {
+      return fetch(MAP_URL, { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("video map " + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          if (data && typeof data.base === "string" && data.base) {
+            BASE = data.base;
+          }
+          if (BASE.slice(-1) !== "/") BASE += "/";
+          MAP = (data && data.items) || {};
+          PINNED = (data && data.pinned) || {};
+          return MAP;
+        })
+        .catch(function () {
+          if (tries > 0) {
+            return new Promise(function (resolve) {
+              window.setTimeout(resolve, 700);
+            }).then(function () {
+              return attempt(tries - 1);
+            });
+          }
+          MAP = {};
+          PINNED = {};
+          pending = null;
+          return MAP;
+        });
+    }
+    pending = attempt(2);
+    return pending;
+  }
+
+  function svgIcon(pathData, opts) {
+    opts = opts || {};
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    if (opts.fill) {
+      svg.setAttribute("fill", "currentColor");
+    } else {
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", opts.width || "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+    }
+    if (opts.size) {
+      svg.setAttribute("width", String(opts.size));
+      svg.setAttribute("height", String(opts.size));
+    }
+    if (opts.className) svg.setAttribute("class", opts.className);
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", pathData);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function playIcon(size) {
+    return svgIcon("M8 5.14v13.72L19 12z", { fill: true, size: size });
+  }
+
+  function chevIcon() {
+    return svgIcon("M6 9l6 6 6-6", { className: "nb-video-chev", size: 16 });
+  }
+
+  function buildCard(id, item) {
+    var wrap = document.createElement("div");
+    wrap.className = "nb-video";
+    wrap.setAttribute("data-nb-video", id);
+
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "nb-video-teaser";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "nb-video-frame-" + id);
+
+    var circle = document.createElement("span");
+    circle.className = "nb-video-play";
+    circle.appendChild(playIcon());
+
+    var text = document.createElement("span");
+    text.className = "nb-video-text";
+    var title = document.createElement("b");
+    title.textContent = item.title || "فيديو الحل";
+    if (item.icon) {
+      var iconEl = document.createElement("span");
+      iconEl.className = "nb-video-icon";
+      iconEl.setAttribute("aria-hidden", "true");
+      iconEl.textContent = item.icon;
+      title.insertBefore(iconEl, title.firstChild);
+    }
+    var meta = document.createElement("small");
+    var bits = [];
+    if (item.label) bits.push(item.label);
+    var length = duration(item.duration);
+    if (length) bits.push(length);
+    meta.textContent = bits.join(" · ");
+    text.appendChild(title);
+    if (bits.length) text.appendChild(meta);
+    if (item.hint) {
+      var hint = document.createElement("span");
+      hint.className = "nb-video-hint";
+      hint.textContent = item.hint;
+      text.appendChild(hint);
+    }
+
+    var badge = document.createElement("span");
+    badge.className = "nb-video-badge";
+    badge.textContent = item.badge || "فيديو";
+
+    button.appendChild(circle);
+    button.appendChild(text);
+    button.appendChild(badge);
+    if (item.tag) {
+      var tag = document.createElement("span");
+      tag.className = "nb-video-tag";
+      tag.textContent = item.tag;
+      button.appendChild(tag);
+    }
+    button.appendChild(chevIcon());
+
+    var frame = document.createElement("div");
+    frame.className = "nb-video-frame";
+    frame.id = "nb-video-frame-" + id;
+    frame.hidden = true;
+
+    var video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.setAttribute("controlsList", "nodownload");
+    video.src = BASE + item.file;
+    frame.appendChild(video);
+
+    var foot = document.createElement("div");
+    foot.className = "nb-video-foot";
+    foot.hidden = true;
+    var dl = document.createElement("button");
+    dl.type = "button";
+    dl.className = "nb-video-dl";
+    dl.appendChild(svgIcon("M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16", { size: 15 }));
+    var dlLabel = document.createElement("span");
+    dlLabel.textContent = "تنزيل الفيديو";
+    dl.appendChild(dlLabel);
+    dl.addEventListener("click", function () {
+      downloadVideo(item.file, dl, dlLabel);
+    });
+    foot.appendChild(dl);
+
+    button.addEventListener("click", function () {
+      var open = wrap.classList.toggle("is-open");
+      frame.hidden = !open;
+      foot.hidden = !open;
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        hideIntro();
+        closeOtherCards(wrap);
+        var attempt = video.play();
+        if (attempt && typeof attempt.catch === "function") attempt.catch(function () {});
+      } else {
+        video.pause();
+      }
+    });
+
+    wrap.appendChild(button);
+    wrap.appendChild(frame);
+    wrap.appendChild(foot);
+
+    if (item.note) {
+      var note = document.createElement("p");
+      note.className = "nb-video-note";
+      note.textContent = item.note;
+      wrap.appendChild(note);
+    }
+
+    return wrap;
+  }
+
+  function closeOtherCards(current) {
+    var openCards = document.querySelectorAll(".nb-video.is-open");
+    for (var i = 0; i < openCards.length; i++) {
+      var card = openCards[i];
+      if (card === current) continue;
+      card.classList.remove("is-open");
+      var frame = card.querySelector(".nb-video-frame");
+      if (frame) frame.hidden = true;
+      var foot = card.querySelector(".nb-video-foot");
+      if (foot) foot.hidden = true;
+      var teaser = card.querySelector(".nb-video-teaser");
+      if (teaser) teaser.setAttribute("aria-expanded", "false");
+      var player = card.querySelector("video");
+      if (player) { try { player.pause(); } catch (e) {} }
+    }
+  }
+
+  function downloadVideo(file, button, label) {
+    if (button.disabled) return;
+    var url = BASE + file;
+    button.disabled = true;
+    label.textContent = "بينزل…";
+    fetch(url)
+      .then(function (response) {
+        if (!response.ok) throw new Error("http " + response.status);
+        return response.blob();
+      })
+      .then(function (blob) {
+        var objectUrl = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = file;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 4000);
+        label.textContent = "اتنزّل";
+        window.setTimeout(function () {
+          button.disabled = false;
+          label.textContent = "تنزيل الفيديو";
+        }, 2800);
+      })
+      .catch(function () {
+        label.textContent = "مقدرناش ننزّل";
+        button.disabled = false;
+        window.setTimeout(function () { label.textContent = "تنزيل الفيديو"; }, 3000);
+      });
+  }
+
+  var introState = "idle";
+
+  function introSeen() {
+    try { return !!localStorage.getItem(INTRO_KEY); } catch (e) { return true; }
+  }
+
+  function markIntroSeen() {
+    try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
+  }
+
+  function firstCard() {
+    return document.querySelector(".nb-video");
+  }
+
+  function openFirstCard() {
+    var card = firstCard();
+    if (!card) return;
+    try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { card.scrollIntoView(); }
+    var teaser = card.querySelector(".nb-video-teaser");
+    if (teaser && !card.classList.contains("is-open")) {
+      window.setTimeout(function () { teaser.click(); }, 480);
+    }
+  }
+
+  function hideIntro() {
+    var card = document.querySelector(".nb-video-intro");
+    if (!card) return;
+    card.classList.remove("is-visible");
+    card.classList.add("is-hiding");
+    window.setTimeout(function () { card.remove(); }, 340);
+  }
+
+  function showIntro() {
+    if (introState === "done") return;
+    if (document.querySelector(".nb-video-intro")) return;
+    if (!firstCard()) return;
+    introState = "done";
+
+    var card = document.createElement("div");
+    card.className = "nb-video-intro";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", "فيديوهات حل التمارين");
+
+    var head = document.createElement("div");
+    head.className = "nb-video-intro-head";
+    var icon = document.createElement("span");
+    icon.className = "nb-video-intro-icon";
+    icon.appendChild(playIcon(15));
+    var title = document.createElement("b");
+    title.textContent = "بقى فيه فيديو حل لكل مسألة";
+    head.appendChild(icon);
+    head.appendChild(title);
+
+    var body = document.createElement("p");
+    body.textContent = "كل تمرين في الصفحة دي تحته فيديو شرح خطوة بخطوة — دوس على الشريط اللي تحت التمرين والفيديو يفتح في مكانه.";
+
+    var actions = document.createElement("div");
+    actions.className = "nb-video-intro-actions";
+
+    var go = document.createElement("button");
+    go.type = "button";
+    go.className = "nb-video-intro-go";
+    go.appendChild(playIcon(13));
+    go.appendChild(document.createTextNode("شوف الفيديو"));
+    go.addEventListener("click", function () {
+      hideIntro();
+      openFirstCard();
+    });
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "nb-video-intro-close";
+    close.textContent = "إغلاق";
+    close.addEventListener("click", hideIntro);
+
+    actions.appendChild(go);
+    actions.appendChild(close);
+
+    card.appendChild(head);
+    card.appendChild(body);
+    card.appendChild(actions);
+    document.body.appendChild(card);
+    requestAnimationFrame(function () { card.classList.add("is-visible"); });
+
+    window.setTimeout(function () {
+      var el = document.querySelector(".nb-video-intro");
+      if (!el || !el.classList.contains("is-visible")) return;
+      hideIntro();
+    }, 16000);
+  }
+
+  function scheduleIntro() {
+    if (introState !== "idle") return;
+    if (introSeen()) { introState = "done"; return; }
+    introState = "pending";
+    markIntroSeen();
+    window.setTimeout(function () {
+      introState = "idle";
+      showIntro();
+    }, 650);
+  }
+
+  var TARGETS = [".essay[id]", "ol.mcq > li[id]", "table.tf-table tbody tr[id]"];
+
+  function mountCard(node, id, item) {
+    var card = buildCard(id, item);
+    node.setAttribute("data-nb-video-host", id);
+    if (node.tagName === "TR") {
+      var row = document.createElement("tr");
+      row.className = "nb-video-row";
+      var cell = document.createElement("td");
+      cell.colSpan = 2;
+      cell.appendChild(card);
+      row.appendChild(cell);
+      node.parentNode.insertBefore(row, node.nextSibling);
+    } else {
+      node.appendChild(card);
+    }
+  }
+
+  function scanPinned() {
+    var rule = PINNED && PINNED.exercises;
+    if (!rule || !rule.file) return;
+    var bodies = document.querySelectorAll("[data-lecture-body]");
+    for (var i = 0; i < bodies.length; i++) {
+      var body = bodies[i];
+      if (body.querySelectorAll('.essay[data-kind="exercise"][id^="acc-ex-"]').length < 3) continue;
+      if (body.querySelector(".nb-video-pinned")) continue;
+      var card = buildCard("pinned-exercises", rule);
+      card.className = "nb-video nb-video-pinned";
+      body.setAttribute("data-nb-pinned", "exercises");
+      body.insertBefore(card, body.firstChild);
+    }
+  }
+
+  function scan() {
+    scanPinned();
+    if (!MAP) return;
+    var bodies = document.querySelectorAll("[data-lecture-body]");
+    var added = 0;
+    for (var i = 0; i < bodies.length; i++) {
+      for (var k = 0; k < TARGETS.length; k++) {
+        var nodes = bodies[i].querySelectorAll(TARGETS[k]);
+        for (var j = 0; j < nodes.length; j++) {
+          var node = nodes[j];
+          var id = node.id;
+          var item = MAP[id];
+          if (!item || !item.file) continue;
+          if (node.querySelector(".nb-video")) continue;
+          mountCard(node, id, item);
+          added++;
+        }
+      }
+    }
+    if (added) scheduleIntro();
+  }
+
+  function deepLink() {
+    var m = /[?&#]sheet=([A-Za-z0-9_-]+)/.exec(location.search + location.hash);
+    if (!m) return;
+    var id = m[1];
+    var subject = id.split("-")[0];
+    var steps = [
+      '[data-testid="nav-subjects"]',
+      '[data-testid="subject-' + subject + '"]',
+      '[data-testid="mat-sheets"]',
+      '[data-testid="lecture-' + id + '"]'
+    ];
+    var i = 0, tries = 0;
+    var timer = window.setInterval(function () {
+      tries++;
+      if (i >= steps.length || tries > 90) { window.clearInterval(timer); return; }
+      var el = document.querySelector(steps[i]);
+      if (!el) return;
+      el.click();
+      i++;
+    }, 350);
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    window.setTimeout(function () {
+      scheduled = false;
+      scan();
+    }, 120);
+  }
+
+  function start() {
+    addStyle();
+    window.NB_VIDEO_READY = loadMap();
+    window.NB_VIDEO_READY.then(function () {
+      window.NB_VIDEO_MAP = MAP;
+      window.NB_VIDEO_BASE = BASE;
+      scan();
+      var observer = new MutationObserver(schedule);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("popstate", schedule);
+      deepLink();
+      window.setTimeout(scan, 800);
+      window.setTimeout(scan, 2200);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();
+</script>
+
