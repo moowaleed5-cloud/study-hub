@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -126,6 +126,20 @@
       "title": "فيديو شرح السؤال",
       "label": "سؤال ٨٥ — إجمالي حقوق المساهمين",
       "duration": 108.55,
+      "badge": "جديد"
+    },
+    "acc-mcq-19": {
+      "file": "acc-mcq-19.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ١٩ — الاستثمارات طويلة الأجل",
+      "duration": 110.2,
+      "badge": "جديد"
+    },
+    "acc-mcq-43": {
+      "file": "acc-mcq-43.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ٤٣ — الأصول المتداولة",
+      "duration": 94.85,
       "badge": "جديد"
     }
   }
