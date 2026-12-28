@@ -1797,5 +1797,273 @@ function yy(){const[x,O]=_l.useState({key:"home"}),[H,b]=_l.useState(0),[Z,W]=_l
   else show();
 })();
 </script>
+<!-- ===== فيديوهات حل التمارين =====
+     لإضافة فيديو جديد: حط الملف في مجلد videos/ وزوّد سطر في videos/videos.json
+     المفتاح (key) = id التمرين في صفحة الشيتات، مثال: acc-ex-1
+-->
+<script>
+(function () {
+  "use strict";
+
+  var MAP_URL = "./videos/videos.json";
+  var TIP_KEY = "studyhub:video-tip:shown:v1";
+  var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+  var CSS = `
+.nb-video{margin:14px 0 2px;direction:rtl}
+.nb-video-teaser{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #cfe6ea;border-radius:18px;background:linear-gradient(135deg,#eef9fb,#f8fdfe);color:#12454f;font:inherit;text-align:start;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.nb-video-teaser:hover{transform:translateY(-1px);box-shadow:0 9px 22px #164b5522;border-color:#a8d5dd}
+.nb-video-teaser:active{transform:translateY(0)}
+.nb-video-teaser:focus-visible{outline:2px solid #48a0ad;outline-offset:2px}
+.nb-video-play{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;flex:0 0 auto;box-shadow:0 6px 14px #48a0ad55}
+.nb-video-play svg{width:15px;height:15px;margin-inline-start:2px;display:block}
+.nb-video-play::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #48a0ad66;animation:nb-video-pulse 2.6s ease-out infinite}
+@keyframes nb-video-pulse{0%{transform:scale(.88);opacity:.85}70%{transform:scale(1.28);opacity:0}100%{transform:scale(1.28);opacity:0}}
+.nb-video-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.nb-video-text b{font-size:14.5px;font-weight:700;line-height:1.5}
+.nb-video-text small{font-size:12px;opacity:.72;line-height:1.55;overflow-wrap:anywhere}
+.nb-video-badge{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:#ff3c00;color:#fff;flex:0 0 auto;letter-spacing:0;box-shadow:0 3px 8px #ff3c0040}
+.nb-video-chev{flex:0 0 auto;opacity:.5;transition:transform .25s ease}
+.nb-video.is-open .nb-video-chev{transform:rotate(180deg)}
+.nb-video-frame{margin-top:9px;border-radius:18px;overflow:hidden;border:1px solid #cfe6ea;background:#0a1a1e;box-shadow:0 12px 28px #164b5526;animation:nb-video-open .3s ease}
+.nb-video-frame[hidden]{display:none}
+.nb-video-frame video{display:block;width:100%;max-height:72vh;background:#000}
+.nb-video-note{margin:7px 2px 0;font-size:11.5px;opacity:.6}
+@keyframes nb-video-open{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+html.dark .nb-video-teaser{background:linear-gradient(135deg,#13323a,#173a44);border-color:#2c5560;color:#d9f2f6}
+html.dark .nb-video-teaser:hover{border-color:#3d7280;box-shadow:0 9px 22px #0006}
+html.dark .nb-video-frame{border-color:#2c5560;box-shadow:0 12px 28px #0007}
+.nb-video-tip{position:fixed;z-index:1100;inset-inline:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:420px;margin-inline:auto;padding:13px 17px;border:1px solid #f3cdb9;border-radius:18px;background:linear-gradient(135deg,#fff1e9,#fff8f4);color:#7a3216;box-shadow:0 10px 28px #7a321626;font-size:14px;font-weight:700;line-height:1.65;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .28s ease,transform .28s ease;pointer-events:none}
+.nb-video-tip.is-visible{opacity:1;transform:translateY(0)}
+.nb-video-tip.is-hiding{opacity:0;transform:translateY(5px)}
+html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);border-color:#5d3a28;color:#ffd9c4;box-shadow:0 10px 28px #0005}
+@media (prefers-reduced-motion: reduce){.nb-video-play::after{animation:none}.nb-video-frame{animation:none}.nb-video-chev{transition:none}}
+`;
+
+  function ar(value) {
+    return String(value).replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+
+  function duration(seconds) {
+    if (!seconds || !isFinite(seconds)) return "";
+    var total = Math.round(Number(seconds));
+    var minutes = Math.floor(total / 60);
+    var rest = total % 60;
+    return ar(minutes) + ":" + ar(("0" + rest).slice(-2));
+  }
+
+  function addStyle() {
+    if (document.getElementById("nb-video-style")) return;
+    var style = document.createElement("style");
+    style.id = "nb-video-style";
+    style.textContent = CSS;
+    document.head.appendChild(style);
+  }
+
+  var MAP = null;
+  var pending = null;
+
+  function loadMap() {
+    if (pending) return pending;
+    pending = fetch(MAP_URL, { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("video map " + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        MAP = (data && data.items) || {};
+        return MAP;
+      })
+      .catch(function () {
+        MAP = {};
+        return MAP;
+      });
+    return pending;
+  }
+
+  function playIcon() {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M8 5.14v13.72L19 12z");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function chevIcon() {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "nb-video-chev");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M6 9l6 6 6-6");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function buildCard(id, item) {
+    var wrap = document.createElement("div");
+    wrap.className = "nb-video";
+    wrap.setAttribute("data-nb-video", id);
+
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "nb-video-teaser";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "nb-video-frame-" + id);
+
+    var circle = document.createElement("span");
+    circle.className = "nb-video-play";
+    circle.appendChild(playIcon());
+
+    var text = document.createElement("span");
+    text.className = "nb-video-text";
+    var title = document.createElement("b");
+    title.textContent = item.title || "فيديو الحل";
+    var meta = document.createElement("small");
+    var bits = [];
+    if (item.label) bits.push(item.label);
+    var length = duration(item.duration);
+    if (length) bits.push(length);
+    meta.textContent = bits.join(" · ");
+    text.appendChild(title);
+    if (bits.length) text.appendChild(meta);
+
+    var badge = document.createElement("span");
+    badge.className = "nb-video-badge";
+    badge.textContent = item.badge || "فيديو";
+
+    button.appendChild(circle);
+    button.appendChild(text);
+    button.appendChild(badge);
+    button.appendChild(chevIcon());
+
+    var frame = document.createElement("div");
+    frame.className = "nb-video-frame";
+    frame.id = "nb-video-frame-" + id;
+    frame.hidden = true;
+
+    var video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.setAttribute("controlsList", "nodownload");
+    video.src = "./videos/" + item.file;
+    frame.appendChild(video);
+
+    button.addEventListener("click", function () {
+      var open = wrap.classList.toggle("is-open");
+      frame.hidden = !open;
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        hideTip();
+        var attempt = video.play();
+        if (attempt && typeof attempt.catch === "function") attempt.catch(function () {});
+      } else {
+        video.pause();
+      }
+    });
+
+    wrap.appendChild(button);
+    wrap.appendChild(frame);
+
+    if (item.note) {
+      var note = document.createElement("p");
+      note.className = "nb-video-note";
+      note.textContent = item.note;
+      wrap.appendChild(note);
+    }
+
+    return wrap;
+  }
+
+  var tipShown = false;
+  function maybeShowTip() {
+    if (tipShown) return;
+    var seen = null;
+    try { seen = localStorage.getItem(TIP_KEY); } catch (e) { seen = "1"; }
+    if (seen) return;
+    tipShown = true;
+    try { localStorage.setItem(TIP_KEY, "1"); } catch (e) {}
+    window.setTimeout(function () {
+      if (!document.querySelector(".nb-video")) return;
+      var tip = document.createElement("aside");
+      tip.className = "nb-video-tip";
+      tip.setAttribute("role", "status");
+      tip.setAttribute("aria-live", "polite");
+      tip.textContent = "بقى فيه فيديو شرح للتمارين — دوس على الشريط اللي تحت التمرين وشوف الحل خطوة بخطوة.";
+      document.body.appendChild(tip);
+      requestAnimationFrame(function () { tip.classList.add("is-visible"); });
+      window.setTimeout(function () {
+        tip.classList.remove("is-visible");
+        tip.classList.add("is-hiding");
+        window.setTimeout(function () { tip.remove(); }, 350);
+      }, 7000);
+    }, 900);
+  }
+
+  function hideTip() {
+    var tip = document.querySelector(".nb-video-tip");
+    if (!tip) return;
+    tip.classList.remove("is-visible");
+    tip.classList.add("is-hiding");
+    window.setTimeout(function () { tip.remove(); }, 350);
+  }
+
+  function scan() {
+    if (!MAP) return;
+    var bodies = document.querySelectorAll("[data-lecture-body]");
+    var added = 0;
+    for (var i = 0; i < bodies.length; i++) {
+      var nodes = bodies[i].querySelectorAll(".essay[id]");
+      for (var j = 0; j < nodes.length; j++) {
+        var node = nodes[j];
+        var id = node.id;
+        var item = MAP[id];
+        if (!item || !item.file) continue;
+        if (node.querySelector(".nb-video")) continue;
+        node.appendChild(buildCard(id, item));
+        added++;
+      }
+    }
+    if (added) maybeShowTip();
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    window.setTimeout(function () {
+      scheduled = false;
+      scan();
+    }, 120);
+  }
+
+  function start() {
+    addStyle();
+    loadMap().then(function () {
+      scan();
+      var observer = new MutationObserver(schedule);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("popstate", schedule);
+      window.setTimeout(scan, 800);
+      window.setTimeout(scan, 2200);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();
+</script>
+
 </body>
 </html>
