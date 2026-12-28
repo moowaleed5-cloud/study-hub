@@ -1,5 +1,5 @@
 {
-  "version": "2",
+  "version": "3",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -70,6 +70,13 @@
       "label": "تمرين ١٠ — مكتب المحاسبة",
       "duration": 166.45,
       "title": "فيديو حل التمرين",
+      "badge": "جديد"
+    },
+    "acc-mcq-1": {
+      "file": "acc-mcq-1.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ١ — الإطار النظري: المستوى الأول",
+      "duration": 114.35,
       "badge": "جديد"
     }
   }
