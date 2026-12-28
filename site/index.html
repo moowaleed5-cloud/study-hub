@@ -1806,7 +1806,7 @@ function yy(){const[x,O]=_l.useState({key:"home"}),[H,b]=_l.useState(0),[Z,W]=_l
   "use strict";
 
   var MAP_URL = "./videos/videos.json";
-  var TIP_KEY = "studyhub:video-tip:shown:v1";
+  var INTRO_KEY = "studyhub:video-intro:shown:v1";
   var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 
   var CSS = `
@@ -1833,11 +1833,29 @@ function yy(){const[x,O]=_l.useState({key:"home"}),[H,b]=_l.useState(0),[Z,W]=_l
 html.dark .nb-video-teaser{background:linear-gradient(135deg,#13323a,#173a44);border-color:#2c5560;color:#d9f2f6}
 html.dark .nb-video-teaser:hover{border-color:#3d7280;box-shadow:0 9px 22px #0006}
 html.dark .nb-video-frame{border-color:#2c5560;box-shadow:0 12px 28px #0007}
-.nb-video-tip{position:fixed;z-index:1100;inset-inline:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:420px;margin-inline:auto;padding:13px 17px;border:1px solid #f3cdb9;border-radius:18px;background:linear-gradient(135deg,#fff1e9,#fff8f4);color:#7a3216;box-shadow:0 10px 28px #7a321626;font-size:14px;font-weight:700;line-height:1.65;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .28s ease,transform .28s ease;pointer-events:none}
-.nb-video-tip.is-visible{opacity:1;transform:translateY(0)}
-.nb-video-tip.is-hiding{opacity:0;transform:translateY(5px)}
-html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);border-color:#5d3a28;color:#ffd9c4;box-shadow:0 10px 28px #0005}
-@media (prefers-reduced-motion: reduce){.nb-video-play::after{animation:none}.nb-video-frame{animation:none}.nb-video-chev{transition:none}}
+
+/* كارت تعريفي بيتعرض مرة واحدة لكل جهاز */
+.nb-video-intro{position:fixed;z-index:1200;inset-inline:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:404px;margin-inline:auto;box-sizing:border-box;padding:15px 16px 14px;border:1px solid #bfe3ea;border-radius:22px;background:linear-gradient(160deg,#ffffff,#f0fbfd 58%,#e2f5f8);color:#0f3d47;box-shadow:0 20px 48px #12454f33,0 1px 0 #ffffff inset;direction:rtl;text-align:start;opacity:0;transform:translateY(18px) scale(.97);transition:opacity .34s cubic-bezier(.32,.72,0,1),transform .34s cubic-bezier(.32,.72,0,1);overflow:hidden}
+.nb-video-intro::before{content:"";position:absolute;inset-inline:24px;top:0;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#48a0ad,#8ad6df,#ff3c00)}
+.nb-video-intro.is-visible{opacity:1;transform:translateY(0) scale(1)}
+.nb-video-intro.is-hiding{opacity:0;transform:translateY(10px) scale(.98)}
+.nb-video-intro-head{display:flex;align-items:center;gap:10px;margin:2px 0 7px}
+.nb-video-intro-icon{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;flex:0 0 auto;box-shadow:0 7px 16px #48a0ad4d}
+.nb-video-intro-icon svg{width:15px;height:15px;margin-inline-start:2px;display:block}
+.nb-video-intro-icon::after{content:"";position:absolute;inset:-5px;border-radius:16px;border:2px solid #48a0ad55;animation:nb-video-pulse 2.6s ease-out infinite}
+.nb-video-intro b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.nb-video-intro p{margin:0 0 12px;font-size:12.8px;line-height:1.7;opacity:.78}
+.nb-video-intro-actions{display:flex;gap:8px}
+.nb-video-intro-go{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 8px 18px #2f7f8c4d;transition:transform .18s ease,box-shadow .18s ease}
+.nb-video-intro-go svg{width:14px;height:14px;display:block}
+.nb-video-intro-go:hover{transform:translateY(-1px);box-shadow:0 11px 22px #2f7f8c59}
+.nb-video-intro-go:active{transform:translateY(0)}
+.nb-video-intro-close{flex:0 0 auto;min-height:42px;padding:0 16px;border:1px solid #cfe6ea;border-radius:14px;background:#fff;color:#54737c;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .18s ease,color .18s ease}
+.nb-video-intro-close:hover{background:#f2fafb;color:#2f5b66}
+html.dark .nb-video-intro{background:linear-gradient(160deg,#12313a,#153b45 60%,#124049);border-color:#2c5560;color:#dcf4f8;box-shadow:0 20px 48px #0008}
+html.dark .nb-video-intro-close{background:#173b45;border-color:#2c5560;color:#c8e6ec}
+html.dark .nb-video-intro-close:hover{background:#1d4753}
+@media (prefers-reduced-motion: reduce){.nb-video-play::after,.nb-video-intro-icon::after{animation:none}.nb-video-frame{animation:none}.nb-video-chev{transition:none}.nb-video-intro{transition:opacity .2s linear}}
 `;
 
   function ar(value) {
@@ -1886,33 +1904,37 @@ html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);borde
     return pending;
   }
 
-  function playIcon() {
+  function svgIcon(pathData, opts) {
+    opts = opts || {};
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "currentColor");
     svg.setAttribute("aria-hidden", "true");
+    if (opts.fill) {
+      svg.setAttribute("fill", "currentColor");
+    } else {
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", opts.width || "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+    }
+    if (opts.size) {
+      svg.setAttribute("width", String(opts.size));
+      svg.setAttribute("height", String(opts.size));
+    }
+    if (opts.className) svg.setAttribute("class", opts.className);
     var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", "M8 5.14v13.72L19 12z");
+    path.setAttribute("d", pathData);
     svg.appendChild(path);
     return svg;
   }
 
+  function playIcon(size) {
+    return svgIcon("M8 5.14v13.72L19 12z", { fill: true, size: size });
+  }
+
   function chevIcon() {
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "2.2");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("class", "nb-video-chev");
-    svg.setAttribute("width", "16");
-    svg.setAttribute("height", "16");
-    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", "M6 9l6 6 6-6");
-    svg.appendChild(path);
-    return svg;
+    return svgIcon("M6 9l6 6 6-6", { className: "nb-video-chev", size: 16 });
   }
 
   function buildCard(id, item) {
@@ -1970,7 +1992,7 @@ html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);borde
       frame.hidden = !open;
       button.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) {
-        hideTip();
+        hideIntro();
         var attempt = video.play();
         if (attempt && typeof attempt.catch === "function") attempt.catch(function () {});
       } else {
@@ -1991,37 +2013,106 @@ html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);borde
     return wrap;
   }
 
-  var tipShown = false;
-  function maybeShowTip() {
-    if (tipShown) return;
-    var seen = null;
-    try { seen = localStorage.getItem(TIP_KEY); } catch (e) { seen = "1"; }
-    if (seen) return;
-    tipShown = true;
-    try { localStorage.setItem(TIP_KEY, "1"); } catch (e) {}
-    window.setTimeout(function () {
-      if (!document.querySelector(".nb-video")) return;
-      var tip = document.createElement("aside");
-      tip.className = "nb-video-tip";
-      tip.setAttribute("role", "status");
-      tip.setAttribute("aria-live", "polite");
-      tip.textContent = "بقى فيه فيديو شرح للتمارين — دوس على الشريط اللي تحت التمرين وشوف الحل خطوة بخطوة.";
-      document.body.appendChild(tip);
-      requestAnimationFrame(function () { tip.classList.add("is-visible"); });
-      window.setTimeout(function () {
-        tip.classList.remove("is-visible");
-        tip.classList.add("is-hiding");
-        window.setTimeout(function () { tip.remove(); }, 350);
-      }, 7000);
-    }, 900);
+  var introState = "idle";
+
+  function introSeen() {
+    try { return !!localStorage.getItem(INTRO_KEY); } catch (e) { return true; }
   }
 
-  function hideTip() {
-    var tip = document.querySelector(".nb-video-tip");
-    if (!tip) return;
-    tip.classList.remove("is-visible");
-    tip.classList.add("is-hiding");
-    window.setTimeout(function () { tip.remove(); }, 350);
+  function markIntroSeen() {
+    try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
+  }
+
+  function firstCard() {
+    return document.querySelector(".nb-video");
+  }
+
+  function openFirstCard() {
+    var card = firstCard();
+    if (!card) return;
+    try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { card.scrollIntoView(); }
+    var teaser = card.querySelector(".nb-video-teaser");
+    if (teaser && !card.classList.contains("is-open")) {
+      window.setTimeout(function () { teaser.click(); }, 480);
+    }
+  }
+
+  function hideIntro() {
+    var card = document.querySelector(".nb-video-intro");
+    if (!card) return;
+    card.classList.remove("is-visible");
+    card.classList.add("is-hiding");
+    window.setTimeout(function () { card.remove(); }, 340);
+  }
+
+  function showIntro() {
+    if (introState === "done") return;
+    if (document.querySelector(".nb-video-intro")) return;
+    if (!firstCard()) return;
+    introState = "done";
+
+    var card = document.createElement("div");
+    card.className = "nb-video-intro";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", "فيديوهات حل التمارين");
+
+    var head = document.createElement("div");
+    head.className = "nb-video-intro-head";
+    var icon = document.createElement("span");
+    icon.className = "nb-video-intro-icon";
+    icon.appendChild(playIcon(15));
+    var title = document.createElement("b");
+    title.textContent = "بقى فيه فيديو حل لكل مسألة";
+    head.appendChild(icon);
+    head.appendChild(title);
+
+    var body = document.createElement("p");
+    body.textContent = "كل تمرين في الصفحة دي تحته فيديو شرح خطوة بخطوة — دوس على الشريط اللي تحت التمرين والفيديو يفتح في مكانه.";
+
+    var actions = document.createElement("div");
+    actions.className = "nb-video-intro-actions";
+
+    var go = document.createElement("button");
+    go.type = "button";
+    go.className = "nb-video-intro-go";
+    go.appendChild(playIcon(13));
+    go.appendChild(document.createTextNode("شوف الفيديو"));
+    go.addEventListener("click", function () {
+      hideIntro();
+      openFirstCard();
+    });
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "nb-video-intro-close";
+    close.textContent = "إغلاق";
+    close.addEventListener("click", hideIntro);
+
+    actions.appendChild(go);
+    actions.appendChild(close);
+
+    card.appendChild(head);
+    card.appendChild(body);
+    card.appendChild(actions);
+    document.body.appendChild(card);
+    requestAnimationFrame(function () { card.classList.add("is-visible"); });
+
+    window.setTimeout(function () {
+      var el = document.querySelector(".nb-video-intro");
+      if (!el || !el.classList.contains("is-visible")) return;
+      hideIntro();
+    }, 16000);
+  }
+
+  function scheduleIntro() {
+    if (introState !== "idle") return;
+    if (introSeen()) { introState = "done"; return; }
+    introState = "pending";
+    markIntroSeen();
+    window.setTimeout(function () {
+      introState = "idle";
+      showIntro();
+    }, 650);
   }
 
   function scan() {
@@ -2040,7 +2131,7 @@ html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);borde
         added++;
       }
     }
-    if (added) maybeShowTip();
+    if (added) scheduleIntro();
   }
 
   var scheduled = false;
