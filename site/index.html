@@ -2301,6 +2301,28 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#1b1136 0%,#33206b 
     if (added) scheduleIntro();
   }
 
+  function deepLink() {
+    var m = /[?&#]sheet=([A-Za-z0-9_-]+)/.exec(location.search + location.hash);
+    if (!m) return;
+    var id = m[1];
+    var subject = id.split("-")[0];
+    var steps = [
+      '[data-testid="nav-subjects"]',
+      '[data-testid="subject-' + subject + '"]',
+      '[data-testid="mat-sheets"]',
+      '[data-testid="lecture-' + id + '"]'
+    ];
+    var i = 0, tries = 0;
+    var timer = window.setInterval(function () {
+      tries++;
+      if (i >= steps.length || tries > 90) { window.clearInterval(timer); return; }
+      var el = document.querySelector(steps[i]);
+      if (!el) return;
+      el.click();
+      i++;
+    }, 350);
+  }
+
   var scheduled = false;
   function schedule() {
     if (scheduled) return;
@@ -2318,6 +2340,7 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#1b1136 0%,#33206b 
       var observer = new MutationObserver(schedule);
       observer.observe(document.body, { childList: true, subtree: true });
       window.addEventListener("popstate", schedule);
+      deepLink();
       window.setTimeout(scan, 800);
       window.setTimeout(scan, 2200);
     });
