@@ -2041,6 +2041,7 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
       button.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) {
         hideIntro();
+        closeOtherCards(wrap);
         var attempt = video.play();
         if (attempt && typeof attempt.catch === "function") attempt.catch(function () {});
       } else {
@@ -2060,6 +2061,23 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
     }
 
     return wrap;
+  }
+
+  function closeOtherCards(current) {
+    var openCards = document.querySelectorAll(".nb-video.is-open");
+    for (var i = 0; i < openCards.length; i++) {
+      var card = openCards[i];
+      if (card === current) continue;
+      card.classList.remove("is-open");
+      var frame = card.querySelector(".nb-video-frame");
+      if (frame) frame.hidden = true;
+      var foot = card.querySelector(".nb-video-foot");
+      if (foot) foot.hidden = true;
+      var teaser = card.querySelector(".nb-video-teaser");
+      if (teaser) teaser.setAttribute("aria-expanded", "false");
+      var player = card.querySelector("video");
+      if (player) { try { player.pause(); } catch (e) {} }
+    }
   }
 
   function downloadVideo(file, button, label) {
