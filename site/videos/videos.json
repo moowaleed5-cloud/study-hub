@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -140,6 +140,20 @@
       "title": "فيديو شرح السؤال",
       "label": "سؤال ٤٣ — الأصول المتداولة",
       "duration": 94.85,
+      "badge": "جديد"
+    },
+    "acc-mcq-3": {
+      "file": "acc-mcq-3.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ٣ — الأهمية النسبية",
+      "duration": 102.4,
+      "badge": "جديد"
+    },
+    "acc-mcq-72": {
+      "file": "acc-mcq-72.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ٧٢ — أساس الاستحقاق",
+      "duration": 121.9,
       "badge": "جديد"
     }
   }
