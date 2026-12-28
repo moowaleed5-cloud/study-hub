@@ -1822,6 +1822,9 @@ function yy(){const[x,O]=_l.useState({key:"home"}),[H,b]=_l.useState(0),[Z,W]=_l
 .nb-video-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .nb-video-text b{font-size:14.5px;font-weight:700;line-height:1.5}
 .nb-video-text small{font-size:12px;opacity:.72;line-height:1.55;overflow-wrap:anywhere}
+.nb-video-hint{display:block;margin-top:1px;font-size:11px;line-height:1.5;opacity:.72;overflow-wrap:anywhere}
+.nb-video-pinned .nb-video-hint{font-size:11.5px;color:#bfe9f2;opacity:.95}
+html.dark .nb-video-pinned .nb-video-hint{color:#a6d9e4}
 .nb-video-badge{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:#ff3c00;color:#fff;flex:0 0 auto;letter-spacing:0;box-shadow:0 3px 8px #ff3c0040}
 .nb-video-chev{flex:0 0 auto;opacity:.5;transition:transform .25s ease}
 .nb-video.is-open .nb-video-chev{transform:rotate(180deg)}
@@ -2025,6 +2028,12 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#0a2b33 0%,#10414c 
     meta.textContent = bits.join(" · ");
     text.appendChild(title);
     if (bits.length) text.appendChild(meta);
+    if (item.hint) {
+      var hint = document.createElement("span");
+      hint.className = "nb-video-hint";
+      hint.textContent = item.hint;
+      text.appendChild(hint);
+    }
 
     var badge = document.createElement("span");
     badge.className = "nb-video-badge";
