@@ -1,5 +1,5 @@
 {
-  "version": "5",
+  "version": "6",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -105,6 +105,27 @@
       "title": "فيديو شرح السؤال",
       "label": "سؤال ١٧ — حقوق المساهمين",
       "duration": 106.0,
+      "badge": "جديد"
+    },
+    "acc-mcq-44": {
+      "file": "acc-mcq-44.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ٤٤ — الأصول غير الملموسة",
+      "duration": 99.0,
+      "badge": "جديد"
+    },
+    "acc-mcq-79": {
+      "file": "acc-mcq-79.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ٧٩ — حقوق الملكية",
+      "duration": 95.5,
+      "badge": "جديد"
+    },
+    "acc-mcq-85": {
+      "file": "acc-mcq-85.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ٨٥ — إجمالي حقوق المساهمين",
+      "duration": 108.55,
       "badge": "جديد"
     }
   }
