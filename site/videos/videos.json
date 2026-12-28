@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -154,6 +154,13 @@
       "title": "فيديو شرح السؤال",
       "label": "سؤال ٧٢ — أساس الاستحقاق",
       "duration": 121.9,
+      "badge": "جديد"
+    },
+    "acc-mcq-18": {
+      "file": "acc-mcq-18.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ١٨ — إجمالي الأصول المتداولة",
+      "duration": 128.75,
       "badge": "جديد"
     }
   }
