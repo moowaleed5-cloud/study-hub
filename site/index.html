@@ -1888,6 +1888,13 @@ html.dark .nb-video-intro{background:linear-gradient(160deg,#12313a,#153b45 60%,
 html.dark .nb-video-intro-close{background:#173b45;border-color:#2c5560;color:#c8e6ec}
 html.dark .nb-video-intro-close:hover{background:#1d4753}
 @media (prefers-reduced-motion: reduce){.nb-video-play::after,.nb-video-intro-icon::after{animation:none}.nb-video-frame{animation:none}.nb-video-chev{transition:none}.nb-video-intro{transition:opacity .2s linear}}
+.nb-video-pinned{margin:0 0 20px;padding:14px 15px 12px;border:1px solid #cfe6ea;border-radius:22px;background:linear-gradient(135deg,#f1fbfd,#ffffff);box-shadow:0 10px 26px #164b551a}
+.nb-video-pinned:not(.is-open){position:sticky;top:10px;z-index:6}
+.nb-video-pinned:not(.is-open)>.nb-video-teaser{backdrop-filter:blur(6px)}
+@media (max-width:520px){.nb-video-pinned{padding:12px 13px 10px;border-radius:18px}.nb-video-pinned:not(.is-open){top:6px}}
+.nb-video-pinned>.nb-video-teaser{background:transparent;border:0;padding:2px 0}
+.nb-video-pinned>.nb-video-teaser:hover{box-shadow:none;transform:none}
+html.dark .nb-video-pinned{background:linear-gradient(135deg,#12313a,#153b45);border-color:#2c5560;box-shadow:none}
 `;
 
   function ar(value) {
@@ -1911,6 +1918,7 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
   }
 
   var MAP = null;
+  var PINNED = {};
   var BASE = "./videos/";
   var pending = null;
 
@@ -1927,6 +1935,7 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
         }
         if (BASE.slice(-1) !== "/") BASE += "/";
         MAP = (data && data.items) || {};
+        PINNED = (data && data.pinned) || {};
         return MAP;
       })
       .catch(function () {
@@ -2232,7 +2241,24 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
     }
   }
 
+  function scanPinned() {
+    var rule = PINNED && PINNED.exercises;
+    if (!rule || !rule.file) return;
+    var bodies = document.querySelectorAll("[data-lecture-body]");
+    for (var i = 0; i < bodies.length; i++) {
+      var body = bodies[i];
+      if (body.getAttribute("data-nb-pinned") === "exercises") continue;
+      if (body.querySelectorAll('.essay[data-kind="exercise"]').length < 3) continue;
+      if (body.querySelector(".nb-video-pinned")) continue;
+      var card = buildCard("pinned-exercises", rule);
+      card.className = "nb-video nb-video-pinned";
+      body.setAttribute("data-nb-pinned", "exercises");
+      body.insertBefore(card, body.firstChild);
+    }
+  }
+
   function scan() {
+    scanPinned();
     if (!MAP) return;
     var bodies = document.querySelectorAll("[data-lecture-body]");
     var added = 0;
