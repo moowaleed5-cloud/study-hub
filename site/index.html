@@ -1276,7 +1276,7 @@ function lqExtract(lec){
     const cell=eligible.sort((a,b)=>qzTxt(b).length-qzTxt(a).length)[0]||row.querySelector(".question,.q");
     if(!cell)return;
     const clone=cell.cloneNode(true);
-    clone.querySelectorAll(".ans-cell,.markbox,.ans-w,.ans-v,.ans-src,.src").forEach(e=>e.remove());
+    clone.querySelectorAll(".ans-cell,.markbox,.ans-w,.ans-v,.ans-src,.src,.nb-tag").forEach(e=>e.remove());
     const statement=qzTxt(clone);if(!statement)return;
     const why=row.querySelector(".ans-w,.tf-why")?.textContent?.trim()||cells.find(c=>c.classList.contains("c-why"))?.textContent?.trim()||"";
     out.push({...base,key:`${lec.id}#t${qzHash(statement)}`,sourceId:row.id||"",type:"tf",prompt:"هل العبارة التالية صحيحة؟",statement,answer,explain:why,context:lec.title});
@@ -1287,7 +1287,7 @@ function lqExtract(lec){
     const mcqType=item.getAttribute("data-mcq-type")==="practical"?"practical":"theoretical";
     const sourceExerciseId=item.getAttribute("data-exercise-id")||"";
     const sourceHtml=mcqType==="practical"?qzSafeHtml(item,{hideAnswers:true}).innerHTML:"";
-    const number=prompt.querySelector(".qnum");if(number)number.remove();
+    const number=prompt.querySelector(".qnum");if(number)number.remove();prompt.querySelectorAll(".nb-tag").forEach(x=>x.remove());
     const optionEls=[...optionsList.querySelectorAll(":scope > li")];if(optionEls.length<2)return;
     const optionText=el=>{const clone=el.cloneNode(true);clone.querySelectorAll(".letter").forEach(x=>x.remove());return qzTxt(clone).replace(/^\s*[أبجد]\s*[).\-–:]?\s+/,"")};
     const marked=optionEls.filter(o=>o.classList.contains("correct")||o.querySelector(".correct")||o.getAttribute("data-correct")==="true");
