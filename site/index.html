@@ -213,6 +213,11 @@ html.dark .sheet .answer p{color:#cfe2e8}
 .qz-score-note{margin:10px 0 0;font-size:12px;color:hsl(var(--muted-foreground))}
 .qz-review-open{width:100%;min-height:48px;margin:0 0 10px;font-weight:700}
 .quiz-results>[data-testid="redo-wrong"],.quiz-results>.button-primary{width:100%;margin:0 0 10px}
+.qz-wrong-round{background:linear-gradient(110deg,#e4f6fa,#d6edf7);border-color:#8fceda;color:#0e3b44;font-weight:800;box-shadow:0 8px 18px #2f8b9b1f}
+.qz-wrong-round:hover{transform:translateY(-1px)}
+.qz-wrong-round .qz-wrong-count{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:#2f8b9b;color:#fff;font-size:12.5px;font-weight:800;line-height:1}
+html.dark .qz-wrong-round{background:linear-gradient(110deg,#123a44,#173f4c);border-color:#2c5560;color:#dcf4f8}
+html.dark .qz-wrong-round .qz-wrong-count{background:#3fa4b5;color:#06222a}
 .qz-review-card{margin:8px 0 14px;padding:18px;line-height:1.8}
 .qz-review-prompt{margin:2px 0 10px;font-size:20px;line-height:1.65}
 .qz-review-data{margin:8px 0;padding:10px 12px;border-radius:10px;background:hsl(var(--secondary));overflow-wrap:anywhere}
@@ -901,7 +906,7 @@ function QuizResults({result,onAgain,onBack,onWrongAgain,onWeakAgain}){
     onWeakAgain&&qh("section",{className:"practice-weak-list panel","data-testid":"practice-weak-list"},
       qh("h2",null,"أسئلة أقل من ٧٠٪"),
       qh("p",{className:"subtle"},"اضغط على سؤال عشان تعيده فورًا. التقييم الوصفي والأسئلة بلا حل مش داخلين في النسبة."),
-      weakAgain.length?weakAgain.map(({q,a,index})=>qh("button",{type:"button",className:"practice-weak-item",key:`${q.key}-weak`,"data-testid":`weak-question-${index}`,"aria-label":`إعادة سؤال: ${weakLabel(q)}`,onClick:()=>onWeakAgain(q,index,result)},
+      weakAgain.length?weakAgain.map(({q,a,index})=>qh("button",{type:"button",className:"practice-weak-item",key:`${q.key}-weak`,"data-testid":`weak-question-${index}`,"aria-label":`إعادة سؤال: ${weakLabel(q)}`,onClick:()=>{if(onWrongAgain&&wrongAgain.some(w=>w.key===q.key))onWrongAgain(wrongAgain);else onWeakAgain?.(q,index,result)}},
         qh("span",{className:"practice-weak-title"},weakLabel(q)),
         qh("small",null,(q.type==="essay"||q.type==="exercise")&&Number(a.total)>0?`${ul(a.earned)} / ${ul(a.total)} · ${ul(Math.round(a.earned/a.total*100))}٪ · أعده الآن`:"إجابة تحتاج مراجعة · أعدها الآن"))):
         qh("p",{className:"practice-weak-empty"},"مافيش أسئلة تحت ٧٠٪ في الاختبار.")),
@@ -912,7 +917,10 @@ function QuizResults({result,onAgain,onBack,onWrongAgain,onWeakAgain}){
         qh("span",{className:"practice-weak-title"},weakLabel(q)),
         qh("small",null,"تم تخطيه · اضغط للإجابة الآن")))),
     qh("button",{type:"button",className:"button button-soft qz-review-open","data-testid":"review-questions",onClick:()=>{setReviewIndex(0);setReviewOpen(true)}},"راجع الأسئلة",qh(Be,{size:15})),
-    !onWeakAgain&&wrongAgain.length>0&&qh("button",{type:"button",className:"button button-soft","data-testid":"redo-wrong",onClick:()=>onWrongAgain(wrongAgain)},"اللي غلطت فيه",qh(Be,{size:15})),
+    wrongAgain.length>0&&onWrongAgain&&qh("button",{type:"button",className:"button qz-wrong-round","data-testid":"redo-wrong","aria-label":`اختبر نفسك في الأسئلة اللي غلطت فيها (${ul(wrongAgain.length)})`,onClick:()=>onWrongAgain(wrongAgain)},
+      qh("span",null,"اختبر نفسك في اللي غلطت فيه"),
+      qh("span",{className:"qz-wrong-count"},ul(wrongAgain.length)),
+      qh(Be,{size:15})),
     qh("button",{className:"button button-primary",onClick:onAgain},"إعداد اختبار جديد",qh(Be,{size:15})));
 }
 
