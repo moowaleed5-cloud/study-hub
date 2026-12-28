@@ -1940,24 +1940,36 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#0a2b33 0%,#10414c 
 
   function loadMap() {
     if (pending) return pending;
-    pending = fetch(MAP_URL, { cache: "no-store" })
-      .then(function (response) {
-        if (!response.ok) throw new Error("video map " + response.status);
-        return response.json();
-      })
-      .then(function (data) {
-        if (data && typeof data.base === "string" && data.base) {
-          BASE = data.base;
-        }
-        if (BASE.slice(-1) !== "/") BASE += "/";
-        MAP = (data && data.items) || {};
-        PINNED = (data && data.pinned) || {};
-        return MAP;
-      })
-      .catch(function () {
-        MAP = {};
-        return MAP;
-      });
+    function attempt(tries) {
+      return fetch(MAP_URL, { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("video map " + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          if (data && typeof data.base === "string" && data.base) {
+            BASE = data.base;
+          }
+          if (BASE.slice(-1) !== "/") BASE += "/";
+          MAP = (data && data.items) || {};
+          PINNED = (data && data.pinned) || {};
+          return MAP;
+        })
+        .catch(function () {
+          if (tries > 0) {
+            return new Promise(function (resolve) {
+              window.setTimeout(resolve, 700);
+            }).then(function () {
+              return attempt(tries - 1);
+            });
+          }
+          MAP = {};
+          PINNED = {};
+          pending = null;
+          return MAP;
+        });
+    }
+    pending = attempt(2);
     return pending;
   }
 
