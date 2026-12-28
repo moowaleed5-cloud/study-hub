@@ -1,5 +1,6 @@
 {
   "version": "1",
+  "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
       "file": "acc-ex-1.mp4",

@@ -1861,6 +1861,7 @@ html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);borde
   }
 
   var MAP = null;
+  var BASE = "./videos/";
   var pending = null;
 
   function loadMap() {
@@ -1871,6 +1872,10 @@ html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);borde
         return response.json();
       })
       .then(function (data) {
+        if (data && typeof data.base === "string" && data.base) {
+          BASE = data.base;
+        }
+        if (BASE.slice(-1) !== "/") BASE += "/";
         MAP = (data && data.items) || {};
         return MAP;
       })
@@ -1957,7 +1962,7 @@ html.dark .nb-video-tip{background:linear-gradient(135deg,#3a2317,#33201a);borde
     video.playsInline = true;
     video.preload = "none";
     video.setAttribute("controlsList", "nodownload");
-    video.src = "./videos/" + item.file;
+    video.src = BASE + item.file;
     frame.appendChild(video);
 
     button.addEventListener("click", function () {
