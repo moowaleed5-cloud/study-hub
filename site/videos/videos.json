@@ -1,5 +1,5 @@
 {
-  "version": "4",
+  "version": "5",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -39,9 +39,16 @@
     },
     "acc-ex-6": {
       "file": "acc-ex-6.mp4",
-      "label": "تمرين ٦ — التدفقات من الأنشطة الاستثمارية",
+      "label": "تمرين ٦ — ربحية السهم والأنشطة الاستثمارية",
       "duration": 155.55,
       "title": "فيديو حل التمرين",
+      "badge": "جديد"
+    },
+    "acc-ex-7": {
+      "file": "acc-ex-6.mp4",
+      "title": "فيديو حل التمرين",
+      "label": "تمرين ٧ — الأنشطة الاستثمارية (نفس شرح تمرين ٦)",
+      "duration": 155.55,
       "badge": "جديد"
     },
     "acc-ex-8": {
