@@ -2302,7 +2302,7 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#0a2b33 0%,#10414c 
     var bodies = document.querySelectorAll("[data-lecture-body]");
     for (var i = 0; i < bodies.length; i++) {
       var body = bodies[i];
-      if (body.querySelectorAll('.essay[data-kind="exercise"]').length < 3) continue;
+      if (body.querySelectorAll('.essay[data-kind="exercise"][id^="acc-ex-"]').length < 3) continue;
       if (body.querySelector(".nb-video-pinned")) continue;
       var card = buildCard("pinned-exercises", rule);
       card.className = "nb-video nb-video-pinned";
