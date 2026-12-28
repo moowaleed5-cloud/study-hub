@@ -1417,7 +1417,7 @@ function nbIc(kind){
 function nbMatCard(L,nav,key,title,sub){
   return i.jsxs("button",{
     type:"button",
-    className:"nb-mat",
+    className:"nb-mat"+(key==="sheets"?" nb-mat-hi":""),
     "data-testid":"mat-"+key,
     onClick:function(){nav({key:key==="questions"?"questions":key==="sheets"?"sheets":key==="exams"?"exams":"pdf",id:L.id,doc:key})},
     children:[
@@ -1452,10 +1452,10 @@ function nbMat(L,nav){
   const r=NB_RES[L.id]||{};
   const qn=(r.questions||[]).length;
   return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
+    nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
-    nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"),
   ]});
 }
@@ -1829,6 +1829,21 @@ function yy(){const[x,O]=_l.useState({key:"home"}),[H,b]=_l.useState(0),[Z,W]=_l
 .nb-video-frame[hidden]{display:none}
 .nb-video-frame video{display:block;width:100%;max-height:72vh;background:#000}
 .nb-video-note{margin:7px 2px 0;font-size:11.5px;opacity:.6}
+.nb-video-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.nb-video-foot[hidden]{display:none}
+.nb-video-dl{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid #cfe6ea;border-radius:12px;background:#fff;color:#2f5b66;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s ease,transform .18s ease,color .18s ease}
+.nb-video-dl:hover{background:#f2fafb;transform:translateY(-1px)}
+.nb-video-dl:active{transform:translateY(0)}
+.nb-video-dl[disabled]{opacity:.65;cursor:default;transform:none}
+.nb-video-dl svg{width:15px;height:15px;display:block;flex:0 0 auto}
+html.dark .nb-video-dl{background:#173b45;border-color:#2c5560;color:#cdeaf4}
+html.dark .nb-video-dl:hover{background:#1d4753}
+/* كارت الشيتات المستخرجة المميز في صفحة المادة */
+.nb-mat-hi{grid-column:1 / -1;background:linear-gradient(135deg,var(--subject-color,#3f8f9c),#22505a);border-color:transparent;color:#fff;box-shadow:0 12px 26px #164b5530}
+.nb-mat-hi .nb-mat-ic{background:#ffffff2e;color:#fff;box-shadow:none}
+.nb-mat-hi .nb-mat-t small{opacity:.85}
+.nb-mat-hi:hover{filter:brightness(1.05)}
+.nb-mat-hi::after{content:"الأهم";margin-inline-start:auto;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:#ffffff2e;color:#fff;flex:0 0 auto}
 @keyframes nb-video-open{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 html.dark .nb-video-teaser{background:linear-gradient(135deg,#13323a,#173a44);border-color:#2c5560;color:#d9f2f6}
 html.dark .nb-video-teaser:hover{border-color:#3d7280;box-shadow:0 9px 22px #0006}
@@ -1987,9 +2002,25 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
     video.src = BASE + item.file;
     frame.appendChild(video);
 
+    var foot = document.createElement("div");
+    foot.className = "nb-video-foot";
+    foot.hidden = true;
+    var dl = document.createElement("button");
+    dl.type = "button";
+    dl.className = "nb-video-dl";
+    dl.appendChild(svgIcon("M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16", { size: 15 }));
+    var dlLabel = document.createElement("span");
+    dlLabel.textContent = "تنزيل الفيديو";
+    dl.appendChild(dlLabel);
+    dl.addEventListener("click", function () {
+      downloadVideo(item.file, dl, dlLabel);
+    });
+    foot.appendChild(dl);
+
     button.addEventListener("click", function () {
       var open = wrap.classList.toggle("is-open");
       frame.hidden = !open;
+      foot.hidden = !open;
       button.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) {
         hideIntro();
@@ -2002,6 +2033,7 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
 
     wrap.appendChild(button);
     wrap.appendChild(frame);
+    wrap.appendChild(foot);
 
     if (item.note) {
       var note = document.createElement("p");
@@ -2011,6 +2043,38 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
     }
 
     return wrap;
+  }
+
+  function downloadVideo(file, button, label) {
+    if (button.disabled) return;
+    var url = BASE + file;
+    button.disabled = true;
+    label.textContent = "بينزل…";
+    fetch(url)
+      .then(function (response) {
+        if (!response.ok) throw new Error("http " + response.status);
+        return response.blob();
+      })
+      .then(function (blob) {
+        var objectUrl = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = file;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 4000);
+        label.textContent = "اتنزّل";
+        window.setTimeout(function () {
+          button.disabled = false;
+          label.textContent = "تنزيل الفيديو";
+        }, 2800);
+      })
+      .catch(function () {
+        label.textContent = "مقدرناش ننزّل";
+        button.disabled = false;
+        window.setTimeout(function () { label.textContent = "تنزيل الفيديو"; }, 3000);
+      });
   }
 
   var introState = "idle";
