@@ -1,5 +1,5 @@
 {
-  "version": "3",
+  "version": "4",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -77,6 +77,27 @@
       "title": "فيديو شرح السؤال",
       "label": "سؤال ١ — الإطار النظري: المستوى الأول",
       "duration": 114.35,
+      "badge": "جديد"
+    },
+    "acc-mcq-7": {
+      "file": "acc-mcq-7.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ٧ — الأصول غير الملموسة",
+      "duration": 115.35,
+      "badge": "جديد"
+    },
+    "acc-mcq-16": {
+      "file": "acc-mcq-16.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ١٦ — الإفصاح عن الأصول غير الملموسة",
+      "duration": 100.25,
+      "badge": "جديد"
+    },
+    "acc-mcq-17": {
+      "file": "acc-mcq-17.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "سؤال ١٧ — حقوق المساهمين",
+      "duration": 106.0,
       "badge": "جديد"
     }
   }
