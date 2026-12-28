@@ -1888,13 +1888,21 @@ html.dark .nb-video-intro{background:linear-gradient(160deg,#12313a,#153b45 60%,
 html.dark .nb-video-intro-close{background:#173b45;border-color:#2c5560;color:#c8e6ec}
 html.dark .nb-video-intro-close:hover{background:#1d4753}
 @media (prefers-reduced-motion: reduce){.nb-video-play::after,.nb-video-intro-icon::after{animation:none}.nb-video-frame{animation:none}.nb-video-chev{transition:none}.nb-video-intro{transition:opacity .2s linear}}
-.nb-video-pinned{margin:0 0 20px;padding:14px 15px 12px;border:1px solid #cfe6ea;border-radius:22px;background:linear-gradient(135deg,#f1fbfd,#ffffff);box-shadow:0 10px 26px #164b551a}
+.nb-video-pinned{margin:0 -10px 24px;padding:16px 18px 14px;border:1px solid #f0b42966;border-radius:26px;background:linear-gradient(135deg,#2a1a4f 0%,#43278a 55%,#5a2f9e 100%);box-shadow:0 18px 44px #2a1a4f59,inset 0 0 0 3px #f0b42926}
 .nb-video-pinned:not(.is-open){position:sticky;top:10px;z-index:6}
-.nb-video-pinned:not(.is-open)>.nb-video-teaser{backdrop-filter:blur(6px)}
-@media (max-width:520px){.nb-video-pinned{padding:12px 13px 10px;border-radius:18px}.nb-video-pinned:not(.is-open){top:6px}}
-.nb-video-pinned>.nb-video-teaser{background:transparent;border:0;padding:2px 0}
-.nb-video-pinned>.nb-video-teaser:hover{box-shadow:none;transform:none}
-html.dark .nb-video-pinned{background:linear-gradient(135deg,#12313a,#153b45);border-color:#2c5560;box-shadow:none}
+.nb-video-pinned>.nb-video-teaser{background:transparent;border:0;padding:0;color:#fff}
+.nb-video-pinned>.nb-video-teaser:hover{box-shadow:none;transform:none;opacity:.95}
+.nb-video-pinned .nb-video-play{width:46px;height:46px;background:linear-gradient(135deg,#ffd97a,#f0a92b);color:#2a1a4f;box-shadow:0 8px 20px #f0a92b5c}
+.nb-video-pinned .nb-video-play::after{border-color:#ffd97a99}
+.nb-video-pinned .nb-video-text b{font-size:17.5px;line-height:1.55;color:#fff}
+.nb-video-pinned .nb-video-text small{font-size:12.5px;color:#ece2ff;opacity:1}
+.nb-video-pinned .nb-video-chev{color:#ffd97a;opacity:.95}
+.nb-video-pinned .nb-video-frame{margin-top:12px;border-radius:18px;overflow:hidden}
+.nb-video-pinned .nb-video-dl{background:#ffffff1f;border-color:#ffffff3d;color:#fff}
+.nb-video-icon{display:inline-block;margin-inline-end:6px;font-size:17px;vertical-align:-1px}
+.nb-video-tag{font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#ffd97a,#f0a92b);color:#2a1a4f;flex:0 0 auto;box-shadow:0 3px 10px #f0a92b59}
+html.dark .nb-video-pinned{background:linear-gradient(135deg,#1b1136 0%,#33206b 55%,#452a86 100%);border-color:#ffd97a4d;box-shadow:0 18px 44px #00000073,inset 0 0 0 3px #ffd97a1f}
+@media (max-width:520px){.nb-video-pinned{margin:0 0 20px;padding:13px 14px 11px;border-radius:20px}.nb-video-pinned:not(.is-open){top:6px}.nb-video-pinned .nb-video-text b{font-size:15.5px}.nb-video-pinned .nb-video-badge,.nb-video-pinned .nb-video-tag{font-size:9.5px;padding:3px 7px}.nb-video-pinned .nb-video-play{width:40px;height:40px}}
 `;
 
   function ar(value) {
@@ -1997,6 +2005,13 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#12313a,#153b45);bo
     text.className = "nb-video-text";
     var title = document.createElement("b");
     title.textContent = item.title || "فيديو الحل";
+    if (item.icon) {
+      var iconEl = document.createElement("span");
+      iconEl.className = "nb-video-icon";
+      iconEl.setAttribute("aria-hidden", "true");
+      iconEl.textContent = item.icon;
+      title.insertBefore(iconEl, title.firstChild);
+    }
     var meta = document.createElement("small");
     var bits = [];
     if (item.label) bits.push(item.label);
@@ -2013,6 +2028,12 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#12313a,#153b45);bo
     button.appendChild(circle);
     button.appendChild(text);
     button.appendChild(badge);
+    if (item.tag) {
+      var tag = document.createElement("span");
+      tag.className = "nb-video-tag";
+      tag.textContent = item.tag;
+      button.appendChild(tag);
+    }
     button.appendChild(chevIcon());
 
     var frame = document.createElement("div");
