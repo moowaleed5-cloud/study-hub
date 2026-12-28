@@ -152,6 +152,9 @@ html.dark .sheet .handwritten{background:#26241a;border-color:#4a4630}
 html.dark .nb-pdf-ready-note{background:#16262bee;color:#d4e3e7}
 
 .nb-pdf-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#4a5c61;font-size:14px}
+.nb-pdf-gate{display:block;width:100%;max-width:820px;margin:0 auto 10px;padding:15px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#2f8b9b,#1f6b78);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px #164b5533}
+.nb-pdf-gate:hover{opacity:.94}
+html.dark .nb-pdf-gate{background:linear-gradient(135deg,#3fa4b5,#2f8b9b);color:#06222a}
 html.dark .nb-pdf-stage{background:#162023}
 html.dark .nb-pdf-msg{color:#c9d6d9}
 @media(max-width:620px){.nb-pdf-stage{height:calc(100vh - 280px)}}
@@ -1332,7 +1335,7 @@ function ComprehensiveTest({onBack}){
     })));
 }
 
-const NB_ASSET_VERSIONS={"sheets":{"acc":"5946551405a9","eth":"b157116d3748","inv":"28a6b03e8089","mac":"d81c6432364b","ins":"59c5fcd39f41"},"pdfs":{"pdfs/accounting.pdf":"a7b037ffa7cc","pdfs/ethics.pdf":"80bb8d2f97f9","pdfs/insurance.pdf":"eeabb39a4f9d","pdfs/investment.pdf":"25d966795136","pdfs/macro.pdf":"24658c196186","pdfs/lectures/01-business-ethics-governance.pdf":"6ed9ef9b34a7","pdfs/lectures/02-intermediate-accounting-1.pdf":"06f855c76ea1","pdfs/lectures/03-investment-principles.pdf":"10fa6850c78b","pdfs/lectures/04-principles-macroeconomics.pdf":"4ed83f3e4ff2","pdfs/lectures/05-insurance-risk-management.pdf":"604d42aea628","pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf":"be0ae1b336a1","pdfs/questions/التأمين وإدارة المخاطر.pdf":"5b644c1a2f54","pdfs/questions/المحاسبة المتوسطة ١.pdf":"ad04bf7747f0","pdfs/questions/مبادئ الاقتصاد الكلي.pdf":"d1a1d49245a7","pdfs/questions/مبدأ الاستثمار.pdf":"196e96c4bb8a","pdfs/retyped/أخلاقيات الأعمال والحوكمة.pdf":"1128cddf53fe","pdfs/retyped/التأمين وإدارة المخاطر.pdf":"d51be6fa71ff","pdfs/retyped/المحاسبة المتوسطة ١.pdf":"28e1f30216db","pdfs/retyped/مبادئ الاقتصاد الكلي.pdf":"2e53cebdc2ab","pdfs/retyped/مبدأ الاستثمار.pdf":"5dd413cf8484"},"pdfjs":{"pdf.min.mjs":"44ec6f011027","pdf.worker.min.mjs":"bd88805178a2"},"previews":{"pdfs/accounting.pdf":"./previews/a7b037ffa7cc.webp?v=3a1db0caf865","pdfs/ethics.pdf":"./previews/80bb8d2f97f9.webp?v=11dfd6f88377","pdfs/insurance.pdf":"./previews/eeabb39a4f9d.webp?v=f3b4c10c9442","pdfs/investment.pdf":"./previews/25d966795136.webp?v=17535e4cb59e","pdfs/macro.pdf":"./previews/24658c196186.webp?v=e4db0caea1d1","pdfs/lectures/01-business-ethics-governance.pdf":"./previews/6ed9ef9b34a7.webp?v=3f0e6b16690f","pdfs/lectures/02-intermediate-accounting-1.pdf":"./previews/06f855c76ea1.webp?v=e4910216fd04","pdfs/lectures/03-investment-principles.pdf":"./previews/10fa6850c78b.webp?v=0095d826df28","pdfs/lectures/04-principles-macroeconomics.pdf":"./previews/4ed83f3e4ff2.webp?v=684fe3ce9137","pdfs/lectures/05-insurance-risk-management.pdf":"./previews/604d42aea628.webp?v=a5d39d24d43d","pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf":"./previews/be0ae1b336a1.webp?v=0817db8d855a","pdfs/questions/التأمين وإدارة المخاطر.pdf":"./previews/5b644c1a2f54.webp?v=957face4f69e","pdfs/questions/المحاسبة المتوسطة ١.pdf":"./previews/ad04bf7747f0.webp?v=d2019cbef1b8","pdfs/questions/مبادئ الاقتصاد الكلي.pdf":"./previews/d1a1d49245a7.webp?v=a979aacd7be8","pdfs/questions/مبدأ الاستثمار.pdf":"./previews/196e96c4bb8a.webp?v=8f3c06bc95fc"}};
+const NB_ASSET_VERSIONS={"sheets":{"acc":"5946551405a9","eth":"b157116d3748","inv":"28a6b03e8089","mac":"d81c6432364b","ins":"59c5fcd39f41"},"pdfs":{"pdfs/accounting.pdf":"834252ca1980","pdfs/ethics.pdf":"80bb8d2f97f9","pdfs/insurance.pdf":"eeabb39a4f9d","pdfs/investment.pdf":"25d966795136","pdfs/macro.pdf":"24658c196186","pdfs/lectures/01-business-ethics-governance.pdf":"6ed9ef9b34a7","pdfs/lectures/02-intermediate-accounting-1.pdf":"8e4597689deb","pdfs/lectures/03-investment-principles.pdf":"10fa6850c78b","pdfs/lectures/04-principles-macroeconomics.pdf":"4ed83f3e4ff2","pdfs/lectures/05-insurance-risk-management.pdf":"604d42aea628","pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf":"be0ae1b336a1","pdfs/questions/التأمين وإدارة المخاطر.pdf":"5b644c1a2f54","pdfs/questions/المحاسبة المتوسطة ١.pdf":"7e7df6f053d2","pdfs/questions/مبادئ الاقتصاد الكلي.pdf":"d1a1d49245a7","pdfs/questions/مبدأ الاستثمار.pdf":"196e96c4bb8a","pdfs/retyped/أخلاقيات الأعمال والحوكمة.pdf":"1128cddf53fe","pdfs/retyped/التأمين وإدارة المخاطر.pdf":"d51be6fa71ff","pdfs/retyped/المحاسبة المتوسطة ١.pdf":"28e1f30216db","pdfs/retyped/مبادئ الاقتصاد الكلي.pdf":"2e53cebdc2ab","pdfs/retyped/مبدأ الاستثمار.pdf":"5dd413cf8484"},"pdfjs":{"pdf.min.mjs":"44ec6f011027","pdf.worker.min.mjs":"bd88805178a2"},"previews":{"pdfs/accounting.pdf":"./previews/a7b037ffa7cc.webp?v=3a1db0caf865","pdfs/ethics.pdf":"./previews/80bb8d2f97f9.webp?v=11dfd6f88377","pdfs/insurance.pdf":"./previews/eeabb39a4f9d.webp?v=f3b4c10c9442","pdfs/investment.pdf":"./previews/25d966795136.webp?v=17535e4cb59e","pdfs/macro.pdf":"./previews/24658c196186.webp?v=e4db0caea1d1","pdfs/lectures/01-business-ethics-governance.pdf":"./previews/6ed9ef9b34a7.webp?v=3f0e6b16690f","pdfs/lectures/02-intermediate-accounting-1.pdf":"./previews/06f855c76ea1.webp?v=e4910216fd04","pdfs/lectures/03-investment-principles.pdf":"./previews/10fa6850c78b.webp?v=0095d826df28","pdfs/lectures/04-principles-macroeconomics.pdf":"./previews/4ed83f3e4ff2.webp?v=684fe3ce9137","pdfs/lectures/05-insurance-risk-management.pdf":"./previews/604d42aea628.webp?v=a5d39d24d43d","pdfs/questions/أخلاقيات الأعمال والحوكمة.pdf":"./previews/be0ae1b336a1.webp?v=0817db8d855a","pdfs/questions/التأمين وإدارة المخاطر.pdf":"./previews/5b644c1a2f54.webp?v=957face4f69e","pdfs/questions/المحاسبة المتوسطة ١.pdf":"./previews/ad04bf7747f0.webp?v=d2019cbef1b8","pdfs/questions/مبادئ الاقتصاد الكلي.pdf":"./previews/d1a1d49245a7.webp?v=a979aacd7be8","pdfs/questions/مبدأ الاستثمار.pdf":"./previews/196e96c4bb8a.webp?v=8f3c06bc95fc"}};
 const NB_EXAM_SCHEDULE={"eth":{"start":"2026-12-27T10:00:00+02:00","end":"2026-12-27T12:00:00+02:00"},"acc":{"start":"2026-12-29T10:00:00+02:00","end":"2026-12-29T12:00:00+02:00"},"inv":{"start":"2026-12-31T10:00:00+02:00","end":"2026-12-31T12:00:00+02:00"},"mac":{"start":"2027-01-03T10:00:00+02:00","end":"2027-01-03T12:00:00+02:00"},"ins":{"start":"2027-01-05T10:00:00+02:00","end":"2027-01-05T12:00:00+02:00"}};
 /*NB:RES*/
 const NB_RES={
@@ -1489,6 +1492,7 @@ function NbPdfViewer(props){
   const host=_l.useRef(null);
   const [st,setSt]=_l.useState({status:"loading",pages:0,page:1,err:""});
   const [previewReady,setPreviewReady]=_l.useState(false);
+  const [started,setStarted]=_l.useState(false);
   _l.useEffect(function(){
     let dead=false, doc=null, loadingTask=null, io=null, onScroll=null;
     const hostEl=host.current;
@@ -1507,6 +1511,17 @@ function NbPdfViewer(props){
       box.appendChild(previewImg);
       hostEl.innerHTML="";
       hostEl.appendChild(box);
+    }
+    if(!started){
+      if(hostEl){
+        const gate=document.createElement("button");
+        gate.type="button";
+        gate.className="nb-pdf-gate";
+        gate.textContent="افتح الملف واعرض كل الصفحات";
+        gate.addEventListener("click",function(){ setStarted(true); });
+        hostEl.insertBefore(gate,hostEl.firstChild);
+      }
+      return function(){ dead=true; };
     }
     (async function(){
       try{
@@ -1567,10 +1582,10 @@ function NbPdfViewer(props){
       }catch(e){ if(!dead) setSt({status:"error",pages:0,page:1,err:String((e&&e.message)||e)}); }
     })();
     return function(){ dead=true; if(io)io.disconnect(); if(onScroll&&hostEl)hostEl.removeEventListener("scroll",onScroll); if(loadingTask)loadingTask.destroy().catch(function(){}); else if(doc)doc.destroy().catch(function(){}); };
-  },[props.src]);
-  const msg=st.status==="loading"&&!previewReady?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
+  },[props.src,started]);
+  const msg=!started?null:st.status==="loading"&&!previewReady?i.jsx("div",{className:"nb-pdf-msg",children:"جاري تحميل الملف…"})
     :st.status==="error"?i.jsx("div",{className:"nb-pdf-msg",children:"تعذر عرض الملف هنا. استخدم زر «افتح الملف في المتصفح»."}):null;
-  const previewNote=st.status==="loading"&&previewReady?i.jsx("div",{className:"nb-pdf-ready-note","aria-live":"polite",children:"الصفحة الأولى ظاهرة، جاري تجهيز باقي الصفحات…"}):null;
+  const previewNote=started&&st.status==="loading"&&previewReady?i.jsx("div",{className:"nb-pdf-ready-note","aria-live":"polite",children:"الصفحة الأولى ظاهرة، جاري تجهيز باقي الصفحات…"}):null;
   return i.jsxs("div",{className:"nb-pdf-wrap",children:[
     i.jsx("div",{className:"nb-pdf-stage",ref:host}),
     previewNote,
