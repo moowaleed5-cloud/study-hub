@@ -14,3 +14,14 @@ Rebuild:
     python3 src/build/build.py
 
 The build drops a leading `<h2>` when it repeats a page title and renames `class="note"` to `class="sheet-note"` before injecting page HTML. The sync check applies the same normalization.
+
+## Build guard (2026-12-29)
+
+`site/index.html` is the deployed artefact. Some fixes were patched into it
+directly instead of into `src/app/nibras.html`, so `build.py` now refuses to
+overwrite it when the file on disk differs from what the current sources would
+produce. Port those fixes into `src/app/nibras.html` first; `python3
+src/build/build.py --force` overwrites anyway.
+
+`src/sheets/*.json` was resynced from the deployed `site/sheets/*.json` on the
+same date, so rebuilding no longer restores older sheet content.

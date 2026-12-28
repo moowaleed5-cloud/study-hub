@@ -306,7 +306,19 @@ s = s.replace("</head>", "<script>\n" + cache_refresh + "\n</script>\n</head>")
 
 out_dir = os.path.join(ROOT, "site")
 os.makedirs(out_dir, exist_ok=True)
-open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(s)
+target = os.path.join(out_dir, "index.html")
+# Guard: site/index.html is the deployed artefact and has been patched directly
+# in the past (hotfixes that never made it back into src/app/nibras.html).
+# Writing a stale build over it silently reverts those fixes, so refuse unless
+# the operator asks for it explicitly.
+if os.path.isfile(target) and "--force" not in sys.argv:
+    existing = open(target, encoding="utf-8").read()
+    if existing != s:
+        print("REFUSING to overwrite site/index.html: the deployed file differs from this build")
+        print("  built %d chars vs deployed %d chars" % (len(s), len(existing)))
+        print("  Port the deployed fixes into src/app/nibras.html first, or pass --force to overwrite anyway.")
+        sys.exit(2)
+open(target, "w", encoding="utf-8").write(s)
 print("written", len(s), "chars")
 
 # A content-derived version works with static hosting: rebuilds change it
