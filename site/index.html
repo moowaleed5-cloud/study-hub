@@ -1890,7 +1890,12 @@ html.dark .nb-video-intro-close:hover{background:#1d4753}
 @media (prefers-reduced-motion: reduce){.nb-video-play::after,.nb-video-intro-icon::after{animation:none}.nb-video-frame{animation:none}.nb-video-chev{transition:none}.nb-video-intro{transition:opacity .2s linear}}
 .nb-video-pinned{margin:0 -10px 24px;padding:16px 18px 14px;border:1px solid #2f8b9b66;border-radius:26px;background:linear-gradient(135deg,#0e3b44 0%,#175d6b 55%,#2f8b9b 100%);box-shadow:0 18px 44px #0e3b4459,inset 0 0 0 3px #7fdbe81f}
 .nb-video-pinned:not(.is-open){position:sticky;top:10px;z-index:6}
-.nb-video-pinned>.nb-video-teaser{background:transparent;border:0;padding:0;color:#fff}
+.nb-video-pinned>.nb-video-teaser{background:transparent;border:0;padding:0;color:#fff;flex-wrap:wrap;row-gap:10px;align-items:center}
+.nb-video-pinned .nb-video-text{flex:1 1 100%;order:1;min-width:0}
+.nb-video-pinned .nb-video-play{order:2}
+.nb-video-pinned .nb-video-badge{order:3}
+.nb-video-pinned .nb-video-tag{order:4}
+.nb-video-pinned .nb-video-chev{order:5;margin-inline-start:auto}
 .nb-video-pinned>.nb-video-teaser:hover{box-shadow:none;transform:none;opacity:.95}
 .nb-video-pinned .nb-video-play{width:46px;height:46px;background:linear-gradient(135deg,#b7eef7,#4fb3c7);color:#0e3b44;box-shadow:0 8px 20px #0e3b4466}
 .nb-video-pinned .nb-video-play::after{border-color:#7fdbe899}
