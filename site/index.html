@@ -152,6 +152,19 @@ html.dark .sheet .handwritten{background:#26241a;border-color:#4a4630}
 html.dark .nb-pdf-ready-note{background:#16262bee;color:#d4e3e7}
 
 .nb-pdf-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#4a5c61;font-size:14px}
+.qz-video-dock{position:fixed;z-index:40;inset-inline-end:14px;top:76px;width:min(300px,calc(100vw - 28px));direction:rtl}
+.qz-video-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;border:1px solid #cfe6ea;background:#fff;color:#12454f;font:inherit;font-size:12.5px;font-weight:800;box-shadow:0 8px 20px #164b5526;cursor:pointer;max-width:100%}
+.qz-video-toggle .qz-video-dot{width:9px;height:9px;border-radius:50%;background:#2f8b9b;flex:0 0 auto}
+.qz-video-panel{margin-top:8px;border-radius:16px;overflow:hidden;background:#0a1a1e;border:1px solid #cfe6ea;box-shadow:0 14px 30px #164b5533}
+.qz-video-panel[hidden]{display:none}
+.qz-video-panel video{display:block;width:100%;max-height:min(42vh,300px);background:#000}
+.qz-video-dock.is-big{width:min(560px,calc(100vw - 28px))}
+.qz-video-dock.is-big .qz-video-panel video{max-height:min(62vh,480px)}
+.qz-video-bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#0f2b31;color:#d8f4fa;font-size:11px;flex-wrap:wrap}
+.qz-video-bar b{font-size:11px;font-weight:800;opacity:.95;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz-video-bar button{border:1px solid #ffffff3d;background:#ffffff14;color:#d8f4fa;font:inherit;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;cursor:pointer}
+html.dark .qz-video-toggle{background:#12272c;color:#d8f4fa;border-color:#2f5f68}
+@media (max-width:640px){.qz-video-dock{top:auto;bottom:84px;inset-inline-end:10px;width:min(230px,calc(100vw - 20px))}.qz-video-dock.is-big{width:calc(100vw - 20px)}.qz-video-panel video{max-height:min(38vh,240px)}}
 .nb-pdf-gate{display:block;width:100%;max-width:820px;margin:0 auto 10px;padding:15px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#2f8b9b,#1f6b78);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px #164b5533}
 .nb-pdf-gate:hover{opacity:.94}
 html.dark .nb-pdf-gate{background:linear-gradient(135deg,#3fa4b5,#2f8b9b);color:#06222a}
@@ -927,6 +940,49 @@ function QuizResults({result,onAgain,onBack,onWrongAgain,onWeakAgain}){
     qh("button",{className:"button button-primary",onClick:onAgain},"إعداد اختبار جديد",qh(Be,{size:15})));
 }
 
+function QuizVideoDock({sourceId}){
+  const [item,setItem]=_l.useState(null);
+  const [open,setOpen]=_l.useState(false);
+  const [big,setBig]=_l.useState(false);
+  const vid=_l.useRef(null);
+  const memo=_l.useRef({});
+  const prev=_l.useRef("");
+  _l.useEffect(function(){
+    let dead=false;
+    const pick=function(){
+      const map=window.NB_VIDEO_MAP||{};
+      const it=sourceId?map[sourceId]:null;
+      if(dead)return;
+      setItem(it&&it.file?{id:sourceId,file:it.file,label:it.label||"",title:it.title||"فيديو شرح السؤال",base:window.NB_VIDEO_BASE||""}:null);
+    };
+    pick();
+    if(!window.NB_VIDEO_MAP&&window.NB_VIDEO_READY&&window.NB_VIDEO_READY.then)window.NB_VIDEO_READY.then(pick);
+    return function(){dead=true};
+  },[sourceId]);
+  _l.useEffect(function(){
+    const v=vid.current;
+    const was=prev.current;
+    prev.current=item?item.id:"";
+    if(!v)return;
+    if(was&&v.getAttribute("src"))memo.current[was]={t:v.currentTime||0,paused:v.paused};
+    if(!item){v.removeAttribute("src");v.load();return}
+    const st=memo.current[item.id];
+    v.src=item.base+item.file;
+    v.load();
+    const onMeta=function(){if(st&&st.t>0){try{v.currentTime=st.t}catch(e){}}};
+    v.addEventListener("loadedmetadata",onMeta,{once:true});
+  },[item]);
+  if(!item)return null;
+  return qh("div",{className:`qz-video-dock${open?" is-open":""}${big?" is-big":""}`,"data-testid":"quiz-video-dock","data-video-id":item.id},
+    qh("button",{type:"button",className:"qz-video-toggle","data-testid":"quiz-video-toggle","aria-expanded":open,onClick:()=>setOpen(function(o){return !o})},
+      qh("span",{className:"qz-video-dot"}),open?"اقفل الفيديو":"فيديو السؤال"),
+    qh("div",{className:"qz-video-panel",hidden:!open},
+      qh("video",{ref:vid,controls:true,playsInline:true,preload:"none"}),
+      qh("div",{className:"qz-video-bar"},
+        qh("b",null,item.label||item.title),
+        qh("button",{type:"button","data-testid":"quiz-video-big",onClick:()=>setBig(function(b){return !b})},big?"تصغير":"تكبير"))));
+}
+
 function QuizRun({run,onDone,onExit}){
   const {qs,cfg,counterTotals,counterTypes}=run;
   const instant=true;
@@ -1132,6 +1188,7 @@ function QuizRun({run,onDone,onExit}){
     qh(QuizCounters,{qs,answers:ans.current,currentIndex:idx,current:cur,counterTotals,counterTypes}),
     qh("button",{type:"button",className:"button button-soft quiz-skip","data-testid":"skip-question",onClick:skip},"تخطي السؤال",qh(Be,{size:15})),
     sourcePanel,
+    qh(QuizVideoDock,{sourceId:q.sourceId||""}),
     body);
 }
 
@@ -1172,7 +1229,7 @@ function lqExtract(lec){
     clone.querySelectorAll(".ans-cell,.markbox,.ans-w,.ans-v,.ans-src,.src").forEach(e=>e.remove());
     const statement=qzTxt(clone);if(!statement)return;
     const why=row.querySelector(".ans-w,.tf-why")?.textContent?.trim()||cells.find(c=>c.classList.contains("c-why"))?.textContent?.trim()||"";
-    out.push({...base,key:`${lec.id}#t${qzHash(statement)}`,type:"tf",prompt:"هل العبارة التالية صحيحة؟",statement,answer,explain:why,context:lec.title});
+    out.push({...base,key:`${lec.id}#t${qzHash(statement)}`,sourceId:row.id||"",type:"tf",prompt:"هل العبارة التالية صحيحة؟",statement,answer,explain:why,context:lec.title});
   });
   doc.body.querySelectorAll("ol.mcq").forEach(list=>list.querySelectorAll(":scope > li").forEach(item=>{
     const prompt=item.querySelector(".q,.question"),optionsList=item.querySelector("ol.options,ul.options");
@@ -1198,7 +1255,7 @@ function lqExtract(lec){
     const question=qzTxt(prompt),options=optionEls.map(optionText),answer=optionText(answerEl);
     if(!question||!answer||options.some(x=>!x))return;
     const answerBox=item.querySelector(".answer"),explanation=answerBox?(()=>{const copy=answerBox.cloneNode(true);copy.querySelectorAll("b,.ans-src").forEach(x=>x.remove());return qzTxt(copy).replace(/^[—–\-:\s]+/,"")})():"";
-    out.push({...base,key:`${lec.id}#m${qzHash(question+options.join("|"))}`,type:"mcq",mcqType,sourceExerciseId,sourceHtml,prompt:question,data:null,options,answer,explain:explanation,context:lec.title});
+    out.push({...base,key:`${lec.id}#m${qzHash(question+options.join("|"))}`,sourceId:item.id||"",type:"mcq",mcqType,sourceExerciseId,sourceHtml,prompt:question,data:null,options,answer,explain:explanation,context:lec.title});
   }));
   return out;
 }
@@ -1299,7 +1356,7 @@ function qzPracticeExtract(mode){
       const suffix=node.id||`${lec.id}-${mode}-${index+1}`;
       if(!question&&!promptHtml&&!(mode==="essay"&&answer))return;
       const weakLabel=mode==="exercise"?qzTxt(promptCopy):question;
-      items.push({id:`${lec.id}:${suffix}`,lectureId:lec.id,lectureTitle:lec.title,subjectId:subject.id,subjectName:subject.name,
+      items.push({id:`${lec.id}:${suffix}`,sourceId:node.id||"",lectureId:lec.id,lectureTitle:lec.title,subjectId:subject.id,subjectName:subject.name,
         question, weakLabel, hasQuestion:!!question, promptHtml, answerHtml, paragraphs, keys, hasAnswer:!!answer||keys.length>0, mode});
     });
   }));
@@ -2382,7 +2439,10 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#0a2b33 0%,#10414c 
 
   function start() {
     addStyle();
-    loadMap().then(function () {
+    window.NB_VIDEO_READY = loadMap();
+    window.NB_VIDEO_READY.then(function () {
+      window.NB_VIDEO_MAP = MAP;
+      window.NB_VIDEO_BASE = BASE;
       scan();
       var observer = new MutationObserver(schedule);
       observer.observe(document.body, { childList: true, subtree: true });
