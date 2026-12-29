@@ -1,5 +1,5 @@
 {
-  "version": "9",
+  "version": "10",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -525,6 +525,34 @@
       "title": "فيديو شرح السؤال",
       "label": "المقالي ٧ — القابلية للمقارنة والثبات",
       "duration": 76.25,
+      "badge": "جديد"
+    },
+    "inv-essay-3": {
+      "file": "inv-essay-3.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٣ — المراحل الخمس لعملية الاستثمار",
+      "duration": 47.61,
+      "badge": "جديد"
+    },
+    "inv-essay-5": {
+      "file": "inv-essay-5.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٥ — أسباب التسعير الأقل من القيمة الحقيقية",
+      "duration": 47.34,
+      "badge": "جديد"
+    },
+    "inv-essay-6": {
+      "file": "inv-essay-6.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٦ — السوق الأولية مقابل الثانوية",
+      "duration": 50.62,
+      "badge": "جديد"
+    },
+    "inv-essay-12": {
+      "file": "inv-essay-12.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ١٢ — مجموعات المعلومات",
+      "duration": 48.29,
       "badge": "جديد"
     }
   },

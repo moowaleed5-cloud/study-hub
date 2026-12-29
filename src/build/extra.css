@@ -243,3 +243,33 @@ html.dark .nb-download-tip{background:linear-gradient(135deg,#17333a,#1a2d32);bo
 .expected-grade-actions .practice-reference{margin:0}
 .quiz-skip{width:100%;min-height:44px;margin:8px 0 12px}
 .source-choice.disabled{cursor:not-allowed;opacity:.68}.source-choice.disabled:hover{border-color:hsl(var(--border));background:hsl(var(--card));transform:none}
+
+/* صفحة قوانين المادة */
+.nb-laws-back{margin:0 0 14px}
+.nb-laws-hero{background:linear-gradient(90deg,#0f3d56,#197b8c);border-radius:18px;padding:24px 20px;color:#fff;margin:0 0 16px;box-shadow:0 10px 24px #0f3d5626}
+.nb-laws-hero h1{margin:0 0 8px;font-size:22px;font-weight:800;line-height:1.4}
+.nb-laws-hero p{margin:0;font-size:12.5px;line-height:1.8;color:#e2f1f4}
+.nb-laws-list{display:grid;gap:10px;margin:0 0 14px}
+.nb-law-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;background:#fff;border:1px solid #e4e9ef;border-radius:16px;padding:14px 13px;box-shadow:0 2px 8px #0f3d560f}
+.nb-law-num{width:36px;height:36px;border-radius:11px;background:#0f3d56;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800;flex:0 0 auto}
+.nb-law-body{min-width:0}
+.nb-law-body h3{margin:0 0 7px;font-size:15.5px;font-weight:800;color:#123a5a;line-height:1.55}
+.nb-law-text p{margin:0;font-size:13.5px;line-height:1.95;color:#2a3a4a;overflow-wrap:anywhere}
+.nb-law-q{background:#e8f4f6;color:#1a7f8e;border-radius:9px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.nb-laws-source{margin:14px 2px 0;font-size:11.5px;line-height:1.95;color:#7b8794;text-align:center;white-space:pre-line}
+html.dark .nb-law-card{background:#1b2528;border-color:#26343a;box-shadow:none}
+html.dark .nb-law-body h3{color:#d8eef3}
+html.dark .nb-law-text p{color:#dfe8ea}
+html.dark .nb-law-num{background:#1d5f74}
+html.dark .nb-law-q{background:#173a44;color:#9fdfe8}
+html.dark .nb-laws-source{color:#93a3ab}
+@media(min-width:700px){
+.nb-law-card{padding:20px 22px;gap:20px}
+.nb-law-num{width:50px;height:50px;font-size:18px;border-radius:13px}
+.nb-law-body h3{font-size:19px}
+.nb-law-text p{font-size:16px}
+.nb-law-q{font-size:13px;padding:7px 12px}
+.nb-laws-hero{padding:30px 26px}
+.nb-laws-hero h1{font-size:30px}
+.nb-laws-hero p{font-size:14.5px}
+}
