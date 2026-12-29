@@ -158,12 +158,12 @@ function nbMat(L,nav){
   const r=NB_RES[L.id]||{};
   const qn=(r.questions||[]).length;
   return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
-    L.id==="inv"?nbMatCard(L,nav,"laws","قوانين المادة",ul(NB_LAWS.count)+" قانون · "+ul(NB_LAWS.totalQuestions)+" سؤال"):null,
     nbMatCard(L,nav,"sheets","الشيتات المستخرجة",r.sheets?(ul(r.sheets)+" صفحة مستخرجة"):"لسه فاضية"),
     nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
     nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"),
+    L.id==="inv"?nbMatCard(L,nav,"laws","قوانين المادة",ul(NB_LAWS.count)+" قانون · "+ul(NB_LAWS.totalQuestions)+" سؤال"):null,
   ]});
 }
 

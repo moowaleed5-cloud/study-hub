@@ -142,7 +142,7 @@ sheets_screen = (
     'i.jsx(Qe,{title:"لسه فاضية",text:"لما تتضاف شيتات مستخرجة للمادة هتظهر هنا.",icon:Fu(L,26)})'
     ']})})(),'
 )
-s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(x,L,xl),' + sheets_screen)
+s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(L,xl),' + sheets_screen)
 
 # sheet counts used by the card must match the lectures actually injected
 RES_SHEETS = {'acc': 4, 'eth': 3, 'inv': 2, 'mac': 2, 'ins': 2}
