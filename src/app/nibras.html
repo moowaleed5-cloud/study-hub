@@ -953,7 +953,7 @@ function lqExtract(lec){
     const clone=cell.cloneNode(true);
     clone.querySelectorAll(".ans-cell,.markbox,.ans-w,.ans-v,.ans-src,.src,.nb-tag").forEach(e=>e.remove());
     const statement=qzTxt(clone);if(!statement)return;
-    const why=row.querySelector(".ans-w,.tf-why")?.textContent?.trim()||cells.find(c=>c.classList.contains("c-why"))?.textContent?.trim()||"";
+    const why=row.querySelector(".ans-w,.tf-why,.tf-tag")?.textContent?.trim()||cells.find(c=>c.classList.contains("c-why"))?.textContent?.trim()||"";
     out.push({...base,key:`${lec.id}#t${qzHash(statement)}`,sourceId:row.id||"",type:"tf",prompt:"هل العبارة التالية صحيحة؟",statement,answer,explain:why,context:lec.title});
   });
   doc.body.querySelectorAll("ol.mcq").forEach(list=>list.querySelectorAll(":scope > li").forEach(item=>{
