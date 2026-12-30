@@ -316,6 +316,12 @@ video_injector = open(os.path.join(BUILD, "video-injector.html"), encoding="utf-
 i_body = s.rindex("</body>")
 s = s[:i_body] + video_injector + s[i_body:]
 
+# 9. site tour: first-visit card, the fixed «شرح الموقع» button and the
+# walkthrough video. Kept in src so a rebuild never drops it.
+site_tour = open(os.path.join(BUILD, "site-tour.html"), encoding="utf-8").read()
+i_body = s.rindex("</body>")
+s = s[:i_body] + site_tour + s[i_body:]
+
 out_dir = os.path.join(ROOT, "site")
 os.makedirs(out_dir, exist_ok=True)
 target = os.path.join(out_dir, "index.html")

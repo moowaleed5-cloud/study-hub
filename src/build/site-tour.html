@@ -1,0 +1,228 @@
+<style id="nb-tour-style">
+.nb-tour-btn{position:fixed;z-index:1240;inset-inline-start:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid hsl(var(--border, 188 28% 90%));border-radius:999px;background:hsl(var(--card, 0 0% 100%));color:hsl(var(--foreground, 188 29% 19%));font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;direction:rtl;box-shadow:0 10px 24px #12454f29,0 1px 0 #ffffff inset;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.nb-tour-btn:hover{transform:translateY(-1px);box-shadow:0 13px 28px #12454f33,0 1px 0 #ffffff inset}
+.nb-tour-btn:active{transform:translateY(0)}
+.nb-tour-btn:focus-visible{outline:2px solid hsl(var(--ring, 188 65% 58%));outline-offset:2px}
+.nb-tour-btn svg{width:13px;height:13px;display:block;flex:0 0 auto;color:hsl(var(--primary, 188 67% 57%))}
+.nb-tour-btn[hidden]{display:none}
+html.dark .nb-tour-btn{background:hsl(var(--card, 188 23% 15%));box-shadow:0 10px 24px #0007,0 1px 0 #ffffff0d inset}
+.nb-tour-card{position:fixed;z-index:1300;inset-inline:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:404px;margin-inline:auto;box-sizing:border-box;padding:15px 16px 14px;border:1px solid #bfe3ea;border-radius:22px;background:linear-gradient(160deg,#ffffff,#f0fbfd 58%,#e2f5f8);color:#0f3d47;box-shadow:0 20px 48px #12454f33,0 1px 0 #ffffff inset;direction:rtl;text-align:start;opacity:0;transform:translateY(18px) scale(.97);transition:opacity .34s cubic-bezier(.32,.72,0,1),transform .34s cubic-bezier(.32,.72,0,1);overflow:hidden}
+.nb-tour-card::before{content:"";position:absolute;inset-inline:24px;top:0;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#48a0ad,#8ad6df,#ff3c00)}
+.nb-tour-card.is-visible{opacity:1;transform:translateY(0) scale(1)}
+.nb-tour-card.is-hiding{opacity:0;transform:translateY(10px) scale(.98)}
+.nb-tour-card-head{display:flex;align-items:center;gap:10px;margin:2px 0 7px}
+.nb-tour-card-icon{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;flex:0 0 auto;box-shadow:0 7px 16px #48a0ad4d}
+.nb-tour-card-icon svg{width:15px;height:15px;margin-inline-start:2px;display:block}
+.nb-tour-card-head b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.nb-tour-card p{margin:0 0 12px;font-size:12.8px;line-height:1.7;opacity:.78}
+.nb-tour-card-actions{display:flex;gap:8px}
+.nb-tour-go{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#4fadb9,#2f7f8c);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 8px 18px #2f7f8c4d;transition:transform .18s ease,box-shadow .18s ease}
+.nb-tour-go svg{width:14px;height:14px;display:block}
+.nb-tour-go:hover{transform:translateY(-1px);box-shadow:0 11px 22px #2f7f8c59}
+.nb-tour-later{flex:0 0 auto;min-height:42px;padding:0 16px;border:1px solid #cfe6ea;border-radius:14px;background:#fff;color:#54737c;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .18s ease,color .18s ease}
+.nb-tour-later:hover{background:#f2fafb;color:#2f5b66}
+html.dark .nb-tour-card{background:linear-gradient(160deg,#12313a,#153b45 60%,#124049);border-color:#2c5560;color:#dcf4f8;box-shadow:0 20px 48px #0008}
+html.dark .nb-tour-later{background:#173b45;border-color:#2c5560;color:#c8e6ec}
+html.dark .nb-tour-later:hover{background:#1d4753}
+.nb-tour-modal{position:fixed;inset:0;z-index:1500;display:flex;align-items:center;justify-content:center;padding:14px;background:#04262d8f;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);direction:rtl}
+.nb-tour-sheet{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;box-sizing:border-box;padding:10px;border-radius:24px;background:#04262d;box-shadow:0 24px 60px #02161b99}
+.nb-tour-video{display:block;width:100%;max-height:calc(100dvh - 120px);border-radius:16px;background:#000;object-fit:contain}
+.nb-tour-x{position:absolute;top:6px;inset-inline-end:6px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:999px;background:#04262dcc;color:#fff;font:inherit;font-size:17px;line-height:1;cursor:pointer}
+.nb-tour-x:hover{background:#04262de6}
+.nb-tour-modal:focus{outline:none}
+@media (prefers-reduced-motion: reduce){.nb-tour-card,.nb-tour-btn{transition:none}}
+</style>
+<script id="nb-tour-script">
+(function () {
+  var KEY = "studyhub:tour-video:shown:v1";
+  var FILE = "videos/study-hub-tour-73565fa4.mp4";
+  var BASE = (function () {
+    var p = location.pathname || "/";
+    if (!/\/$/.test(p)) p = p.slice(0, p.lastIndexOf("/") + 1) || "/";
+    return p;
+  })();
+  var SRC = BASE + FILE;
+
+  function playIcon(size) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M8 5.2c0-1.2 1.3-1.9 2.3-1.3l8.4 5.2c1 .6 1 2.1 0 2.7l-8.4 5.2c-1 .6-2.3-.1-2.3-1.3V5.2z");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function seen() {
+    try { return !!localStorage.getItem(KEY); } catch (e) { return true; }
+  }
+  function markSeen() {
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  }
+
+  var btn = null;
+  var card = null;
+  var modal = null;
+  var videoEl = null;
+
+  function buildButton() {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "nb-tour-btn";
+    b.setAttribute("aria-label", "شرح الموقع بالفيديو");
+    b.appendChild(playIcon(13));
+    var label = document.createElement("span");
+    label.textContent = "شرح الموقع";
+    b.appendChild(label);
+    b.addEventListener("click", openVideo);
+    return b;
+  }
+
+  function showButton() {
+    if (!btn) return;
+    btn.hidden = false;
+    if (btn.parentNode !== document.body) document.body.appendChild(btn);
+  }
+
+  function hideButton() {
+    if (btn) btn.hidden = true;
+  }
+
+  function closeCard() {
+    if (!card) return;
+    var el = card;
+    card = null;
+    el.classList.remove("is-visible");
+    el.classList.add("is-hiding");
+    window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 340);
+    showButton();
+  }
+
+  function showCard() {
+    if (card || document.querySelector(".nb-tour-card")) return;
+    if (document.querySelector(".nb-video-intro")) return;
+    markSeen();
+    hideButton();
+
+    var el = document.createElement("div");
+    el.className = "nb-tour-card";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "شرح الموقع");
+
+    var head = document.createElement("div");
+    head.className = "nb-tour-card-head";
+    var icon = document.createElement("span");
+    icon.className = "nb-tour-card-icon";
+    icon.appendChild(playIcon(15));
+    var title = document.createElement("b");
+    title.textContent = "شرح الموقع في دقيقتين";
+    head.appendChild(icon);
+    head.appendChild(title);
+
+    var body = document.createElement("p");
+    body.textContent = "فيديو قصير بيمشي معاك خطوة بخطوة: الشيتات، فيديو حل كل مسألة، القوانين، المقالي، وكل حاجة في الاختبارات.";
+
+    var actions = document.createElement("div");
+    actions.className = "nb-tour-card-actions";
+
+    var go = document.createElement("button");
+    go.type = "button";
+    go.className = "nb-tour-go";
+    go.appendChild(playIcon(14));
+    go.appendChild(document.createTextNode("شوف الفيديو"));
+    go.addEventListener("click", function () { closeCard(); openVideo(); });
+
+    var later = document.createElement("button");
+    later.type = "button";
+    later.className = "nb-tour-later";
+    later.textContent = "بعدين";
+    later.addEventListener("click", closeCard);
+
+    actions.appendChild(go);
+    actions.appendChild(later);
+
+    el.appendChild(head);
+    el.appendChild(body);
+    el.appendChild(actions);
+    document.body.appendChild(el);
+    card = el;
+    requestAnimationFrame(function () { el.classList.add("is-visible"); });
+
+    window.setTimeout(function () {
+      if (!card || !card.classList.contains("is-visible")) return;
+      closeCard();
+      showButton();
+    }, 20000);
+  }
+
+  function closeVideo() {
+    if (!modal) return;
+    try { videoEl.pause(); } catch (e) {}
+    var el = modal;
+    modal = null;
+    videoEl = null;
+    if (el.parentNode) el.parentNode.removeChild(el);
+    document.documentElement.style.removeProperty("overflow");
+    showButton();
+    if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function openVideo() {
+    if (modal) return;
+    hideButton();
+    var wrap = document.createElement("div");
+    wrap.className = "nb-tour-modal";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "شرح الموقع بالفيديو");
+    wrap.tabIndex = -1;
+
+    var sheet = document.createElement("div");
+    sheet.className = "nb-tour-sheet";
+
+    var vid = document.createElement("video");
+    vid.className = "nb-tour-video";
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.preload = "metadata";
+    vid.setAttribute("playsinline", "");
+    vid.setAttribute("webkit-playsinline", "");
+    vid.setAttribute("aria-label", "فيديو شرح موقع نبراس");
+    vid.src = SRC;
+
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "nb-tour-x";
+    x.setAttribute("aria-label", "إغلاق الفيديو");
+    x.textContent = "\u00d7";
+    x.addEventListener("click", closeVideo);
+
+    sheet.appendChild(vid);
+    sheet.appendChild(x);
+    wrap.appendChild(sheet);
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) closeVideo(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal) closeVideo();
+    });
+
+    document.body.appendChild(wrap);
+    modal = wrap;
+    videoEl = vid;
+    document.documentElement.style.overflow = "hidden";
+    try { wrap.focus({ preventScroll: true }); } catch (e) {}
+    var p = vid.play();
+    if (p && typeof p.catch === "function") p.catch(function () {});
+  }
+
+  function start() {
+    btn = buildButton();
+    showButton();
+    if (!seen()) window.setTimeout(showCard, 1300);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();
+</script>
