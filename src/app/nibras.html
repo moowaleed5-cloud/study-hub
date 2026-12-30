@@ -438,7 +438,7 @@ function QuizHub({subjectId,onBack}){
     qh("button",{className:"button button-soft",onClick:onBack},qh(Ja,{size:16})," ",subjectId?"العودة للمادة":"العودة للمذاكرة"),
     qh("div",{className:"page-head"},qh("p",{className:"eyebrow"},cfg.type==="expected"?"اختبار من الأسئلة المتوقعة":"اختبار من الشيتات"),qh("h1",null,"إعداد الاختبار"),qh("p",null,"اختر المادة والأقسام ونوع الاختبار وعدد الأسئلة.")),
     step(1,"المادة","كل اختبار يخص مادة واحدة فقط، ولا تختلط الأسئلة بين المواد.",
-      qh("div",{className:"select-subjects",role:"radiogroup"},fullTree.map(s=>{
+      qh("div",{className:"select-subjects",role:"radiogroup"},fullTree.filter(function(s){return s.id!=="course"}).map(s=>{
         const ids=secIds(s),on=s.id===subj,count=s.lectures.reduce((n,l)=>n+l.facts.length,0),empty=count===0&&!(NB_RES[s.id]?.questions||[]).length;
         return qh("button",{key:s.id,type:"button",role:"radio",disabled:empty,"aria-checked":on,className:`subject-select${on?" selected":""}`,onClick:()=>pickSubject(s.id),style:{"--subject-color":s.color,"--subject-bg":s.bg}},
           qh("span",{className:"subject-select-icon"},Fu(s,17)),qh("span",null,s.name),
