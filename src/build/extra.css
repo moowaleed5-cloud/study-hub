@@ -293,3 +293,11 @@ html.dark .qz-switch.on{background:#3fa4b5}
 .sheet table.tf-table .ans-cell{flex-wrap:nowrap;align-items:center;gap:6px;justify-content:flex-start}
 .sheet .tf-tag{flex:0 1 auto;min-width:0;max-width:100%;font-size:11px;line-height:1.7;font-weight:600;color:#33535c;background:none;border:0;border-radius:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.dark .sheet .tf-tag{color:#c6dde3}
+.sheet .answer .ans-h{margin:9px 0 0}
+.sheet .answer .ans-h:first-child{margin-top:0}
+.sheet .answer table.ans-tbl{width:100%;table-layout:fixed;border-collapse:collapse;margin:4px 0 0;font-size:11.5px;line-height:1.65}
+.sheet .answer table.ans-tbl th,.sheet .answer table.ans-tbl td{border:1px solid #b9d6dc;padding:4px 5px;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.sheet .answer table.ans-tbl th{background:#e3f0f2;font-weight:700;font-size:11.5px}
+.sheet .answer table.ans-tbl col.c-key{width:24%}
+html.dark .sheet .answer table.ans-tbl th,html.dark .sheet .answer table.ans-tbl td{border-color:#2f4a52}
+html.dark .sheet .answer table.ans-tbl th{background:#1c3238}
