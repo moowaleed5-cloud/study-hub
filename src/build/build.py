@@ -67,6 +67,7 @@ subj_new = (
     '{id:"mac",name:"\u0645\u0628\u0627\u062f\u0626 \u0627\u0644\u0627\u0642\u062a\u0635\u0627\u062f \u0627\u0644\u0643\u0644\u064a",color:"#d98a2b",bg:"#fcf1e2",icon:"trend",exam:"\u0663 \u064a\u0646\u0627\u064a\u0631 \u00b7 \u0661\u0660\u2013\u0661\u0662"},'
     '{id:"inv",name:"\u0645\u0628\u062f\u0623 \u0627\u0644\u0627\u0633\u062a\u062b\u0645\u0627\u0631",color:"#2f7fc1",bg:"#e4f0fa",icon:"chart",exam:"\u0663\u0661 \u062f\u064a\u0633\u0645\u0628\u0631 \u00b7 \u0661\u0660\u2013\u0661\u0662"},'
     '{id:"ins",name:"\u0627\u0644\u062a\u0623\u0645\u064a\u0646 \u0648\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0645\u062e\u0627\u0637\u0631",color:"#c4505c",bg:"#fbe8ea",icon:"shield",exam:"\u0665 \u064a\u0646\u0627\u064a\u0631 \u00b7 \u0661\u0660\u2013\u0661\u0662"}'
+    ',{id:"course",name:"\u0627\u0644\u0643\u0648\u0631\u0633",color:"#6b5bd2",bg:"#ece9fb",icon:"book"}'
     ']/*NB:/SUBJECTS*/'
 )
 a = s.find("/*NB:SUBJECTS*/")
@@ -142,7 +143,7 @@ sheets_screen = (
     'i.jsx(Qe,{title:"لسه فاضية",text:"لما تتضاف شيتات مستخرجة للمادة هتظهر هنا.",icon:Fu(L,26)})'
     ']})})(),'
 )
-s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(L,xl),' + sheets_screen)
+s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(L,xl),x.key==="course-defs"&&L&&nbCoursePage(L,xl,"التعاريف",NB_COURSE.defsSub,NB_COURSE.defsHtml),x.key==="course-summary"&&L&&nbCoursePage(L,xl,"الملخص الشامل",NB_COURSE.summarySub,NB_COURSE.summaryHtml),x.key==="course-quiz"&&L&&i.jsx(nbCourseQuiz,{L:L,nav:xl}),x.key==="essayq"&&L&&nbEssayQ(x,L,xl),' + sheets_screen)
 
 # sheet counts used by the card must match the lectures actually injected
 RES_SHEETS = {'acc': 4, 'eth': 3, 'inv': 2, 'mac': 2, 'ins': 2}
@@ -298,7 +299,8 @@ helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=F
 helpers += "\n" + open(os.path.join(BUILD, "offline-export.js"), encoding="utf-8").read() + "\n"
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
-s = s[:yy_pos] + helpers + "\n((subjects, schedule) => {\n  const original = new Map(subjects.map((subject, index) => [subject.id, index]));\n  const nextStart = id => {\n    const item = schedule[id];\n    const start = Date.parse(item?.start || \"\");\n    const end = Date.parse(item?.end || \"\");\n    return Number.isFinite(start) && Number.isFinite(end) && end >= Date.now() ? start : null;\n  };\n  subjects.sort((a, b) => {\n    const aStart = nextStart(a.id);\n    const bStart = nextStart(b.id);\n    if (aStart !== null && bStart !== null) return aStart - bStart;\n    if (aStart !== null) return -1;\n    if (bStart !== null) return 1;\n    return original.get(a.id) - original.get(b.id);\n  });\n})(Ye, NB_EXAM_SCHEDULE);\n" + s[yy_pos:]
+course = open(os.path.join(BUILD, "course-content.js"), encoding="utf-8").read()
+s = s[:yy_pos] + helpers + "\n" + course + "\n((subjects, schedule) => {\n  const original = new Map(subjects.map((subject, index) => [subject.id, index]));\n  const nextStart = id => {\n    const item = schedule[id];\n    const start = Date.parse(item?.start || \"\");\n    const end = Date.parse(item?.end || \"\");\n    return Number.isFinite(start) && Number.isFinite(end) && end >= Date.now() ? start : null;\n  };\n  subjects.sort((a, b) => {\n    const aStart = nextStart(a.id);\n    const bStart = nextStart(b.id);\n    if (aStart !== null && bStart !== null) return aStart - bStart;\n    if (aStart !== null) return -1;\n    if (bStart !== null) return 1;\n    return original.get(a.id) - original.get(b.id);\n  });\n})(Ye, NB_EXAM_SCHEDULE);\n" + s[yy_pos:]
 
 # 6. styles
 css = open(os.path.join(BUILD, "extra.css"), encoding="utf-8").read()
