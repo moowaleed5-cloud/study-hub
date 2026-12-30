@@ -290,6 +290,6 @@ html.dark .nb-laws-source{color:#93a3ab}
 html.dark .qz-switch{background:#3b4b52}
 html.dark .qz-switch.on{background:#3fa4b5}
 /* سبب مختصر جنب علامة الصح/الغلط في صفحة الصواب وغلط */
-.sheet table.tf-table .ans-cell{flex-wrap:nowrap;align-items:center;gap:6px;justify-content:flex-end}
+.sheet table.tf-table .ans-cell{flex-wrap:nowrap;align-items:center;gap:6px;justify-content:flex-start}
 .sheet .tf-tag{flex:0 1 auto;min-width:0;max-width:100%;font-size:11px;line-height:1.7;font-weight:600;color:#33535c;background:none;border:0;border-radius:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.dark .sheet .tf-tag{color:#c6dde3}
