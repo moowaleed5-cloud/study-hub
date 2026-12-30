@@ -301,3 +301,10 @@ html.dark .sheet .tf-tag{color:#c6dde3}
 .sheet .answer table.ans-tbl col.c-key{width:24%}
 html.dark .sheet .answer table.ans-tbl th,html.dark .sheet .answer table.ans-tbl td{border-color:#2f4a52}
 html.dark .sheet .answer table.ans-tbl th{background:#1c3238}
+
+/* course sheet: full reasons wrap instead of clipping, and section headings */
+.sheet .ans-cell .ans-w{flex:1 1 auto;min-width:0;white-space:normal;font-size:12px;line-height:1.75;font-weight:600;color:#33535c}
+html.dark .sheet .ans-cell .ans-w{color:#c6dde3}
+.sheet-sec{font-size:15px;font-weight:700;margin:20px 0 8px}
+.sheet .answer .src{font-size:12px;opacity:.7;margin:6px 0 0;font-weight:500}
+.sheet .ans-cell .ans-src{display:block;font-size:11.5px;opacity:.72;margin-top:2px;font-weight:500}

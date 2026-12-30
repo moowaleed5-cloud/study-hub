@@ -137,19 +137,20 @@ assert s.count(hdr) == 1
 sheets_screen = (
     'x.key==="sheets"&&L&&(()=>{const pages=rl.filter(q=>q.subject===L.id);'
     'if(L.id==="inv"){'
-    'const tf=pages.find(function(p){return p.id==="inv-tf"}),es=pages.find(function(p){return p.id==="inv-essay"});'
+    'const tf=pages.find(function(p){return p.id==="inv-tf"}),es=pages.find(function(p){return p.id==="inv-essay"}),cs=pages.find(function(p){return p.id==="inv-course"});'
     'const row=function(tid,title,sub,fn,n){return i.jsxs("button",{type:"button",className:"lecture-row","data-testid":tid,onClick:fn,children:['
     'i.jsx("span",{className:"lecture-number",children:ul(n)}),'
     'i.jsxs("span",{className:"lecture-info",children:[i.jsx("b",{children:title}),i.jsx("small",{children:sub})]}),'
     'i.jsx(Be,{size:17})]},tid)};'
     'return i.jsxs("section",{"data-testid":"screen-extracted",children:['
     'nbBack(xl,L.id," المادة"),'
-    'nbDocHead(L,"الشيتات المستخرجة","٤ صفحات مستخرجة · نص كامل بتمرير مستمر"),'
+    'nbDocHead(L,"الشيتات المستخرجة","٥ صفحات مستخرجة · نص كامل بتمرير مستمر"),'
     'i.jsx("div",{className:"lecture-list","data-testid":"list-extracted",children:['
     'row("lecture-inv-tf","صفحة الصح وغلط — ٩٠ عبارة","اختياري ٠ · صح وغلط ٩٠ · مقالي ٠ · تمارين ٠",function(){he(tf)},1),'
     'row("index-essayq","أسئلة المقالي المتوقعة","اختياري ٠ · صح وغلط ٠ · مقالي ٤ · تمارين ٠",function(){xl({key:"essayq",id:L.id})},2),'
     'row("lecture-inv-essay","صفحة المقالي — ١٢ سؤال","اختياري ٠ · صح وغلط ٠ · مقالي ١٢ · تمارين ٠",function(){he(es)},3),'
-    'row("mat-course","الكورس","التعاريف · الملخص الشامل · اختبار ٢٦ سؤال",function(){xl({key:"subject",id:"course"})},4)'
+    'row("mat-course","الكورس","التعاريف · الملخص الشامل · شيت الكورس",function(){xl({key:"subject",id:"course"})},4),'
+    'row("lecture-inv-course","شيت الكورس — ٢٦ سؤال","اختياري ٨ · صح وغلط ١٣ · مقالي ٥ · تمارين ٠",function(){he(cs)},5)'
     ']})]});}'
     'const d=pages;'
     'return i.jsxs("section",{"data-testid":"screen-extracted",children:['
@@ -159,10 +160,10 @@ sheets_screen = (
     'i.jsx(Qe,{title:"لسه فاضية",text:"لما تتضاف شيتات مستخرجة للمادة هتظهر هنا.",icon:Fu(L,26)})'
     ']})})(),'
 )
-s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(L,xl),x.key==="course-defs"&&L&&nbCoursePage(L,xl,"التعاريف",NB_COURSE.defsSub,NB_COURSE.defsHtml),x.key==="course-summary"&&L&&nbCoursePage(L,xl,"الملخص الشامل",NB_COURSE.summarySub,NB_COURSE.summaryHtml),x.key==="course-quiz"&&L&&i.jsx(nbCourseQuiz,{L:L,nav:xl}),x.key==="essayq"&&L&&nbEssayQ(x,L,xl),' + sheets_screen)
+s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(L,xl),x.key==="course-defs"&&L&&nbCoursePage(L,xl,"التعاريف",NB_COURSE.defsSub,NB_COURSE.defsHtml),x.key==="course-summary"&&L&&nbCoursePage(L,xl,"الملخص الشامل",NB_COURSE.summarySub,NB_COURSE.summaryHtml),x.key==="course-sheet"&&L&&(()=>{const p=rl.find(q=>q.id==="inv-course");return p?he(p):null})(),x.key==="essayq"&&L&&nbEssayQ(x,L,xl),' + sheets_screen)
 
 # sheet counts used by the card must match the lectures actually injected
-RES_SHEETS = {'acc': 4, 'eth': 3, 'inv': 2, 'mac': 2, 'ins': 2}
+RES_SHEETS = {'acc': 4, 'eth': 3, 'inv': 4, 'mac': 2, 'ins': 2}
 for k, v in counts.items():
     assert RES_SHEETS[k] == v, (k, v)
 
