@@ -190,6 +190,15 @@ function nbMatCard(L,nav,key,title,sub){
   },key);
 }
 
+function nbSheetCard(L,nav,pageId,title,sub){
+  return i.jsxs("button",{type:"button",className:"nb-mat","data-testid":"mat-"+pageId,
+    onClick:function(){nav({key:"reader",id:pageId})},
+    children:[
+      i.jsx("span",{className:"nb-mat-ic",children:nbIc("doc")}),
+      i.jsxs("span",{className:"nb-mat-t",children:[i.jsx("b",{children:title}),i.jsx("small",{children:sub})]})
+    ]});
+}
+
 function NbSubjectCountdown(props){
   const [now,setNow]=_l.useState(function(){return Date.now()});
   const schedule=(typeof NB_EXAM_SCHEDULE==="object"&&NB_EXAM_SCHEDULE[props.subjectId])||null;
@@ -210,6 +219,17 @@ function NbSubjectCountdown(props){
 
 function nbMat(L,nav){
   const r=NB_RES[L.id]||{};
+  if(L.id==="inv"){
+    return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
+      nbSheetCard(L,nav,"inv-tf","الصح وغلط","٩٠ عبارة"),
+      nbMatCard(L,nav,"essayq","أسئلة المقالي المتوقعة",ul((r.essayQuestions||[]).length)+" سؤال"),
+      nbSheetCard(L,nav,"inv-essay","المقالي الكامل","١٢ سؤال"),
+      nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
+      nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
+      nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
+      nbMatCard(L,nav,"laws","قوانين المادة",ul(NB_LAWS.count)+" قانون · "+ul(NB_LAWS.totalQuestions)+" سؤال")
+    ]});
+  }
   if(L.id==="course"){
     const cq=(NB_COURSE.quiz||[]).length;
     return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
