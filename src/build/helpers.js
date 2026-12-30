@@ -181,7 +181,7 @@ function nbMatCard(L,nav,key,title,sub){
     "data-testid":"mat-"+key,
     onClick:function(){nav(key.indexOf("course-")===0?{key:key,id:L.id}:{key:key==="questions"||key==="essayq"||key==="sheets"||key==="exams"||key==="laws"?key:"pdf",id:L.id,doc:key})},
     children:[
-      i.jsx("span",{className:"nb-mat-ic",children:nbIc(key==="book"||key==="lectures"?"book":key==="scans"?"scan":key==="sheets"?"doc":key==="exams"?"exam":key==="laws"?"laws":"q")}),
+      i.jsx("span",{className:"nb-mat-ic",children:nbIc(key==="book"||key==="lectures"?"book":key==="scans"?"scan":key==="sheets"||key==="course-defs"||key==="course-summary"?"doc":key==="exams"||key==="course-quiz"?"exam":key==="laws"?"laws":"q")}),
       i.jsxs("span",{className:"nb-mat-t",children:[
         i.jsx("b",{children:title}),
         i.jsx("small",{children:sub})
