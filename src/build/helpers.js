@@ -221,17 +221,11 @@ function nbMat(L,nav){
   const r=NB_RES[L.id]||{};
   if(L.id==="inv"){
     return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
-      nbSheetCard(L,nav,"inv-tf","الصح وغلط","٩٠ عبارة"),
-      nbMatCard(L,nav,"essayq","أسئلة المقالي المتوقعة",ul((r.essayQuestions||[]).length)+" سؤال"),
-      nbSheetCard(L,nav,"inv-essay","المقالي الكامل","١٢ سؤال"),
+      nbMatCard(L,nav,"sheets","الشيتات المستخرجة","٤ صفحات مستخرجة"),
       nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
       nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
       nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
-      nbMatCard(L,nav,"laws","قوانين المادة",ul(NB_LAWS.count)+" قانون · "+ul(NB_LAWS.totalQuestions)+" سؤال"),
-      i.jsxs("button",{type:"button",className:"nb-mat","data-testid":"mat-course",onClick:function(){nav({key:"subject",id:"course"})},children:[
-        i.jsx("span",{className:"nb-mat-ic",children:nbIc("book")}),
-        i.jsxs("span",{className:"nb-mat-t",children:[i.jsx("b",{children:"الكورس"}),i.jsx("small",{children:"التعاريف والملخص · اختبار ٢٦ سؤال"})]})
-      ]})
+      nbMatCard(L,nav,"laws","قوانين المادة",ul(NB_LAWS.count)+" قانون · "+ul(NB_LAWS.totalQuestions)+" سؤال")
     ]});
   }
   if(L.id==="course"){
