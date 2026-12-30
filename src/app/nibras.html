@@ -454,7 +454,7 @@ function QuizHub({subjectId,onBack}){
           qh("p",{className:"qz-subj-name",style:{color:s.color}},s.name),
           s.lectures.map(l=>{
             const realIds=l.sections.filter(x=>x.n>0).map(x=>x.id),practiceOnly=!realIds.length&&hasPracticeLecture(l),ids=realIds.length?realIds:practiceOnly?[l.id]:[],st=stateOf(ids),isOpen=open.has(l.id);
-            const practiceSummary=practiceOnly?`${ul(essaySource.filter(q=>q.lectureId===l.id).length)} سؤال مقالي · ${ul(exerciseSource.filter(q=>q.lectureId===l.id).length)} تمارين`:`${ul(ids.filter(x=>sel.has(x)).length)} من ${ul(ids.length)} قسم · ${ul(l.facts.length)} عنصر`;
+            const practiceSummary=practiceOnly?`${ul(essaySource.filter(q=>q.lectureId===l.id).length)} سؤال مقالي · ${ul(exerciseSource.filter(q=>q.lectureId===l.id).length)} تمارين`:`${ul(ids.filter(x=>sel.has(x)).length)} من ${ul(ids.length)} قسم · ${ul(l.facts.length)} عنصر`+(essaySource.filter(q=>q.lectureId===l.id).length?` · ${ul(essaySource.filter(q=>q.lectureId===l.id).length)} سؤال مقالي`:"");
             return qh("div",{key:l.id,className:"qz-lec"},
               qh("div",{className:`qz-lec-head${st!=="none"?" on":""}`},
                 qh("button",{type:"button",className:"qz-lec-main",onClick:()=>toggle(ids),"aria-pressed":st==="all"},
