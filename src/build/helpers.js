@@ -221,7 +221,7 @@ function nbMat(L,nav){
   const r=NB_RES[L.id]||{};
   if(L.id==="inv"){
     return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
-      nbMatCard(L,nav,"sheets","الشيتات المستخرجة","٥ صفحات مستخرجة"),
+      nbMatCard(L,nav,"sheets","الشيتات المستخرجة","٤ صفحات مستخرجة"),
       nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
       nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
       nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
@@ -233,7 +233,7 @@ function nbMat(L,nav){
     return i.jsxs("div",{className:"nb-mats",style:{"--subject-color":L.color,"--subject-bg":L.bg},children:[
       nbMatCard(L,nav,"course-defs","التعاريف",NB_COURSE.defsSub),
       nbMatCard(L,nav,"course-summary","الملخص الشامل",NB_COURSE.summarySub),
-      nbMatCard(L,nav,"course-sheet","شيت الكورس",cq?(ul(cq)+" سؤال · كامل بالحل"):"لسه فاضية")
+      nbMatCard(L,nav,"course-sheet","الصح وغلط",cq?(ul(cq)+" سؤال · كامل بالحل"):"لسه فاضية")
     ]});
   }
   const qn=(r.questions||[]).length;
