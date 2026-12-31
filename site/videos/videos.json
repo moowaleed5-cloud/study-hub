@@ -1,5 +1,5 @@
 {
-  "version": "17",
+  "version": "18",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -840,6 +840,34 @@
       "title": "فيديو شرح السؤال",
       "label": "المقالي ١١ — المتعاملون في سوق الأوراق المالية",
       "duration": 25.3,
+      "badge": "جديد"
+    },
+    "mac-essay-2": {
+      "file": "mac-essay-2.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٢ — وجهة نظر كنز في الركود",
+      "duration": 43.07,
+      "badge": "جديد"
+    },
+    "mac-essay-3": {
+      "file": "mac-essay-3.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٣ — تجنب الازدواج في حساب الناتج القومي",
+      "duration": 39.3,
+      "badge": "جديد"
+    },
+    "mac-essay-5": {
+      "file": "mac-essay-5.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٥ — السياسة النقدية وأدواتها",
+      "duration": 46.3,
+      "badge": "جديد"
+    },
+    "mac-essay-8": {
+      "file": "mac-essay-8.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٨ — العوامل الداخلية للتضخم",
+      "duration": 41.25,
       "badge": "جديد"
     }
   },
