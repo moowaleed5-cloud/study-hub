@@ -1,5 +1,5 @@
 {
-  "version": "18",
+  "version": "19",
   "base": "https://study-hub-dqv.pages.dev/videos/",
   "items": {
     "acc-ex-1": {
@@ -868,6 +868,34 @@
       "title": "فيديو شرح السؤال",
       "label": "المقالي ٨ — العوامل الداخلية للتضخم",
       "duration": 41.25,
+      "badge": "جديد"
+    },
+    "mac-essay-1": {
+      "file": "mac-essay-1.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ١ — المخزون السلعي الراكد: أسبابه وآثاره",
+      "duration": 32.3,
+      "badge": "جديد"
+    },
+    "mac-essay-4": {
+      "file": "mac-essay-4.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٤ — حساب الدخل القومي من الضرائب والإعانات",
+      "duration": 23.85,
+      "badge": "جديد"
+    },
+    "mac-essay-6": {
+      "file": "mac-essay-6.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٦ — تعريف المصطلحات",
+      "duration": 32.45,
+      "badge": "جديد"
+    },
+    "mac-essay-7": {
+      "file": "mac-essay-7.mp4",
+      "title": "فيديو شرح السؤال",
+      "label": "المقالي ٧ — العوامل الخارجية للتضخم",
+      "duration": 17.7,
       "badge": "جديد"
     }
   },
