@@ -191,6 +191,23 @@ sheets_screen = (
     ']})})(),'
 )
 s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(L,xl),x.key==="course-defs"&&L&&nbCoursePage(L,xl,"التعاريف",NB_COURSE.defsSub,NB_COURSE.defsHtml),x.key==="course-summary"&&L&&nbCoursePage(L,xl,"الملخص الشامل",NB_COURSE.summarySub,NB_COURSE.summaryHtml),x.key==="course-sheet"&&L&&(()=>{const p=rl.find(q=>q.id==="inv-course");return p?he(p):null})(),x.key==="essayq"&&L&&nbEssayQ(x,L,xl),' + sheets_screen)
+# 5b. home shortcut for the expected questions + a links block on the review index
+home_anchor = 'children:[i.jsx("b",{children:"المقالي"}),i.jsx("small",{children:"أعداد المقال في كل شيت"})]})]})'
+assert s.count(home_anchor) == 1
+home_card = (
+    ',(()=>{const fid=(nbFocus||nextExam).id;'
+    'if(!(fid==="mac"&&typeof NB_MAC_QUESTIONS!=="undefined"&&NB_MAC_QUESTIONS.length))return null;'
+    'return i.jsxs("button",{type:"button",className:"panel tool-card","data-testid":"home-shortcut-expected",'
+    'onClick:()=>xl({key:"questions",id:fid}),children:['
+    'i.jsx("span",{className:"tool-icon",children:i.jsx(nbExpectedIcon,{size:19})}),'
+    'i.jsxs("span",{children:[i.jsx("b",{children:"الأسئلة المتوقعة"}),i.jsx("small",{children:"المرشحة للامتحان · بالحل"})]})]})})()'
+)
+s = s.replace(home_anchor, home_anchor + home_card, 1)
+
+index_anchor = '"اختر الشيت لفتحه، وشاهد عدد الأسئلة المتاحة في كل نوع."),(()=>{const base=rl.filter(p=>p.subject===L.id);'
+assert s.count(index_anchor) == 1
+s = s.replace(index_anchor, index_anchor.replace('(()=>{const base=rl.filter', 'nbExpectedBlock(L,xl),(()=>{const base=rl.filter'), 1)
+
 
 # sheet counts used by the card must match the lectures actually injected
 RES_SHEETS = {'acc': 4, 'eth': 3, 'inv': 4, 'mac': 2, 'ins': 2}

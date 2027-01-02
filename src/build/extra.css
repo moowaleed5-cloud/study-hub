@@ -328,3 +328,13 @@ html.dark .sheet .ans-cell .ans-w{color:#c6dde3}
 .nb-q-q ul.terms{margin:6px 0 0;padding-inline-start:18px;line-height:1.9}
 .nb-q-body{margin-top:10px}
 .nb-q-video:empty{display:none}
+
+/* Expected questions: home shortcut + links block on the review index. */
+.nb-expected{display:grid;gap:7px;padding:13px 15px;margin:2px 0 14px;border-radius:16px;border:1px solid color-mix(in srgb,hsl(var(--primary)) 24%,hsl(var(--border)));background:color-mix(in srgb,hsl(var(--primary)) 7%,hsl(var(--card)))}
+.nb-expected-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:15px;line-height:1.7}
+.nb-expected-nums{display:inline-flex;align-items:center;gap:1px}
+.nb-expected-sep{opacity:.6;padding:0 1px}
+.nb-expected-num{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 9px;border:1px solid color-mix(in srgb,hsl(var(--primary)) 38%,hsl(var(--border)));border-radius:11px;background:hsl(var(--card));color:hsl(var(--primary));font:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer}
+.nb-expected-num:active{transform:scale(.96)}
+.nb-expected>small{color:hsl(var(--muted-foreground));font-size:12px;line-height:1.6}
+.nb-q-target{outline:2px solid color-mix(in srgb,hsl(var(--primary)) 50%,transparent);outline-offset:3px;border-radius:18px;transition:outline-color .3s ease}
