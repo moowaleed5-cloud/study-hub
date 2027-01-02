@@ -471,7 +471,7 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#0a2b33 0%,#10414c 
     }, 650);
   }
 
-  var TARGETS = [".essay[id]", "ol.mcq > li[id]", "table.tf-table tbody tr[id]"];
+  var TARGETS = [".essay[id]", "ol.mcq > li[id]", "table.tf-table tbody tr[id]", "[data-nb-video-id]"];
 
   function mountCard(node, id, item) {
     var card = buildCard(id, item);
@@ -514,7 +514,7 @@ html.dark .nb-video-pinned{background:linear-gradient(135deg,#0a2b33 0%,#10414c 
         var nodes = bodies[i].querySelectorAll(TARGETS[k]);
         for (var j = 0; j < nodes.length; j++) {
           var node = nodes[j];
-          var id = node.id;
+          var id = node.id || node.getAttribute("data-nb-video-id");
           var item = MAP[id];
           if (!item || !item.file) continue;
           if (node.querySelector(".nb-video") || node.hasAttribute("data-nb-video-host")) continue;

@@ -108,7 +108,9 @@ def expected_mac_questions():
         qhtml = re.sub(r'<span class="q-badge">[^<]*</span>', "", qhtml)
         astart = seg.index('<div class="answer">') + len('<div class="answer">')
         body = re.sub(r"</div>\s*</div>\s*$", "", seg[astart:]).strip()
-        out.append({"title": titles[eid], "html": qhtml, "answerHtml": body})
+        plain = re.sub(r"<[^>]+>", " ", qhtml)
+        plain = re.sub(r"\s+", " ", plain).strip()
+        out.append({"title": plain, "html": qhtml, "answerHtml": body, "essayId": eid})
     return out
 
 
@@ -179,6 +181,7 @@ sheets_screen = (
     'row("lecture-inv-essay","صفحة المقالي — ١٢ سؤال","اختياري ٠ · صح وغلط ٠ · مقالي ١٢ · تمارين ٠",function(){he(es)},3),'
     'row("mat-course","الكورس","التعاريف · الملخص الشامل · الصح وغلط",function(){xl({key:"subject",id:"course"})},4)'
     ']})]});}'
+    'if(L.id==="mac"){const tf=pages.find(function(p){return p.id==="mac-tf"}),es=pages.find(function(p){return p.id==="mac-essay"});const row=function(tid,title,sub,fn,n){return i.jsxs("button",{type:"button",className:"lecture-row","data-testid":tid,onClick:fn,children:[i.jsx("span",{className:"lecture-number",children:ul(n)}),i.jsxs("span",{className:"lecture-info",children:[i.jsx("b",{children:title}),i.jsx("small",{children:sub})]}),i.jsx(Be,{size:17})]},tid)};return i.jsxs("section",{"data-testid":"screen-extracted",children:[nbBack(xl,L.id," المادة"),nbDocHead(L,"الشيتات المستخرجة","٣ صفحات مستخرجة · نص كامل بتمرير مستمر"),i.jsx("div",{className:"lecture-list","data-testid":"list-extracted",children:[row("lecture-mac-tf",tf?tf.title:"صفحة الصح وغلط","٤٥ عبارة صح وغلط · جواب وتعليل كل عبارة",function(){he(tf)},1),row("lecture-mac-essay",es?es.title:"صفحة المقالي","٨ أسئلة مقالية · جواب كل سؤال تحته",function(){he(es)},2),row("questions-mac","الأسئلة المتوقعة","٣ أسئلة متوقعة · الجواب كامل تحت كل سؤال",function(){xl({key:"questions",id:"mac"})},3)]})]});}'
     'const d=pages;'
     'return i.jsxs("section",{"data-testid":"screen-extracted",children:['
     'nbBack(xl,L.id," المادة"),'

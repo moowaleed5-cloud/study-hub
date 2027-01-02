@@ -242,7 +242,7 @@ function nbMat(L,nav){
     nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
-    (qn||!(r.essayQuestions||[]).length)?nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"):null,
+    (L.id!=="mac"&&(qn||!(r.essayQuestions||[]).length))?nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"):null,
     (r.essayQuestions||[]).length?nbMatCard(L,nav,"essayq","أسئلة المقالي المتوقعة",ul(r.essayQuestions.length)+" سؤال"):null,
     L.id==="inv"?nbMatCard(L,nav,"laws","قوانين المادة",ul(NB_LAWS.count)+" قانون · "+ul(NB_LAWS.totalQuestions)+" سؤال"):null,
   ]});
@@ -419,24 +419,12 @@ function nbQ(x,L,nav){
   const qs=(x.id==="mac"&&typeof NB_MAC_QUESTIONS!=="undefined")?NB_MAC_QUESTIONS:(r.questions||[]);
   const head=nbDocHead(L,"الأسئلة المتوقعة",qs.length?(ul(qs.length)+" سؤال"):"مساحة الأسئلة المتوقعة جاهزة للمادة.");
   const body=qs.length
-    ? i.jsx("div",{className:"lecture-list",children:qs.map(function(q,k){
+    ? i.jsx("div",{className:"lecture-list","data-lecture-body":"1",children:qs.map(function(q,k){
         const shortAnswer=q.shortAnswer||[];
-        const open=k===0;
-        return i.jsx("div",{className:"panel nb-q"+(open?" is-open":""),children:i.jsxs("div",{children:[
-          i.jsx("button",{type:"button",className:"nb-q-head","aria-expanded":open?"true":"false","data-testid":"qacc-"+(k+1),onClick:function(e){
-            var b=e.currentTarget;
-            var panel=b.parentNode;
-            var box=panel?panel.querySelector(".nb-q-body"):null;
-            if(!box)return;
-            var isOpen=!box.hasAttribute("hidden");
-            if(isOpen){box.setAttribute("hidden","");b.setAttribute("aria-expanded","false");if(panel)panel.classList.remove("is-open");}
-            else{box.removeAttribute("hidden");b.setAttribute("aria-expanded","true");if(panel)panel.classList.add("is-open");}
-          },children:[
-            i.jsx("b",{children:q.title||("سؤال "+ul(k+1))}),
-            i.jsx("span",{className:"nb-q-chev","aria-hidden":"true",children:"▾"})
-          ]}),
+        return i.jsx("div",{className:"panel nb-q",children:i.jsxs("div",{children:[
           i.jsx("div",{className:"nb-q-q",dangerouslySetInnerHTML:{__html:q.html||""}}),
-          q.answerHtml?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",hidden:!open,children:i.jsx("div",{className:"answer",dangerouslySetInnerHTML:{__html:q.answerHtml}})}):(shortAnswer.length?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",hidden:!open,children:i.jsx("div",{className:"answer",children:shortAnswer.map(function(line,index){return i.jsx("p",{children:"• "+line},index)})})}):null)
+          q.answerHtml?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",children:i.jsx("div",{className:"answer",dangerouslySetInnerHTML:{__html:q.answerHtml}})}):(shortAnswer.length?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",children:i.jsx("div",{className:"answer",children:shortAnswer.map(function(line,index){return i.jsx("p",{children:"• "+line},index)})})}):null),
+          q.essayId?i.jsx("div",{className:"nb-q-video","data-nb-video-id":q.essayId}):null
         ]})},k);
       })})
     : i.jsx(Qe,{title:"لسه فاضية",text:"لما تبعت الأسئلة المتوقعة للمادة هتظهر هنا، بنفس ترتيبها.",icon:Fu(L,26)});
