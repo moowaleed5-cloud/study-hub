@@ -418,13 +418,25 @@ function nbQ(x,L,nav){
   const r=NB_RES[x.id]||{};
   const qs=r.questions||[];
   const head=nbDocHead(L,"الأسئلة المتوقعة",qs.length?(ul(qs.length)+" سؤال"):"مساحة الأسئلة المتوقعة جاهزة للمادة.");
-  function nbJump(id){
-    var tries=0;
-    (function go(){
-      var el=document.getElementById(id);
-      if(el){el.scrollIntoView({block:"start"});el.classList.add("nb-flash");setTimeout(function(){el.classList.remove("nb-flash")},1600);return;}
-      if(tries++<24)setTimeout(go,250);
-    })();
+  function nbJump(sheetId,essayId){
+    var steps=['[data-testid="nav-subjects"]','[data-testid="subject-'+x.id+'"]','[data-testid="mat-sheets"]','[data-testid="lecture-'+sheetId+'"]'];
+    var i=0,tries=0;
+    function flash(){
+      var n=0;
+      (function go(){
+        var el=document.getElementById(essayId);
+        if(el){el.scrollIntoView({block:"start"});el.classList.add("nb-flash");setTimeout(function(){el.classList.remove("nb-flash")},1600);return;}
+        if(n++<24)setTimeout(go,250);
+      })();
+    }
+    var timer=setInterval(function(){
+      tries++;
+      if(tries>90){clearInterval(timer);return;}
+      var el=document.querySelector(steps[i]);
+      if(!el)return;
+      el.click();i++;
+      if(i>=steps.length){clearInterval(timer);setTimeout(flash,500);}
+    },300);
   }
   const body=qs.length
     ? i.jsx("div",{className:"lecture-list",children:qs.map(function(q,k){
@@ -433,7 +445,7 @@ function nbQ(x,L,nav){
           i.jsx("b",{children:q.title||("سؤال "+ul(k+1))}),
           i.jsx("div",{dangerouslySetInnerHTML:{__html:q.html||""}}),
           q.answerHtml?i.jsx("div",{className:"sheet",dir:"rtl",children:i.jsx("div",{className:"answer",dangerouslySetInnerHTML:{__html:q.answerHtml}})}):(shortAnswer.length?i.jsx("div",{className:"sheet",dir:"rtl",children:i.jsx("div",{className:"answer",children:shortAnswer.map(function(line,index){return i.jsx("p",{children:"• "+line},index)})})}):null),
-          q.jump?i.jsx("button",{type:"button",className:"button button-soft",style:{marginTop:10},"data-testid":"qjump-"+q.jump,onClick:function(){nav({key:"pdf",id:x.id,doc:"essay"});setTimeout(function(){nbJump(q.jump)},350);},children:"افتح الإجابة في الشيت"}):null
+          q.jump?i.jsx("button",{type:"button",className:"button button-soft",style:{marginTop:10},"data-testid":"qjump-"+q.jump,onClick:function(){nbJump(q.jump.replace(/-\d+$/,""),q.jump);},children:"افتح الإجابة في الشيت"}):null
         ]})},k);
       })})
     : i.jsx(Qe,{title:"لسه فاضية",text:"لما تبعت الأسئلة المتوقعة للمادة هتظهر هنا، بنفس ترتيبها.",icon:Fu(L,26)});
