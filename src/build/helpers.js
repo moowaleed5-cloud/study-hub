@@ -393,55 +393,45 @@ function nbPdf(x,L,nav){
 }
 
 
-function nbExpectedIcon(props){
-  return i.jsx(I0,{size:(props&&props.size)||19});
+function nbEssayCount(html){
+  var m=(html||"").match(/class="essay"/g);
+  return m?m.length:0;
 }
 
-function nbExpectedNumbers(L){
-  if(!L) return [];
-  if(L.id==="mac"&&typeof NB_MAC_QUESTIONS!=="undefined"&&NB_MAC_QUESTIONS.length){
-    return NB_MAC_QUESTIONS.map(function(q){
-      var m=/^mac-essay-(\d+)$/.exec(q.essayId||"");
-      return m?{n:parseInt(m[1],10),essayId:q.essayId}:null;
-    }).filter(Boolean);
-  }
-  return [];
+function nbEssayPanels(qs){
+  return i.jsx("div",{className:"lecture-list","data-lecture-body":"1",children:qs.map(function(q,k){
+    const shortAnswer=q.shortAnswer||[];
+    return i.jsx("div",{className:"panel nb-q",children:i.jsxs("div",{children:[
+      i.jsx("div",{className:"nb-q-q",dangerouslySetInnerHTML:{__html:q.html||""}}),
+      q.answerHtml?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",children:i.jsx("div",{className:"answer",dangerouslySetInnerHTML:{__html:q.answerHtml}})}):(shortAnswer.length?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",children:i.jsx("div",{className:"answer",children:shortAnswer.map(function(line,index){return i.jsx("p",{children:"• "+line},index)})})}):null),
+      q.essayId?i.jsx("div",{className:"nb-q-video","data-nb-video-id":q.essayId}):null
+    ]})},k);
+  })});
 }
 
-function nbScrollToQuestion(essayId){
-  if(!essayId) return;
-  var tries=0;
-  (function attempt(){
-    var el=document.getElementById("nb-q-"+essayId);
-    if(el){
-      var top=el.getBoundingClientRect().top+window.scrollY-14;
-      window.scrollTo({top:top<0?0:top,behavior:"smooth"});
-      el.classList.add("nb-q-target");
-      setTimeout(function(){
-        var again=el.getBoundingClientRect().top+window.scrollY-14;
-        window.scrollTo({top:again<0?0:again,behavior:"auto"});
-      },520);
-      setTimeout(function(){el.classList.remove("nb-q-target")},2000);
-      return;
-    }
-    if(tries++<25) setTimeout(attempt,100);
-  })();
-}
-
-function nbExpectedBlock(L,nav){
-  var items=nbExpectedNumbers(L);
-  if(!items.length) return null;
-  return i.jsxs("div",{className:"panel nb-expected","data-testid":"expected-links",children:[
-    i.jsxs("div",{className:"nb-expected-head",children:[
-      i.jsx("b",{children:"الأسئلة المتوقعة:"}),
-      i.jsx("span",{className:"nb-expected-nums",children:items.map(function(it,k){
-        return i.jsxs("span",{children:[
-          k?i.jsx("span",{className:"nb-expected-sep",children:"،"}):null,
-          i.jsx("button",{type:"button",className:"nb-expected-num","data-testid":"expected-link-"+it.n,onClick:function(){nav({key:"questions",id:L.id});nbScrollToQuestion(it.essayId)},children:ul(it.n)})
-        ]},it.essayId);
-      })})
+function nbEssayScreen(props){
+  const L=props.L, nav=props.nav;
+  const s=_l.useState("full"), tab=s[0], setTab=s[1];
+  const expected=(typeof NB_MAC_QUESTIONS!=="undefined")?NB_MAC_QUESTIONS:[];
+  const fullHtml=(typeof NB_MAC_ESSAY_HTML!=="undefined")?NB_MAC_ESSAY_HTML:"";
+  const fullCount=nbEssayCount(fullHtml);
+  const tabBtn=function(key,title,sub,tid){
+    return i.jsxs("button",{type:"button",className:"nb-tab"+(tab===key?" is-active":""),"data-testid":tid,"aria-pressed":tab===key,onClick:function(){setTab(key)},children:[
+      i.jsx("b",{children:title}),
+      i.jsx("small",{children:sub})
+    ]});
+  };
+  const body = tab==="full"
+    ? (fullHtml?i.jsx("div",{className:"nb-tab-body","data-lecture-body":"1","data-testid":"essay-full-body",dangerouslySetInnerHTML:{__html:fullHtml}}):i.jsx(Qe,{title:"لسه فاضية",text:"لما تتضاف أسئلة مقالية للمادة هتظهر هنا.",icon:Fu(L,26)}))
+    : (expected.length?nbEssayPanels(expected):i.jsx(Qe,{title:"لسه فاضية",text:"لما تبعت الأسئلة المتوقعة هتظهر هنا.",icon:Fu(L,26)}));
+  return i.jsxs("section",{"data-testid":"screen-essay","data-nb-hide-tour":"1",children:[
+    nbBack(nav,L.id," المادة"),
+    nbDocHead(L,"صفحة المقالي","الأسئلة المقالية الكاملة والأسئلة المتوقعة"),
+    i.jsxs("div",{className:"nb-tabs",children:[
+      tabBtn("full","الأسئلة المقالية الكاملة",fullCount?(ul(fullCount)+" أسئلة بجواباتهم"):"لسه فاضية","essay-tab-full"),
+      tabBtn("exp","أسئلة المقالي المتوقعة",expected.length?(ul(expected.length)+" أسئلة بنص السؤال والجواب والفيديو"):"لسه فاضية","essay-tab-expected")
     ]}),
-    i.jsx("small",{children:"اضغط الرقم يفتح السؤال وجوابه كامل."})
+    body
   ]});
 }
 
@@ -471,14 +461,7 @@ function nbQ(x,L,nav){
   const qs=(x.id==="mac"&&typeof NB_MAC_QUESTIONS!=="undefined")?NB_MAC_QUESTIONS:(r.questions||[]);
   const head=nbDocHead(L,"الأسئلة المتوقعة",qs.length?(ul(qs.length)+" سؤال"):"مساحة الأسئلة المتوقعة جاهزة للمادة.");
   const body=qs.length
-    ? i.jsx("div",{className:"lecture-list","data-lecture-body":"1",children:qs.map(function(q,k){
-        const shortAnswer=q.shortAnswer||[];
-        return i.jsx("div",{className:"panel nb-q",id:q.essayId?("nb-q-"+q.essayId):undefined,children:i.jsxs("div",{children:[
-          i.jsx("div",{className:"nb-q-q",dangerouslySetInnerHTML:{__html:q.html||""}}),
-          q.answerHtml?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",children:i.jsx("div",{className:"answer",dangerouslySetInnerHTML:{__html:q.answerHtml}})}):(shortAnswer.length?i.jsx("div",{className:"sheet nb-q-body",dir:"rtl",children:i.jsx("div",{className:"answer",children:shortAnswer.map(function(line,index){return i.jsx("p",{children:"• "+line},index)})})}):null),
-          q.essayId?i.jsx("div",{className:"nb-q-video","data-nb-video-id":q.essayId}):null
-        ]})},k);
-      })})
+    ? nbEssayPanels(qs)
     : i.jsx(Qe,{title:"لسه فاضية",text:"لما تبعت الأسئلة المتوقعة للمادة هتظهر هنا، بنفس ترتيبها.",icon:Fu(L,26)});
   return i.jsxs("section",{"data-nb-hide-tour":"1",children:[
     nbBack(nav,x.id," المادة"),

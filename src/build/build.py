@@ -97,10 +97,10 @@ def expected_mac_questions():
     titles = {
         "mac-essay-3": "\u0633\u0624\u0627\u0644 \u0661 \u2014 \u0627\u0644\u0627\u0632\u062f\u0648\u0627\u062c",
         "mac-essay-4": "\u0633\u0624\u0627\u0644 \u0662 \u2014 \u0627\u0644\u062f\u062e\u0644 \u0627\u0644\u0642\u0648\u0645\u064a",
-        "mac-essay-6": "\u0633\u0624\u0627\u0644 \u0663 \u2014 \u0627\u0644\u0645\u0635\u0637\u0644\u062d\u0627\u062a",
+        "mac-essay-5": "\u0633\u0624\u0627\u0644 \u0663 \u2014 \u0627\u0644\u0645\u0635\u0637\u0644\u062d\u0627\u062a",
     }
     out = []
-    for eid in ["mac-essay-3", "mac-essay-4", "mac-essay-6"]:
+    for eid in ["mac-essay-3", "mac-essay-4", "mac-essay-5"]:
         seg = segs[eid]
         qstart = seg.index('<p class="question">')
         qend = seg.index("</p>", qstart) + len("</p>")
@@ -181,7 +181,7 @@ sheets_screen = (
     'row("lecture-inv-essay","صفحة المقالي — ١٢ سؤال","اختياري ٠ · صح وغلط ٠ · مقالي ١٢ · تمارين ٠",function(){he(es)},3),'
     'row("mat-course","الكورس","التعاريف · الملخص الشامل · الصح وغلط",function(){xl({key:"subject",id:"course"})},4)'
     ']})]});}'
-    'if(L.id==="mac"){const tf=pages.find(function(p){return p.id==="mac-tf"}),es=pages.find(function(p){return p.id==="mac-essay"});const row=function(tid,title,sub,fn,n){return i.jsxs("button",{type:"button",className:"lecture-row","data-testid":tid,onClick:fn,children:[i.jsx("span",{className:"lecture-number",children:ul(n)}),i.jsxs("span",{className:"lecture-info",children:[i.jsx("b",{children:title}),i.jsx("small",{children:sub})]}),i.jsx(Be,{size:17})]},tid)};return i.jsxs("section",{"data-testid":"screen-extracted",children:[nbBack(xl,L.id," المادة"),nbDocHead(L,"الشيتات المستخرجة","٣ صفحات مستخرجة · نص كامل بتمرير مستمر"),i.jsx("div",{className:"lecture-list","data-testid":"list-extracted",children:[row("lecture-mac-tf",tf?tf.title:"صفحة الصح وغلط","٤٥ عبارة صح وغلط · جواب وتعليل كل عبارة",function(){he(tf)},1),row("lecture-mac-essay",es?es.title:"صفحة المقالي","٨ أسئلة مقالية · جواب كل سؤال تحته",function(){he(es)},2),row("questions-mac","الأسئلة المتوقعة","٣ أسئلة متوقعة · الجواب كامل تحت كل سؤال",function(){xl({key:"questions",id:"mac"})},3)]})]});}'
+    'if(L.id==="mac"){const tf=pages.find(function(p){return p.id==="mac-tf"}),es=pages.find(function(p){return p.id==="mac-essay"});const row=function(tid,title,sub,fn,n){return i.jsxs("button",{type:"button",className:"lecture-row","data-testid":tid,onClick:fn,children:[i.jsx("span",{className:"lecture-number",children:ul(n)}),i.jsxs("span",{className:"lecture-info",children:[i.jsx("b",{children:title}),i.jsx("small",{children:sub})]}),i.jsx(Be,{size:17})]},tid)};return i.jsxs("section",{"data-testid":"screen-extracted",children:[nbBack(xl,L.id," المادة"),nbDocHead(L,"الشيتات المستخرجة","٢ صفحتان مستخرجتان · نص كامل بتمرير مستمر"),i.jsx("div",{className:"lecture-list","data-testid":"list-extracted",children:[row("lecture-mac-tf",tf?tf.title:"صفحة الصح وغلط","٤٥ عبارة صح وغلط · جواب وتعليل كل عبارة",function(){he(tf)},1),row("lecture-mac-essay",es?es.title:"صفحة المقالي","٨ أسئلة مقالية · جواب كل سؤال تحته",function(){he(es)},2)]})]});}'
     'const d=pages;'
     'return i.jsxs("section",{"data-testid":"screen-extracted",children:['
     'nbBack(xl,L.id," المادة"),'
@@ -191,23 +191,12 @@ sheets_screen = (
     ']})})(),'
 )
 s = s.replace(hdr, hdr + 'x.key==="pdf"&&L&&nbPdf(x,L,xl),x.key==="questions"&&L&&nbQ(x,L,xl),x.key==="laws"&&L&&nbLawsScreen(L,xl),x.key==="course-defs"&&L&&nbCoursePage(L,xl,"التعاريف",NB_COURSE.defsSub,NB_COURSE.defsHtml),x.key==="course-summary"&&L&&nbCoursePage(L,xl,"الملخص الشامل",NB_COURSE.summarySub,NB_COURSE.summaryHtml),x.key==="course-sheet"&&L&&(()=>{const p=rl.find(q=>q.id==="inv-course");return p?he(p):null})(),x.key==="essayq"&&L&&nbEssayQ(x,L,xl),' + sheets_screen)
-# 5b. home shortcut for the expected questions + a links block on the review index
-home_anchor = 'children:[i.jsx("b",{children:"المقالي"}),i.jsx("small",{children:"أعداد المقال في كل شيت"})]})]})'
-assert s.count(home_anchor) == 1
-home_card = (
-    ',(()=>{const fid=(nbFocus||nextExam).id;'
-    'if(!(fid==="mac"&&typeof NB_MAC_QUESTIONS!=="undefined"&&NB_MAC_QUESTIONS.length))return null;'
-    'return i.jsxs("button",{type:"button",className:"panel tool-card","data-testid":"home-shortcut-expected",'
-    'onClick:()=>xl({key:"questions",id:fid}),children:['
-    'i.jsx("span",{className:"tool-icon",children:i.jsx(nbExpectedIcon,{size:19})}),'
-    'i.jsxs("span",{children:[i.jsx("b",{children:"الأسئلة المتوقعة"}),i.jsx("small",{children:"المرشحة للامتحان · بالحل"})]})]})})()'
-)
-s = s.replace(home_anchor, home_anchor + home_card, 1)
-
-index_anchor = '"اختر الشيت لفتحه، وشاهد عدد الأسئلة المتاحة في كل نوع."),(()=>{const base=rl.filter(p=>p.subject===L.id);'
-assert s.count(index_anchor) == 1
-s = s.replace(index_anchor, index_anchor.replace('(()=>{const base=rl.filter', 'nbExpectedBlock(L,xl),(()=>{const base=rl.filter'), 1)
-
+# 5b. the المقالي page (home shortcut) becomes two tabs: full essays + expected ones
+sum_start = 'x.key==="summary"&&L&&i.jsxs("section",{children:[i.jsxs("button",{className:"button button-soft",onClick:()=>xl({key:"subject",id:L.id})'
+assert s.count(sum_start) == 1
+s = s.replace('x.key==="summary"&&L&&i.jsxs("section"', 'x.key==="summary"&&L&&(L.id==="mac"?i.jsx(nbEssayScreen,{L:L,nav:xl}):i.jsxs("section"', 1)
+assert s.count(',x.key==="highlights"&&') == 1
+s = s.replace(',x.key==="highlights"&&', '),x.key==="highlights"&&', 1)
 
 # sheet counts used by the card must match the lectures actually injected
 RES_SHEETS = {'acc': 4, 'eth': 3, 'inv': 4, 'mac': 2, 'ins': 2}
@@ -359,7 +348,12 @@ exam_schedule = exam_schedule_starts()
 known_subject_ids = {"acc", "eth", "mac", "inv", "ins"}
 missing_schedule = sorted(known_subject_ids - set(exam_schedule))
 print("exam schedule entries:", len(exam_schedule), "| missing:", missing_schedule)
-helpers = "const NB_MAC_QUESTIONS=" + json.dumps(expected_mac_questions(), ensure_ascii=False, separators=(",", ":")) + ";\n" + "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\nconst NB_EXAM_SCHEDULE=" + json.dumps(exam_schedule, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
+def mac_essay_sheet_html():
+    path = os.path.join(ROOT, "site", "sheets", "mac.json")
+    data = json.load(open(path, encoding="utf-8"))
+    return next(sh["content"] for sh in data if sh["id"] == "mac-essay")
+
+helpers = "const NB_MAC_QUESTIONS=" + json.dumps(expected_mac_questions(), ensure_ascii=False, separators=(",", ":")) + ";\nconst NB_MAC_ESSAY_HTML=" + json.dumps(mac_essay_sheet_html(), ensure_ascii=False, separators=(",", ":")) + ";\n" + "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\nconst NB_EXAM_SCHEDULE=" + json.dumps(exam_schedule, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
 helpers += "\n" + open(os.path.join(BUILD, "offline-export.js"), encoding="utf-8").read() + "\n"
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
