@@ -84,6 +84,33 @@ NB_FILES = {
     "inv": os.path.join(SHEETS, "\u0645\u0628\u062f\u0623 \u0627\u0644\u0627\u0633\u062a\u062b\u0645\u0627\u0631.json"),
     "ins": os.path.join(SHEETS, "\u0627\u0644\u062a\u0623\u0645\u064a\u0646 \u0648\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0645\u062e\u0627\u0637\u0631.json"),
 }
+# Expected exam questions for the macro subject, taken verbatim from the
+# mac-essay sheet so the questions page and the sheet can never drift apart.
+def expected_mac_questions():
+    d = json.load(open(NB_FILES["mac"], encoding="utf-8"))
+    html = next(sh["html"] for sh in d["sheets"] if sh["id"] == "mac-essay")
+    marks = [(m.start(), m.group(1)) for m in re.finditer(r'<div class="essay" id="(mac-essay-\d+)">', html)]
+    segs = {}
+    for i, (pos, eid) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(html)
+        segs[eid] = html[pos:end]
+    titles = {
+        "mac-essay-3": "\u0633\u0624\u0627\u0644 \u0661 \u2014 \u0627\u0644\u0627\u0632\u062f\u0648\u0627\u062c",
+        "mac-essay-4": "\u0633\u0624\u0627\u0644 \u0662 \u2014 \u0627\u0644\u062f\u062e\u0644 \u0627\u0644\u0642\u0648\u0645\u064a",
+        "mac-essay-6": "\u0633\u0624\u0627\u0644 \u0663 \u2014 \u0627\u0644\u0645\u0635\u0637\u0644\u062d\u0627\u062a",
+    }
+    out = []
+    for eid in ["mac-essay-3", "mac-essay-4", "mac-essay-6"]:
+        seg = segs[eid]
+        qstart = seg.index('<p class="question">')
+        qend = seg.index("</p>", qstart) + len("</p>")
+        qhtml = re.sub(r'<span class="qnum">[^<]*</span>', "", seg[qstart:qend], count=1)
+        astart = seg.index('<div class="answer">') + len('<div class="answer">')
+        body = re.sub(r"</div>\s*</div>\s*$", "", seg[astart:]).strip()
+        out.append({"title": titles[eid], "html": qhtml, "answerHtml": body})
+    return out
+
+
 def js_str(v):
     return json.dumps(v, ensure_ascii=False)
 parts = []
@@ -311,7 +338,7 @@ exam_schedule = exam_schedule_starts()
 known_subject_ids = {"acc", "eth", "mac", "inv", "ins"}
 missing_schedule = sorted(known_subject_ids - set(exam_schedule))
 print("exam schedule entries:", len(exam_schedule), "| missing:", missing_schedule)
-helpers = "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\nconst NB_EXAM_SCHEDULE=" + json.dumps(exam_schedule, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
+helpers = "const NB_MAC_QUESTIONS=" + json.dumps(expected_mac_questions(), ensure_ascii=False, separators=(",", ":")) + ";\n" + "const NB_ASSET_VERSIONS=" + json.dumps(asset_versions, ensure_ascii=False, separators=(",", ":")) + ";\nconst NB_EXAM_SCHEDULE=" + json.dumps(exam_schedule, ensure_ascii=False, separators=(",", ":")) + ";\n" + helpers
 helpers += "\n" + open(os.path.join(BUILD, "offline-export.js"), encoding="utf-8").read() + "\n"
 yy_pos = s.find("function yy(")
 assert yy_pos != -1
