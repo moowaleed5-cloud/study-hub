@@ -308,3 +308,5 @@ html.dark .sheet .ans-cell .ans-w{color:#c6dde3}
 .sheet-sec{font-size:15px;font-weight:700;margin:20px 0 8px}
 .sheet .answer .src{font-size:12px;opacity:.7;margin:6px 0 0;font-weight:500}
 .sheet .ans-cell .ans-src{display:block;font-size:11.5px;opacity:.72;margin-top:2px;font-weight:500}
+
+.nb-flash{outline:2px solid var(--subject-color,#2b7a78);outline-offset:4px;border-radius:14px;transition:outline-color .25s}
