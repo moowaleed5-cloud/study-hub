@@ -105,6 +105,7 @@ def expected_mac_questions():
         qstart = seg.index('<p class="question">')
         qend = seg.index("</p>", qstart) + len("</p>")
         qhtml = re.sub(r'<span class="qnum">[^<]*</span>', "", seg[qstart:qend], count=1)
+        qhtml = re.sub(r'<span class="q-badge">[^<]*</span>', "", qhtml)
         astart = seg.index('<div class="answer">') + len('<div class="answer">')
         body = re.sub(r"</div>\s*</div>\s*$", "", seg[astart:]).strip()
         out.append({"title": titles[eid], "html": qhtml, "answerHtml": body})
