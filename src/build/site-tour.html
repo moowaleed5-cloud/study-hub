@@ -216,9 +216,29 @@ html.dark .nb-tour-later:hover{background:#1d4753}
     if (p && typeof p.catch === "function") p.catch(function () {});
   }
 
+  var syncing = false;
+  function syncTourVisibility() {
+    if (!btn || modal || card) return;
+    var hide = !!document.querySelector("[data-nb-hide-tour]");
+    if (hide) hideButton(); else showButton();
+  }
+  function watchTour() {
+    var pending = false;
+    try {
+      var obs = new MutationObserver(function () {
+        if (pending) return;
+        pending = true;
+        window.setTimeout(function () { pending = false; syncTourVisibility(); }, 120);
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    window.setTimeout(syncTourVisibility, 400);
+  }
+
   function start() {
     btn = buildButton();
     showButton();
+    watchTour();
     if (!seen()) window.setTimeout(showCard, 1300);
   }
 

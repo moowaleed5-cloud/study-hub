@@ -449,7 +449,7 @@ function nbQ(x,L,nav){
         ]})},k);
       })})
     : i.jsx(Qe,{title:"لسه فاضية",text:"لما تبعت الأسئلة المتوقعة للمادة هتظهر هنا، بنفس ترتيبها.",icon:Fu(L,26)});
-  return i.jsxs("section",{style:{paddingBottom:150},children:[
+  return i.jsxs("section",{style:{paddingBottom:150},"data-nb-hide-tour":"1",children:[
     nbBack(nav,x.id," المادة"),
     head,
     body
