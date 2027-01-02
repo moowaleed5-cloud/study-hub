@@ -242,7 +242,7 @@ function nbMat(L,nav){
     nbMatCard(L,nav,"book","الكتاب",r.bookPages?("PDF · "+ul(r.bookPages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"lectures","المحاضرات",r.lecturePages?("PDF · "+ul(r.lecturePages)+" صفحة"):"PDF"),
     nbMatCard(L,nav,"scans","الشيتات الأصلية",r.scanPages?("صور الشيتات · "+ul(r.scanPages)+" صفحة"):"صور الشيتات"),
-    (L.id!=="mac"&&(qn||!(r.essayQuestions||[]).length))?nbMatCard(L,nav,"questions","الأسئلة المتوقعة",qn?(ul(qn)+" سؤال"):"لسه فاضية"):null,
+    (L.id!=="mac"&&qn>0)?nbMatCard(L,nav,"questions","الأسئلة المتوقعة",ul(qn)+" سؤال"):null,
     (r.essayQuestions||[]).length?nbMatCard(L,nav,"essayq","أسئلة المقالي المتوقعة",ul(r.essayQuestions.length)+" سؤال"):null,
     L.id==="inv"?nbMatCard(L,nav,"laws","قوانين المادة",ul(NB_LAWS.count)+" قانون · "+ul(NB_LAWS.totalQuestions)+" سؤال"):null,
   ]});
